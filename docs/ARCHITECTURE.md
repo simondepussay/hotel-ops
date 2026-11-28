@@ -61,13 +61,14 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `roomcodes` | `code` | code QR | hotelId, roomId (pour retrouver la chambre depuis le QR) |
 | `events` | roomId | horodatage inversé | historique : ménages, commentaires, consommations |
 | `requests` | hotelId | horodatage inversé | demandes des clients (texte libre traduit dans `tr`) |
-| `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`) |
+| `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`). Effacé au départ du client |
+| `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 
 L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments les plus récents en premier. Le chat utilise l'ordre croissant, pour lire le fil du plus ancien au plus récent.
 
 ## Chat et traduction
 
-- Un fil par **séjour** (`stayId`). Au départ du client, le séjour change, donc le fil n'est plus visible ni pour le client ni pour le staff de la chambre.
+- Un fil par **séjour** (`stayId`). Au départ du client, les messages sont **effacés** (vie privée, loi APPI). Les demandes restent, car elles servent au suivi du travail.
 - La traduction se fait **une seule fois, à l'envoi**, et elle est enregistrée avec le message :
   - un message du client est traduit en japonais, anglais et français, les langues du staff ;
   - un message du staff est traduit dans la langue du client, et aussi en ja/en/fr pour les autres employés.
@@ -96,5 +97,11 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 2. **Vue staff** ✅ (version de base) : à faire / en cours / fait, dernière fois, commentaires par type, historique, arrivée et départ du client.
 3. **Client** ✅ : demandes, chat temps réel avec le staff (Web PubSub), traduction automatique dans les deux sens (Translator).
 4. **Éditeur de plan** : grille vue de haut, pinceaux (moquette, carrelage, mur, porte), chambres posées sur la grille, plusieurs étages. Le plan devient le tableau de bord, chaque chambre colorée selon son état.
-5. **Mode chronométré** : scan au début, scan à la fin, puis « facile / normal / difficile ». Temps moyen par chambre et par employé.
+5. **Mode chronométré** ✅ : scan au début, scan à la fin, puis « facile / normal / difficile ». L'onglet Stats du director montre les chambres faites par jour, et le temps moyen par employé et par chambre, sur 7, 30 ou 90 jours. Les chronos de plus de 3 h (fin oubliée) ne comptent pas dans les moyennes.
+
+Pour le travail au quotidien :
+- alertes sonores, vibration et bandeau quand une demande ou un message arrive. On peut les couper avec la cloche ;
+- chambres groupées par étage, chaque étage repliable ;
+- modification du numéro ou de l'étage d'une chambre, sans changer son QR ;
+- réimpression d'un seul QR.
 6. **App iPhone** : plus tard, avec la même API.

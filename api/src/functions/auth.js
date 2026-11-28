@@ -9,7 +9,7 @@ function publicUser(u) {
 }
 
 function tokenFor(u) {
-  return makeToken({ sub: u.rowKey, role: u.role, hotelId: u.hotelId || null, name: u.name });
+  return makeToken({ sub: u.rowKey, role: u.role, hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 });
 }
 
 // Inscription : uniquement pour les directors. Le staff est créé par le director.
@@ -45,10 +45,8 @@ route('login', ['POST'], 'auth/login', async ({ body }) => {
 });
 
 route('me', ['GET'], 'auth/me', async ({ request }) => {
-  const u = requireUser(request);
-  const user = await get('users', 'user', u.sub);
-  if (!user || user.disabled) throw new HttpError(401, 'not_logged_in');
-  return { user: publicUser(user) };
+  const u = await requireUser(request); // vérifie déjà que le compte existe et est actif
+  return { user: publicUser(await get('users', 'user', u.sub)) };
 });
 
 export { USERNAME, publicUser };

@@ -4,7 +4,9 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 
 - le **client** le scanne sans compte, tape son code séjour, puis fait des demandes (serviettes, ménage, produits, problème) et **chatte avec le staff** dans sa langue : les messages sont traduits automatiquement dans les deux sens ;
 - le **staff**, connecté, scanne le même QR et arrive sur la gestion de la chambre : à faire / fait, dernier ménage, commentaires, consommations, historique, arrivée et départ du client ;
-- le **director** crée l'hôtel, les chambres, les comptes staff, imprime les QR et active le **mode chronométré** (scan au début et à la fin du ménage, puis difficulté).
+- le **director** crée l'hôtel, les chambres et les comptes staff (il peut changer leur mot de passe). Il imprime les QR, active le **mode chronométré** (scan au début et à la fin du ménage, puis difficulté) et suit les **statistiques** : chambres faites par jour, temps moyen par employé et par chambre.
+
+Le staff reçoit une **alerte** (son, vibration, bandeau) à chaque nouvelle demande ou nouveau message. Les chambres sont **groupées par étage**, et chaque étage se replie d'un appui.
 
 Langues : staff et director en 日本語 (par défaut), English, Français ; client en 日本語, English, 中文, 한국어, Français, Español, Deutsch.
 

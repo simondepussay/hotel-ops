@@ -1,6 +1,7 @@
 // Mots de passe (scrypt) et jetons signés (HMAC), sans dépendance externe.
 import { scryptSync, randomBytes, timingSafeEqual, createHmac } from 'node:crypto';
 import { HttpError } from './http.js';
+import { get } from './db.js';
 
 const SECRET = process.env.AUTH_SECRET;
 if (!SECRET) throw new Error('AUTH_SECRET manquant');
@@ -41,13 +42,18 @@ export function readToken(token) {
 }
 
 // Utilisateur staff/director connecté, ou null.
-export function currentUser(request) {
+// Le jeton seul ne suffit pas : on relit le compte à chaque requête. Un compte supprimé ou désactivé,
+// ou un mot de passe changé (version `pv` différente), coupe donc tout de suite les anciennes sessions.
+export async function currentUser(request) {
   const p = readToken(request.headers.get('x-hotel-token'));
-  return p && (p.role === 'staff' || p.role === 'director') ? p : null;
+  if (!p || (p.role !== 'staff' && p.role !== 'director')) return null;
+  const u = await get('users', 'user', p.sub);
+  if (!u || u.disabled || u.role !== p.role || (u.pv || 0) !== (p.pv || 0)) return null;
+  return { sub: u.rowKey, role: u.role, hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 };
 }
 
-export function requireUser(request, role) {
-  const u = currentUser(request);
+export async function requireUser(request, role) {
+  const u = await currentUser(request);
   if (!u) throw new HttpError(401, 'not_logged_in');
   if (role && u.role !== role) throw new HttpError(403, 'forbidden');
   return u;

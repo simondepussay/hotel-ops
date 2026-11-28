@@ -5,8 +5,9 @@ import { icon } from '../icons.js';
 import { KIND_ICONS } from './room.js';
 import { api, session } from '../api.js';
 import { navigate } from '../main.js';
-import { topBar, errorBox, showError, loading, parseRoomNumbers } from './common.js';
+import { topBar, errorBox, showError, loading, parseRoomNumbers, formatDuration } from './common.js';
 import { live } from '../live.js';
+import { staffAlert } from '../alerts.js';
 
 
 export async function hotelPage(hotelId) {
@@ -40,7 +41,13 @@ export async function hotelPage(hotelId) {
     const tabs = [
       ['rooms', t('tabRooms'), 'grid'],
       ['requests', t('tabRequests'), 'inbox'],
-      ...(isDirector ? [['team', t('tabTeam'), 'users'], ['settings', t('tabSettings'), 'settings']] : []),
+      ...(isDirector
+        ? [
+            ['stats', t('tabStats'), 'chart'],
+            ['team', t('tabTeam'), 'users'],
+            ['settings', t('tabSettings'), 'settings'],
+          ]
+        : []),
     ];
     mount(
       topBar(data.hotel.name, { back: isDirector ? '/' : null }),
@@ -56,11 +63,31 @@ export async function hotelPage(hotelId) {
     clearInterval(timer);
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
+    else if (tab === 'stats' && isDirector) drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();
   }
 
-  // --- Chambres : grandes tuiles colorées selon l'état ---
+  // --- Chambres : grandes tuiles colorées selon l'état, groupées par étage (repliables) ---
+  const foldKey = `hotelops.folded.${hotelId}`;
+  const folded = new Set((() => {
+    try {
+      return JSON.parse(store(foldKey) || '[]');
+    } catch {
+      return [];
+    }
+  })());
+  const floorLabel = (f) => (f === '' ? '—' : t('floorLabel').replace('{n}', f));
+  // Étages dans l'ordre numérique (B1, 1, 2, 10…), chambres déjà triées par numéro.
+  function floorsOf(rooms) {
+    const map = new Map();
+    for (const r of rooms) {
+      const f = String(r.floor ?? '');
+      if (!map.has(f)) map.set(f, []);
+      map.get(f).push(r);
+    }
+    return [...map].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+  }
   function drawRooms() {
     const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0 };
     data.rooms.forEach((r) => counts[r.status]++);
@@ -85,10 +112,12 @@ export async function hotelPage(hotelId) {
         ),
       ),
       rooms.length
-        ? h(
-            'div',
-            { class: 'room-grid' },
-            rooms.map((r) =>
+        ? floorsOf(rooms).map(([floor, list]) => {
+            const open = !folded.has(floor);
+            const todo = list.filter((r) => r.status !== 'done').length;
+            const unread = list.reduce((n, r) => n + (r.chatUnread || 0), 0);
+            const many = floorsOf(rooms).length > 1;
+            const grid = h('div', { class: 'room-grid', hidden: many && !open }, list.map((r) =>
               h(
                 'a',
                 { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` },
@@ -98,8 +127,31 @@ export async function hotelPage(hotelId) {
                 r.chatUnread ? h('span', { class: 'room-chat-badge', title: t('newMessages') }, icon('chat', 16), String(r.chatUnread)) : null,
                 h('span', { class: 'room-meta' }, ago(r.lastCleanedAt)),
               ),
-            ),
-          )
+            ));
+            if (!many) return grid;
+            return h(
+              'section',
+              { class: 'floor' },
+              h(
+                'button',
+                {
+                  class: 'floor-head',
+                  'aria-expanded': String(open),
+                  onClick: () => {
+                    if (folded.has(floor)) folded.delete(floor);
+                    else folded.add(floor);
+                    store(foldKey, JSON.stringify([...folded]));
+                    drawRooms();
+                  },
+                },
+                icon(open ? 'down' : 'next', 22),
+                h('span', { class: 'floor-name' }, floorLabel(floor)),
+                h('span', { class: 'floor-count' }, `${list.length - todo}/${list.length}`),
+                unread ? h('span', { class: 'room-chat-badge static' }, icon('chat', 16), String(unread)) : null,
+              ),
+              grid,
+            );
+          })
         : h('p', { class: 'empty' }, t('noRooms')),
     );
     timer = setInterval(() => !conn?.connected && refreshRooms(), 20000);
@@ -186,6 +238,126 @@ export async function hotelPage(hotelId) {
     );
   }
 
+  // --- Statistiques de ménage (director) ---
+  let statsDays = 30;
+  async function drawStats() {
+    fill(body, loading());
+    let st;
+    try {
+      st = await api(`hotels/${hotelId}/stats?days=${statsDays}`);
+    } catch (e) {
+      fill(body, h('p', { class: 'error' }, errText(e)));
+      return;
+    }
+    if (tab !== 'stats') return;
+    const dur = (sec) => (sec == null ? '—' : formatDuration(sec));
+    const max = Math.max(1, ...st.byDay.map((d) => d.count));
+    const dayLabel = (iso) => {
+      const [, m, d] = iso.split('-');
+      return lang === 'en' ? `${m}/${d}` : lang === 'ja' ? `${Number(m)}/${Number(d)}` : `${d}/${m}`;
+    };
+    fill(
+      body,
+      h(
+        'div',
+        { class: 'segmented period' },
+        [7, 30, 90].map((n) =>
+          h(
+            'button',
+            {
+              class: n === statsDays ? 'active' : '',
+              'aria-pressed': String(n === statsDays),
+              onClick: () => {
+                statsDays = n;
+                drawStats();
+              },
+            },
+            `${n}${t('daysSuffix')}`,
+          ),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'stat-cards' },
+        h('div', { class: 'card stat' }, h('span', { class: 'stat-value' }, String(st.total)), h('span', null, t('roomsDone'))),
+        h('div', { class: 'card stat' }, h('span', { class: 'stat-value' }, dur(st.avgSec)), h('span', null, `${t('avgTime')} (${t('timedOf').replace('{n}', st.timedCount)})`)),
+      ),
+      !data.hotel.timingMode ? h('p', { class: 'hint with-icon' }, icon('clock', 18), t('timingHint')) : null,
+      st.total === 0 ? h('p', { class: 'empty' }, t('noStats')) : null,
+      st.total
+        ? h(
+            'section',
+            { class: 'card stack' },
+            h('h2', null, t('perDay')),
+            h(
+              'div',
+              { class: 'bars', role: 'img', 'aria-label': st.byDay.map((d) => `${d.date}: ${d.count}`).join(', ') },
+              st.byDay.map((d) =>
+                h(
+                  'div',
+                  { class: 'bar', title: `${d.date} : ${d.count}` },
+                  h('span', { class: 'bar-fill', style: `height:${(d.count / max) * 100}%` }),
+                ),
+              ),
+            ),
+            h('div', { class: 'bars-axis' }, h('small', null, dayLabel(st.byDay[0].date)), h('small', null, `max ${max}`), h('small', null, dayLabel(st.byDay[st.byDay.length - 1].date))),
+          )
+        : null,
+      st.byStaff.length
+        ? h(
+            'section',
+            { class: 'card stack' },
+            h('h2', null, t('perStaff')),
+            h(
+              'table',
+              { class: 'stats-table' },
+              h('thead', null, h('tr', null, h('th', null, t('colStaff')), h('th', null, t('roomsDone')), h('th', null, t('avgTime')), h('th', null, t('difficulty')))),
+              h(
+                'tbody',
+                null,
+                st.byStaff.map((p) =>
+                  h(
+                    'tr',
+                    null,
+                    h('td', null, p.name),
+                    h('td', { class: 'num' }, String(p.count)),
+                    h('td', { class: 'num' }, dur(p.avgSec)),
+                    h(
+                      'td',
+                      { class: 'diffs' },
+                      ['easy', 'normal', 'hard'].map((d) =>
+                        p[d] ? h('span', { class: `diff-pill diff-${d}`, title: t(d) }, icon(d, 14), String(p[d])) : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : null,
+      st.byRoom.some((r) => r.avgSec != null)
+        ? h(
+            'section',
+            { class: 'card stack' },
+            h('h2', null, t('perRoom')),
+            h(
+              'table',
+              { class: 'stats-table' },
+              h('thead', null, h('tr', null, h('th', null, t('room')), h('th', null, t('roomsDone')), h('th', null, t('avgTime')), h('th', null, t('hardCount')))),
+              h(
+                'tbody',
+                null,
+                st.byRoom
+                  .filter((r) => r.avgSec != null)
+                  .slice(0, 30)
+                  .map((r) => h('tr', null, h('td', null, r.number), h('td', { class: 'num' }, String(r.count)), h('td', { class: 'num' }, dur(r.avgSec)), h('td', { class: 'num' }, String(r.hard)))),
+              ),
+            ),
+          )
+        : null,
+    );
+  }
+
   // --- Équipe (director) ---
   function drawTeam() {
     const err = errorBox();
@@ -214,26 +386,73 @@ export async function hotelPage(hotelId) {
       h(
         'ul',
         { class: 'list' },
-        data.staff.map((s) =>
-          h(
-            'li',
-            null,
-            h('span', { class: 'with-icon' }, icon('user', 20), h('strong', null, s.name), ` (${s.username})`),
-            h(
-              'button',
-              {
-                class: 'btn-small btn-danger',
-                onClick: async () => {
-                  if (!confirm(t('confirmDelete'))) return;
-                  await api(`hotels/${hotelId}/staff/${s.username}`, { method: 'DELETE' });
-                  load();
-                },
+        data.staff.map((s) => {
+          const row = h('li', { class: 'list-item-col' });
+          const pwErr = errorBox();
+          const pwForm = h(
+            'form',
+            {
+              class: 'inline-form',
+              hidden: true,
+              onSubmit: async (e) => {
+                e.preventDefault();
+                try {
+                  await api(`hotels/${hotelId}/staff/${s.username}`, { method: 'PATCH', body: formData(pwForm) });
+                  pwForm.hidden = true;
+                  showError(pwErr, '');
+                  pwOk.hidden = false;
+                } catch (ex) {
+                  showError(pwErr, errText(ex));
+                }
               },
-              icon('trash', 18),
-              t('delete'),
+            },
+            h('input', { name: 'password', type: 'text', minlength: 6, required: true, autocomplete: 'off', 'aria-label': t('newPassword'), placeholder: t('newPassword') }),
+            h('button', { class: 'btn-small btn-primary', type: 'submit' }, icon('check', 18), t('save')),
+          );
+          const pwOk = h('p', { class: 'ok', hidden: true }, t('passwordChanged'));
+          fill(
+            row,
+            h(
+              'div',
+              { class: 'list-row' },
+              h('span', { class: 'with-icon' }, icon('user', 20), h('strong', null, s.name), ` (${s.username})`),
+              h(
+                'div',
+                { class: 'row-actions' },
+                h(
+                  'button',
+                  {
+                    class: 'btn-small btn-neutral',
+                    onClick: () => {
+                      pwForm.hidden = !pwForm.hidden;
+                      pwOk.hidden = true;
+                      if (!pwForm.hidden) pwForm.querySelector('input').focus();
+                    },
+                  },
+                  icon('key', 18),
+                  t('resetPassword'),
+                ),
+                h(
+                  'button',
+                  {
+                    class: 'btn-small btn-danger',
+                    onClick: async () => {
+                      if (!confirm(`${t('confirmDelete')} ${s.name}`)) return;
+                      await api(`hotels/${hotelId}/staff/${s.username}`, { method: 'DELETE' });
+                      load();
+                    },
+                  },
+                  icon('trash', 18),
+                  t('delete'),
+                ),
+              ),
             ),
-          ),
-        ),
+            pwForm,
+            pwErr,
+            pwOk,
+          );
+          return row;
+        }),
       ),
       form,
     );
@@ -306,27 +525,72 @@ export async function hotelPage(hotelId) {
       h(
         'ul',
         { class: 'list' },
-        data.rooms.map((r) =>
-          h(
-            'li',
-            null,
-            h('span', null, h('strong', null, r.number), ` · ${r.code}`),
-            h(
-              'button',
-              {
-                class: 'btn-small btn-danger',
-                onClick: async () => {
-                  if (!confirm(`${t('confirmDelete')} ${r.number}`)) return;
-                  await api(`hotels/${hotelId}/rooms/${r.id}`, { method: 'DELETE' });
+        data.rooms.map((r) => {
+          const row = h('li', { class: 'list-item-col' });
+          const editErr = errorBox();
+          const editForm = h(
+            'form',
+            {
+              class: 'inline-form',
+              hidden: true,
+              onSubmit: async (e) => {
+                e.preventDefault();
+                try {
+                  await api(`hotels/${hotelId}/rooms/${r.id}`, { method: 'PATCH', body: formData(editForm) });
                   await load();
                   setTab('settings');
-                },
+                } catch (ex) {
+                  showError(editErr, errText(ex));
+                }
               },
-              icon('trash', 18),
-              t('delete'),
+            },
+            h('label', null, t('number'), h('input', { name: 'number', value: r.number, required: true, maxlength: 10 })),
+            h('label', null, t('floor'), h('input', { name: 'floor', value: r.floor ?? '', maxlength: 10 })),
+            h('button', { class: 'btn-small btn-primary', type: 'submit' }, icon('check', 18), t('save')),
+          );
+          fill(
+            row,
+            h(
+              'div',
+              { class: 'list-row' },
+              h('span', null, h('strong', null, r.number), r.floor ? ` · ${r.floor}F` : '', h('small', { class: 'mono' }, ` ${r.code}`)),
+              h(
+                'div',
+                { class: 'row-actions' },
+                h('a', { href: `/h/${hotelId}/qr?room=${r.id}`, 'data-link': true, class: 'btn-small btn-neutral', 'aria-label': `QR ${r.number}`, title: t('printQr') }, icon('qr', 18)),
+                h(
+                  'button',
+                  {
+                    class: 'btn-small btn-neutral',
+                    'aria-label': `${t('edit')} ${r.number}`,
+                    onClick: () => {
+                      editForm.hidden = !editForm.hidden;
+                    },
+                  },
+                  icon('pencil', 18),
+                  t('edit'),
+                ),
+                h(
+                  'button',
+                  {
+                    class: 'btn-small btn-danger',
+                    'aria-label': `${t('delete')} ${r.number}`,
+                    onClick: async () => {
+                      if (!confirm(`${t('confirmDelete')} ${r.number}`)) return;
+                      await api(`hotels/${hotelId}/rooms/${r.id}`, { method: 'DELETE' });
+                      await load();
+                      setTab('settings');
+                    },
+                  },
+                  icon('trash', 18),
+                ),
+              ),
             ),
-          ),
-        ),
+            editForm,
+            editErr,
+          );
+          return row;
+        }),
       ),
     );
   }
@@ -336,8 +600,9 @@ export async function hotelPage(hotelId) {
 
   // Temps réel : nouvelle demande, nouveau message ou chambre modifiée → on recharge l'onglet affiché.
   let pending = null;
-  conn = live(`hotels/${hotelId}/live`, () => {
+  conn = live(`hotels/${hotelId}/live`, (ev) => {
     if (!data) return;
+    staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code);
     clearTimeout(pending); // plusieurs signaux d'affilée : un seul rechargement
     pending = setTimeout(async () => {
       if (tab === 'rooms' || tab === 'requests') {
