@@ -77,20 +77,20 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
     at: new Date().toISOString(),
   };
   await insert('requests', req);
-  await publish(hotelGroup(hotel.rowKey), { type: 'request', roomId: room.rowKey, roomNumber: room.number }, context.log);
+  await publish(hotelGroup(hotel.rowKey), { type: 'request', new: true, roomId: room.rowKey, roomNumber: room.number, kind }, context.log);
   return { request: publicRequest(req) };
 });
 
 // Côté staff : toutes les demandes de l'hôtel.
 route('hotel-requests-list', ['GET'], 'hotels/{hotelId}/requests', async ({ request, params }) => {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
   const all = await list('requests', hotel.rowKey, { limit: 200 });
   return { requests: all.map(publicRequest) };
 });
 
 route('hotel-requests-update', ['PATCH'], 'hotels/{hotelId}/requests/{id}', async ({ request, context, params, body }) => {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
   const req = await get('requests', hotel.rowKey, params.id);
   if (!req) throw new HttpError(404, 'not_found');
@@ -113,7 +113,7 @@ route('guest-live', ['GET'], 'r/{code}/live', async ({ request, params }) => {
 });
 
 route('hotel-live', ['GET'], 'hotels/{hotelId}/live', async ({ request, params }) => {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
   return { url: await clientUrl(user.sub, [hotelGroup(hotel.rowKey)]) };
 });

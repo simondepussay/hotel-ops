@@ -11,7 +11,7 @@ import { GUEST_LANGS } from './guest.js';
 
 // Le même chemin sert au client (jeton séjour) et au staff (jeton de compte).
 async function chatAccess(request, code) {
-  const user = currentUser(request);
+  const user = await currentUser(request);
   if (user) {
     const { room, hotel } = await roomByCode(code);
     if (canAccessHotel(user, hotel)) {

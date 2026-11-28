@@ -36,7 +36,7 @@ function publicEvent(e) {
 
 // Création de chambres en série (ex : 101 à 120).
 route('rooms-create', ['POST'], 'hotels/{hotelId}/rooms', async ({ request, params, body }) => {
-  const user = requireUser(request, 'director');
+  const user = await requireUser(request, 'director');
   const hotel = await loadHotel(params.hotelId, user);
   const numbers = [...new Set((Array.isArray(body.numbers) ? body.numbers : []).map((n) => str(n, 10)).filter(Boolean))];
   if (!numbers.length) throw new HttpError(400, 'no_rooms');
@@ -73,7 +73,7 @@ route('rooms-create', ['POST'], 'hotels/{hotelId}/rooms', async ({ request, para
 });
 
 route('rooms-delete', ['DELETE'], 'hotels/{hotelId}/rooms/{roomId}', async ({ request, params }) => {
-  const user = requireUser(request, 'director');
+  const user = await requireUser(request, 'director');
   const hotel = await loadHotel(params.hotelId, user);
   const room = await get('rooms', hotel.rowKey, params.roomId);
   if (!room) throw new HttpError(404, 'room_not_found');
@@ -82,10 +82,31 @@ route('rooms-delete', ['DELETE'], 'hotels/{hotelId}/rooms/{roomId}', async ({ re
   return { ok: true };
 });
 
+// Modifier le numéro ou l'étage d'une chambre. Le code QR ne change pas : le QR déjà imprimé reste bon.
+route('rooms-update', ['PATCH'], 'hotels/{hotelId}/rooms/{roomId}', async ({ request, context, params, body }) => {
+  const user = await requireUser(request, 'director');
+  const hotel = await loadHotel(params.hotelId, user);
+  const room = await get('rooms', hotel.rowKey, params.roomId);
+  if (!room) throw new HttpError(404, 'room_not_found');
+  const patch = { partitionKey: hotel.rowKey, rowKey: room.rowKey };
+  if (body.number !== undefined) {
+    const number = str(need(body.number), 10);
+    if (number !== room.number) {
+      const taken = (await list('rooms', hotel.rowKey)).some((r) => r.number === number);
+      if (taken) throw new HttpError(409, 'room_number_taken');
+    }
+    patch.number = number;
+  }
+  if (body.floor !== undefined) patch.floor = str(body.floor, 10);
+  await merge('rooms', patch);
+  await publish(hotelGroup(hotel.rowKey), { type: 'room', roomId: room.rowKey }, context.log);
+  return { room: publicRoom({ ...room, ...patch }) };
+});
+
 // Page ouverte par le QR. La réponse dépend de qui scanne.
 route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
   const { room, hotel } = await roomByCode(params.code);
-  const user = currentUser(request);
+  const user = await currentUser(request);
   if (canAccessHotel(user, hotel)) {
     const events = (await list('events', room.rowKey, { limit: 50 })).map(publicEvent);
     return { view: 'staff', role: user.role, hotel: publicHotel(hotel), room: publicRoom(room), events };
@@ -94,7 +115,7 @@ route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
 });
 
 async function staffRoom(request, code) {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const { room, hotel } = await roomByCode(code);
   if (!canAccessHotel(user, hotel)) throw new HttpError(403, 'forbidden');
   return { user, room, hotel };
@@ -123,6 +144,18 @@ route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, par
     patch.cleaningStartedAt = '';
     patch.cleaningBy = '';
     await addEvent(room, user, { kind: 'cleaning_done', durationSec, difficulty });
+    // Copie dans `cleanings` (une partition par hôtel) : les statistiques se lisent en une seule requête.
+    await insert('cleanings', {
+      partitionKey: hotel.rowKey,
+      rowKey: recentKey(),
+      roomId: room.rowKey,
+      roomNumber: room.number,
+      by: user.sub,
+      byName: user.name || user.sub,
+      durationSec,
+      difficulty,
+      at: now.toISOString(),
+    });
   } else {
     patch.cleaningStartedAt = '';
     patch.cleaningBy = '';
@@ -176,6 +209,10 @@ route('room-checkout', ['POST'], 'r/{code}/checkout', async ({ request, context,
   };
   await merge('rooms', patch);
   await addEvent(room, user, { kind: 'checkout' });
+  // Vie privée (APPI) : le chat du séjour est effacé au départ du client.
+  if (room.stayId) {
+    for (const m of await list('messages', room.stayId)) await remove('messages', m.partitionKey, m.rowKey);
+  }
   await publish(hotelGroup(room.partitionKey), { type: 'room', roomId: room.rowKey }, context.log);
   await publish(stayGroup(room.stayId), { type: 'stay_end' }, context.log);
   return { room: publicRoom({ ...room, ...patch }) };

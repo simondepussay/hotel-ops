@@ -7,6 +7,7 @@ import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { live } from '../live.js';
+import { staffAlert } from '../alerts.js';
 import { store } from '../dom.js';
 
 export async function roomPage(code) {
@@ -320,6 +321,8 @@ function staffRoom(code, data) {
 
   // Temps réel : un nouveau message de cette chambre recharge le fil.
   const conn = live(`hotels/${hotel.id}/live`, (ev) => {
+    // Message de la chambre déjà ouverte : le son suffit, il s'affiche dans le fil.
+    staffAlert(ev, undefined, { banner: !(ev.type === 'message' && ev.roomId === room.id) });
     if (ev.type === 'connected' || (ev.type === 'message' && ev.roomId === room.id)) loadChat();
   });
   // Sans temps réel (en local), on recharge le fil toutes les 15 secondes.

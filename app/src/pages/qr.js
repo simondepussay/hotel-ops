@@ -14,8 +14,11 @@ export async function qrPage(hotelId) {
   } catch (e) {
     return mount(topBar('QR', { back: `/h/${hotelId}` }), h('p', { class: 'error' }, errText(e)));
   }
+  // ?room=<id> : une seule chambre (pour remplacer un QR abîmé).
+  const only = new URLSearchParams(location.search).get('room');
+  const rooms = only ? data.rooms.filter((r) => r.id === only) : data.rooms;
   const cards = await Promise.all(
-    data.rooms.map(async (r) => {
+    rooms.map(async (r) => {
       const url = `${location.origin}/r/${r.code}`;
       const src = await QRCode.toDataURL(url, { width: 360, margin: 1, errorCorrectionLevel: 'M' });
       return h(
@@ -27,7 +30,7 @@ export async function qrPage(hotelId) {
     }),
   );
   mount(
-    topBar(`QR · ${data.hotel.name}`, { back: `/h/${hotelId}?tab=settings` }),
+    topBar(only && rooms[0] ? `QR · ${rooms[0].number}` : `QR · ${data.hotel.name}`, { back: `/h/${hotelId}?tab=settings` }),
     h(
       'section',
       { class: 'page' },

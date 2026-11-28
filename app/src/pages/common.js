@@ -3,6 +3,7 @@ import { icon } from '../icons.js';
 import { t, lang, setLang, STAFF_LANGS } from '../i18n/staff.js';
 import { session } from '../api.js';
 import { navigate, render } from '../main.js';
+import { alertsEnabled, setAlertsEnabled } from '../alerts.js';
 
 // Barre du haut pour le staff / director.
 export function topBar(title, { back } = {}) {
@@ -27,6 +28,22 @@ export function topBar(title, { back } = {}) {
         },
         Object.entries(STAFF_LANGS).map(([k, v]) => h('option', { value: k, selected: k === lang }, v)),
       ),
+      user
+        ? h(
+            'button',
+            {
+              class: 'btn-small btn-icon' + (alertsEnabled() ? '' : ' muted'),
+              'aria-pressed': String(alertsEnabled()),
+              'aria-label': alertsEnabled() ? t('alertsOn') : t('alertsOff'),
+              title: alertsEnabled() ? t('alertsOn') : t('alertsOff'),
+              onClick: () => {
+                setAlertsEnabled(!alertsEnabled());
+                render();
+              },
+            },
+            icon(alertsEnabled() ? 'alert' : 'alertOff', 20),
+          )
+        : null,
       user
         ? h(
             'button',
