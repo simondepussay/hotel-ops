@@ -1,6 +1,6 @@
 // Fonctions partagées entre les routes : chargement et forme publique des objets.
 import { get } from './db.js';
-import { canAccessHotel, readToken } from './auth.js';
+import { canAccessHotel, readToken, can } from './auth.js';
 import { HttpError } from './http.js';
 
 export async function loadHotel(hotelId, user) {
@@ -20,7 +20,8 @@ export function publicHotel(h) {
 }
 
 // Statuts possibles d'une chambre : todo (à faire), cleaning (en cours), done (faite).
-export function publicRoom(r) {
+// Avec `user` : le code séjour n'est envoyé qu'à ceux qui ont le droit « front » (arrivée / départ).
+export function publicRoom(r, user) {
   return {
     id: r.rowKey,
     number: r.number,
@@ -32,10 +33,10 @@ export function publicRoom(r) {
     cleaningStartedAt: r.cleaningStartedAt || null,
     cleaningBy: r.cleaningBy || null,
     occupied: !!r.stayId,
-    stayPin: r.stayPin || null,
+    stayPin: !user || can(user, 'front') ? r.stayPin || null : null,
     stayStartedAt: r.stayStartedAt || null,
     guestLang: r.guestLang || null,
-    chatUnread: r.stayId ? r.chatUnread || 0 : 0,
+    chatUnread: r.stayId && (!user || can(user, 'front')) ? r.chatUnread || 0 : 0,
   };
 }
 

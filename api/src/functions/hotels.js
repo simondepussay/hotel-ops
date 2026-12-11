@@ -1,6 +1,6 @@
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, put, merge, insert, list, remove, newId } from '../lib/db.js';
-import { requireUser, hashPassword } from '../lib/auth.js';
+import { requireUser, hashPassword, JOBS, jobOf } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom } from '../lib/model.js';
 import { USERNAME } from './auth.js';
 import { cleanPlan, translateLabels } from './map.js';
@@ -34,16 +34,17 @@ route('hotels-create', ['POST'], 'hotels', async ({ request, body }) => {
 route('hotels-get', ['GET'], 'hotels/{hotelId}', async ({ request, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
-  const rooms = (await list('rooms', hotel.rowKey)).map(publicRoom);
+  const rooms = (await list('rooms', hotel.rowKey)).map((r) => publicRoom(r, user));
   rooms.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
   let staff;
   if (user.role === 'director') {
     const users = await list('users', 'user');
     staff = users
       .filter((u) => u.hotelId === hotel.rowKey && u.role === 'staff')
-      .map((u) => ({ username: u.rowKey, name: u.name, disabled: !!u.disabled }));
+      .map((u) => ({ username: u.rowKey, name: u.name, job: jobOf(u), disabled: !!u.disabled }));
   }
-  return { hotel: publicHotel(hotel), rooms, staff };
+  // `me` : rôle et métier relus à l'instant, pour que l'app montre les bons onglets même si le director vient de changer le métier.
+  return { hotel: publicHotel(hotel), rooms, staff, me: { role: user.role, job: user.job } };
 });
 
 route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context, params, body }) => {
@@ -75,6 +76,7 @@ route('staff-create', ['POST'], 'hotels/{hotelId}/staff', async ({ request, para
       rowKey: username,
       name: str(body.name, 60) || username,
       role: 'staff',
+      job: JOBS[body.job] ? body.job : 'front',
       hotelId: hotel.rowKey,
       hash: hashPassword(password),
       createdAt: new Date().toISOString(),
@@ -95,15 +97,25 @@ route('staff-delete', ['DELETE'], 'hotels/{hotelId}/staff/{username}', async ({ 
   return { ok: true };
 });
 
-// Nouveau mot de passe choisi par le director. La version `pv` augmente,
-// ce qui déconnecte l'employé sur tous ses appareils.
-route('staff-password', ['PATCH'], 'hotels/{hotelId}/staff/{username}', async ({ request, params, body }) => {
+// Le director change le métier d'un employé et/ou lui choisit un nouveau mot de passe.
+// Un nouveau mot de passe augmente la version `pv`, ce qui déconnecte l'employé sur tous ses appareils.
+// Le métier, lui, est relu à chaque requête (currentUser) : il compte tout de suite, sans reconnexion.
+route('staff-update', ['PATCH'], 'hotels/{hotelId}/staff/{username}', async ({ request, params, body }) => {
   const user = await requireUser(request, 'director');
   const hotel = await loadHotel(params.hotelId, user);
   const target = await get('users', 'user', params.username);
   if (!target || target.role !== 'staff' || target.hotelId !== hotel.rowKey) throw new HttpError(404, 'not_found');
-  const password = String(body.password ?? '');
-  if (password.length < 6) throw new HttpError(400, 'weak_password');
-  await merge('users', { partitionKey: 'user', rowKey: target.rowKey, hash: hashPassword(password), pv: (target.pv || 0) + 1 });
-  return { ok: true };
+  const patch = { partitionKey: 'user', rowKey: target.rowKey };
+  if (body.job !== undefined) {
+    if (!JOBS[body.job]) throw new HttpError(400, 'bad_job');
+    patch.job = body.job;
+  }
+  if (body.password !== undefined) {
+    const password = String(body.password ?? '');
+    if (password.length < 6) throw new HttpError(400, 'weak_password');
+    patch.hash = hashPassword(password);
+    patch.pv = (target.pv || 0) + 1;
+  }
+  await merge('users', patch);
+  return { ok: true, job: patch.job || jobOf(target) };
 });

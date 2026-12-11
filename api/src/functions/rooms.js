@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, merge, insert, list, remove, newId, recentKey } from '../lib/db.js';
-import { requireUser, currentUser, canAccessHotel } from '../lib/auth.js';
+import { requireUser, currentUser, canAccessHotel, requireRight, can } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom, roomByCode } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { cancelStayBookings } from './bookings.js';
@@ -110,21 +110,22 @@ route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
   const user = await currentUser(request);
   if (canAccessHotel(user, hotel)) {
     const events = (await list('events', room.rowKey, { limit: 50 })).map(publicEvent);
-    return { view: 'staff', role: user.role, hotel: publicHotel(hotel), room: publicRoom(room), events };
+    return { view: 'staff', role: user.role, job: user.job, hotel: publicHotel(hotel), room: publicRoom(room, user), events };
   }
   return { view: 'guest', hotel: { name: hotel.name }, room: { number: room.number, occupied: !!room.stayId } };
 });
 
-async function staffRoom(request, code) {
+async function staffRoom(request, code, right) {
   const user = await requireUser(request);
   const { room, hotel } = await roomByCode(code);
   if (!canAccessHotel(user, hotel)) throw new HttpError(403, 'forbidden');
+  requireRight(user, right);
   return { user, room, hotel };
 }
 
 // Changement de statut. En mode chronométré : « cleaning » démarre le chrono, « done » l'arrête.
 route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, params, body }) => {
-  const { user, room, hotel } = await staffRoom(request, params.code);
+  const { user, room, hotel } = await staffRoom(request, params.code, 'clean');
   const status = need(body.status);
   if (!STATUSES.includes(status)) throw new HttpError(400, 'bad_status');
   const now = new Date();
@@ -164,11 +165,11 @@ route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, par
   }
   await merge('rooms', patch);
   await publish(hotelGroup(hotel.rowKey), { type: 'room', roomId: room.rowKey }, context.log);
-  return { room: publicRoom({ ...room, ...patch }), timingMode: !!hotel.timingMode };
+  return { room: publicRoom({ ...room, ...patch }, user), timingMode: !!hotel.timingMode };
 });
 
 route('room-comment', ['POST'], 'r/{code}/comments', async ({ request, params, body }) => {
-  const { user, room } = await staffRoom(request, params.code);
+  const { user, room } = await staffRoom(request, params.code, 'clean');
   const category = COMMENT_CATEGORIES.includes(body.category) ? body.category : 'room';
   const text = str(need(body.text), 1000);
   const ev = await addEvent(room, user, { kind: 'comment', category, text });
@@ -177,7 +178,7 @@ route('room-comment', ['POST'], 'r/{code}/comments', async ({ request, params, b
 
 // Arrivée du client : génère le code séjour à 4 chiffres.
 route('room-checkin', ['POST'], 'r/{code}/checkin', async ({ request, context, params }) => {
-  const { user, room } = await staffRoom(request, params.code);
+  const { user, room } = await staffRoom(request, params.code, 'front');
   const patch = {
     partitionKey: room.partitionKey,
     rowKey: room.rowKey,
@@ -197,7 +198,7 @@ route('room-checkin', ['POST'], 'r/{code}/checkin', async ({ request, context, p
 
 // Départ : le séjour est effacé, les jetons clients de ce séjour ne marchent plus.
 route('room-checkout', ['POST'], 'r/{code}/checkout', async ({ request, context, params }) => {
-  const { user, room } = await staffRoom(request, params.code);
+  const { user, room } = await staffRoom(request, params.code, 'front');
   const patch = {
     partitionKey: room.partitionKey,
     rowKey: room.rowKey,

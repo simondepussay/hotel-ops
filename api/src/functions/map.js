@@ -7,7 +7,7 @@
 // Une seule lecture suffit donc pour afficher l'hôtel et sa carte.
 import { route, HttpError, str } from '../lib/http.js';
 import { list, merge } from '../lib/db.js';
-import { requireUser } from '../lib/auth.js';
+import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { publish, hotelGroup } from '../lib/realtime.js';
 import { translate } from '../lib/translate.js';
@@ -84,8 +84,9 @@ export async function translateLabels(json, oldJson, log) {
 
 // Le director enregistre toute la carte d'un coup.
 route('map-save', ['PUT'], 'hotels/{hotelId}/map', async ({ request, context, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
   const plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
   await merge('hotels', { partitionKey: 'hotel', rowKey: hotel.rowKey, plan });

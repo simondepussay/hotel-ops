@@ -49,7 +49,33 @@ export async function currentUser(request) {
   if (!p || (p.role !== 'staff' && p.role !== 'director')) return null;
   const u = await get('users', 'user', p.sub);
   if (!u || u.disabled || u.role !== p.role || (u.pv || 0) !== (p.pv || 0)) return null;
-  return { sub: u.rowKey, role: u.role, hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 };
+  return { sub: u.rowKey, role: u.role, job: jobOf(u), hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 };
+}
+
+/**
+ * Métier d'un membre du staff, et ce qu'il a le droit de faire.
+ *   clean    : changer l'état du ménage, laisser un commentaire sur une chambre
+ *   requests : voir et traiter les demandes des clients (serviettes, ménage…)
+ *   front    : arrivée / départ, code séjour, chat avec le client, réservations
+ *   manage   : modifier les infos, les installations, la carte ; voir les statistiques
+ * Le director peut tout faire. Un compte staff créé avant les métiers vaut « front » :
+ * il garde exactement les droits qu'il avait.
+ */
+export const JOBS = {
+  front: ['clean', 'requests', 'front'],
+  housekeeping: ['clean', 'requests'],
+  manager: ['clean', 'requests', 'front', 'manage'],
+};
+export const jobOf = (u) => (u.role === 'staff' ? (JOBS[u.job] ? u.job : 'front') : null);
+
+export function can(user, right) {
+  if (!user) return false;
+  if (user.role === 'director') return true;
+  return (JOBS[user.job] || []).includes(right);
+}
+
+export function requireRight(user, right) {
+  if (!can(user, right)) throw new HttpError(403, 'forbidden');
 }
 
 export async function requireUser(request, role) {

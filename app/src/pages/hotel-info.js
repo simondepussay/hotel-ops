@@ -27,7 +27,7 @@ const PRESETS = [
  * Dessine l'onglet dans `body`.
  * `isCurrent()` dit si l'onglet est toujours affiché (on ne dessine rien si on en est parti pendant le chargement).
  */
-export async function drawInfo(body, { hotelId, isDirector, isCurrent }) {
+export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
   let items = [];
   let editing = null; // { id: null | string, icon, title, text, hint }
 
@@ -169,7 +169,7 @@ export async function drawInfo(body, { hotelId, isDirector, isCurrent }) {
         s.text ? h('p', { class: 'info-text' }, s.text) : null,
         s.translated ? h('small', { lang: it.lang }, `${t('showOriginal')} (${it.lang}) : ${it.title}`) : null,
       ),
-      isDirector
+      canEdit
         ? h(
             'div',
             { class: 'row-actions info-actions' },
@@ -212,8 +212,8 @@ export async function drawInfo(body, { hotelId, isDirector, isCurrent }) {
     if (!isCurrent()) return;
     fill(
       body,
-      h('p', { class: 'hint with-icon' }, icon('globe', 18), isDirector ? t('infoLead') : t('infoStaffLead')),
-      isDirector && !editing
+      h('p', { class: 'hint with-icon' }, icon('globe', 18), canEdit ? t('infoLead') : t('infoStaffLead')),
+      canEdit && !editing
         ? h(
             'section',
             { class: 'stack-tight' },
@@ -230,7 +230,7 @@ export async function drawInfo(body, { hotelId, isDirector, isCurrent }) {
       editing && !editing.id ? editor() : null,
       items.length
         ? h('ul', { class: 'info-list' }, items.map(itemCard))
-        : h('p', { class: 'empty' }, isDirector ? t('infoEmpty') : t('infoEmptyStaff')),
+        : h('p', { class: 'empty' }, canEdit ? t('infoEmpty') : t('infoEmptyStaff')),
     );
   }
 }

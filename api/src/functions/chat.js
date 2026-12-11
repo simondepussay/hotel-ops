@@ -3,7 +3,7 @@
 // celui du staff dans la langue du client. Les deux côtés voient aussi le texte d'origine.
 import { route, need, str, HttpError } from '../lib/http.js';
 import { list, merge, insert, timeKey } from '../lib/db.js';
-import { currentUser, canAccessHotel } from '../lib/auth.js';
+import { currentUser, canAccessHotel, requireRight } from '../lib/auth.js';
 import { roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
@@ -15,6 +15,8 @@ async function chatAccess(request, code) {
   if (user) {
     const { room, hotel } = await roomByCode(code);
     if (canAccessHotel(user, hotel)) {
+      // Le chat avec le client fait partie du travail « front » (réception), pas du ménage.
+      requireRight(user, 'front');
       if (!room.stayId) throw new HttpError(409, 'no_stay');
       return { who: 'staff', user, room, hotel, stayId: room.stayId };
     }

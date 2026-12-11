@@ -12,6 +12,7 @@ import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
+import { can, JOBS, JOB_ICONS } from '../rights.js';
 
 
 export async function hotelPage(hotelId) {
@@ -43,20 +44,20 @@ export async function hotelPage(hotelId) {
   }
 
   function draw() {
+    // Chaque onglet n'apparaît que pour ceux qui ont le droit correspondant (voir rights.js).
+    const me = data.me;
     const tabs = [
-      ['rooms', t('tabRooms'), 'grid'],
-      ['requests', t('tabRequests'), 'inbox'],
-      ['info', t('tabInfo'), 'info'],
-      ['bookings', t('tabBookings'), 'clock'],
-      ...(isDirector
-        ? [
-            ['map', t('tabMap'), 'map'],
-            ['stats', t('tabStats'), 'chart'],
-            ['team', t('tabTeam'), 'users'],
-            ['settings', t('tabSettings'), 'settings'],
-          ]
-        : []),
-    ];
+      ['rooms', t('tabRooms'), 'grid', true],
+      ['requests', t('tabRequests'), 'inbox', can(me, 'requests')],
+      ['info', t('tabInfo'), 'info', true],
+      ['bookings', t('tabBookings'), 'clock', can(me, 'front')],
+      ['map', t('tabMap'), 'map', can(me, 'manage')],
+      ['stats', t('tabStats'), 'chart', can(me, 'manage')],
+      ['team', t('tabTeam'), 'users', isDirector],
+      ['settings', t('tabSettings'), 'settings', isDirector],
+    ].filter((x) => x[3]);
+    // Un lien vers un onglet interdit (ou un métier qui vient de changer) ramène aux chambres.
+    if (!tabs.some(([k]) => k === tab)) tab = 'rooms';
     mount(
       topBar(data.hotel.name, { back: isDirector ? '/' : null }),
       h(
@@ -72,20 +73,20 @@ export async function hotelPage(hotelId) {
     reloadBookings = null;
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
-    else if (tab === 'info') drawInfo(body, { hotelId, isDirector, isCurrent: () => tab === 'info' });
+    else if (tab === 'info') drawInfo(body, { hotelId, canEdit: can(me, 'manage'), isCurrent: () => tab === 'info' });
     else if (tab === 'bookings') {
-      reloadBookings = drawBookings(body, { hotelId, isDirector, rooms: () => data.rooms, isCurrent: () => tab === 'bookings' });
+      reloadBookings = drawBookings(body, { hotelId, canEdit: can(me, 'manage'), rooms: () => data.rooms, isCurrent: () => tab === 'bookings' });
       // Sans temps réel (en local), le planning se rafraîchit toutes les 20 secondes.
       timer = setInterval(() => !conn?.connected && reloadBookings?.(), 20000);
     }
-    else if (tab === 'map' && isDirector) {
+    else if (tab === 'map') {
       drawMap(body, {
         hotelId,
         getData: () => data,
         onSaved: (plan) => (data.hotel.plan = plan),
         isCurrent: () => tab === 'map',
       });
-    } else if (tab === 'stats' && isDirector) drawStats();
+    } else if (tab === 'stats') drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();
   }
@@ -446,6 +447,24 @@ export async function hotelPage(hotelId) {
   }
 
   // --- Équipe (director) ---
+  // Choix du métier à la création d'un compte : une carte par métier, avec ce qu'il permet.
+  function jobPicker(selected) {
+    return h(
+      'fieldset',
+      { class: 'job-picker' },
+      h('legend', null, t('job')),
+      Object.keys(JOBS).map((j) =>
+        h(
+          'label',
+          { class: 'job-option' },
+          h('input', { type: 'radio', name: 'job', value: j, checked: j === selected }),
+          h('span', { class: 'job-title with-icon' }, icon(JOB_ICONS[j], 20), t('job_' + j)),
+          h('small', null, t('jobHint_' + j)),
+        ),
+      ),
+    );
+  }
+
   function drawTeam() {
     const err = errorBox();
     const form = h(
@@ -466,10 +485,12 @@ export async function hotelPage(hotelId) {
       h('label', null, t('name'), h('input', { name: 'name', required: true })),
       h('label', null, t('username'), h('input', { name: 'username', autocapitalize: 'none', required: true })),
       h('label', null, t('password'), h('input', { name: 'password', type: 'text', minlength: 6, required: true })),
+      jobPicker('front'),
       err,
       h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('plus'), t('create')),
     );
-    fill(body, 
+    fill(body,
+      h('p', { class: 'hint with-icon' }, icon('badge', 18), t('jobsLead')),
       h(
         'ul',
         { class: 'list' },
@@ -502,7 +523,26 @@ export async function hotelPage(hotelId) {
             h(
               'div',
               { class: 'list-row' },
-              h('span', { class: 'with-icon' }, icon('user', 20), h('strong', null, s.name), ` (${s.username})`),
+              h('span', { class: 'with-icon' }, icon(JOB_ICONS[s.job] || 'user', 20), h('strong', null, s.name), ` (${s.username})`),
+              h(
+                'select',
+                {
+                  class: 'job-select',
+                  'aria-label': `${t('job')} : ${s.name}`,
+                  onChange: async (e) => {
+                    try {
+                      await api(`hotels/${hotelId}/staff/${s.username}`, { method: 'PATCH', body: { job: e.target.value } });
+                      s.job = e.target.value;
+                      showError(pwErr, '');
+                      draw();
+                    } catch (ex) {
+                      e.target.value = s.job;
+                      showError(pwErr, errText(ex));
+                    }
+                  },
+                },
+                Object.keys(JOBS).map((j) => h('option', { value: j, selected: s.job === j }, t('job_' + j))),
+              ),
               h(
                 'div',
                 { class: 'row-actions' },
@@ -689,7 +729,7 @@ export async function hotelPage(hotelId) {
   let pending = null;
   conn = live(`hotels/${hotelId}/live`, (ev) => {
     if (!data) return;
-    staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code);
+    staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code, { chat: can(data.me, 'front') });
     clearTimeout(pending); // plusieurs signaux d'affilée : un seul rechargement
     pending = setTimeout(async () => {
       if (tab === 'bookings') {

@@ -2,7 +2,7 @@
 // Les données viennent de la table `cleanings`, remplie à chaque « chambre faite ».
 import { route } from '../lib/http.js';
 import { list } from '../lib/db.js';
-import { requireUser } from '../lib/auth.js';
+import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel } from '../lib/model.js';
 
 // Un chrono de plus de 3 h veut presque toujours dire qu'on a oublié de scanner la fin :
@@ -15,8 +15,9 @@ const average = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / 
 const usable = (c) => typeof c.durationSec === 'number' && c.durationSec > 0 && c.durationSec <= MAX_SEC;
 
 route('hotel-stats', ['GET'], 'hotels/{hotelId}/stats', async ({ request, params }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const days = [7, 30, 90].includes(Number(request.query.get('days'))) ? Number(request.query.get('days')) : 30;
   const since = new Date(Date.now() - days * 864e5).toISOString();
 

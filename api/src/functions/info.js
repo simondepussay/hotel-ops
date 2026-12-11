@@ -4,7 +4,7 @@
 // Table `hotelinfo` : une ligne par info, rangée dans le tiroir de l'hôtel (PartitionKey = hotelId).
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';
-import { requireUser } from '../lib/auth.js';
+import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { translate } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
@@ -73,8 +73,9 @@ route('info-list', ['GET'], 'hotels/{hotelId}/info', async ({ request, params })
 });
 
 route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, context, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const existing = await list('hotelinfo', hotel.rowKey);
   if (existing.length >= MAX_ITEMS) throw new HttpError(400, 'too_many_items');
   const fields = readFields(body);
@@ -94,8 +95,9 @@ route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, contex
 
 // Modifier une info. On ne retraduit que si le titre ou le texte a changé.
 route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, context, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const current = await get('hotelinfo', hotel.rowKey, params.id);
   if (!current) throw new HttpError(404, 'not_found');
   const fields = readFields(body, current);
@@ -110,16 +112,18 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
 });
 
 route('info-delete', ['DELETE'], 'hotels/{hotelId}/info/{id}', async ({ request, params }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   await remove('hotelinfo', hotel.rowKey, params.id);
   return { ok: true };
 });
 
 // Nouvel ordre d'affichage : la liste complète des identifiants, du premier au dernier.
 route('info-order', ['POST'], 'hotels/{hotelId}/info-order', async ({ request, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
   const known = new Set((await list('hotelinfo', hotel.rowKey)).map((e) => e.rowKey));
   let n = 0;

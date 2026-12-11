@@ -1,11 +1,11 @@
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert } from '../lib/db.js';
-import { hashPassword, checkPassword, makeToken, requireUser } from '../lib/auth.js';
+import { hashPassword, checkPassword, makeToken, requireUser, jobOf } from '../lib/auth.js';
 
 const USERNAME = /^[a-z0-9._-]{3,32}$/;
 
 function publicUser(u) {
-  return { username: u.rowKey, name: u.name, role: u.role, hotelId: u.hotelId || null };
+  return { username: u.rowKey, name: u.name, role: u.role, job: jobOf(u), hotelId: u.hotelId || null };
 }
 
 function tokenFor(u) {

@@ -10,6 +10,23 @@ Nom provisoire. Marché visé : les hôtels et ryokan au Japon.
 | **Staff** | Oui, créé par le director | Voir les chambres à faire, marquer « fait », écrire des commentaires (ménage, consommation, chambre), lire l'historique, répondre aux demandes |
 | **Director** | Oui, il s'inscrit lui-même | Tout ce que fait le staff, plus : créer des hôtels, dessiner le plan, créer les chambres et les comptes staff, choisir les modes |
 
+### Les métiers du staff
+
+Chaque compte staff a un **métier** (`job`), choisi par le director à la création et modifiable dans l'onglet « スタッフ ». Le métier donne des **droits** :
+
+| Droit | Ce qu'il permet | フロント (`front`) | 清掃 (`housekeeping`) | マネージャー (`manager`) |
+|---|---|:-:|:-:|:-:|
+| `clean` | changer l'état du ménage, commenter une chambre | ✓ | ✓ | ✓ |
+| `requests` | voir et traiter les demandes des clients | ✓ | ✓ | ✓ |
+| `front` | arrivée / départ, code séjour, chat, réservations | ✓ | | ✓ |
+| `manage` | modifier infos, installations et carte, voir les statistiques | | | ✓ |
+
+- Le director a tous les droits. Créer des chambres, gérer l'équipe et les réglages de l'hôtel restent réservés au director.
+- Un compte créé avant les métiers vaut `front` : il garde exactement les droits qu'il avait.
+- **C'est l'API qui décide** (`can()` et `requireRight()`, `lib/auth.js`). L'app cache seulement les onglets et boutons inutiles (`app/src/rights.js`, même table).
+- Le métier est relu dans la base à chaque requête, comme le reste du compte : un changement compte tout de suite, sans reconnexion. `GET hotels/{id}` renvoie `me: { role, job }`, pour que l'app affiche les bons onglets.
+- Sans le droit `front`, l'API n'envoie ni le code séjour (`stayPin`) ni le nombre de messages non lus, et le chat répond 403. Le ménage voit seulement « お客様が滞在中です ».
+
 ## Un seul QR par chambre
 
 Le QR mène à `https://<site>/r/<code-chambre>`. La page s'adapte à la personne qui la scanne :
@@ -55,7 +72,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 
 | Table | PartitionKey | RowKey | Contenu |
 |---|---|---|---|
-| `users` | `user` | identifiant (en minuscules) | hash, rôle, nom, `hotelId` (pour le staff) |
+| `users` | `user` | identifiant (en minuscules) | hash, rôle, métier (`job`, pour le staff), nom, `hotelId` (pour le staff) |
 | `hotels` | `hotel` | hotelId | nom, ownerId, réglages (`timingMode`), carte de l'hôtel (`plan`, JSON) |
 | `rooms` | hotelId | roomId | numéro, étage, code QR, statut, dernier ménage, séjour en cours |
 | `roomcodes` | `code` | code QR | hotelId, roomId (pour retrouver la chambre depuis le QR) |
@@ -135,5 +152,6 @@ Pour le travail au quotidien :
 - réimpression d'un seul QR ;
 - infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 ») ;
 - réservation de créneaux (bain privé, activité) par le client ou par le staff, sans double réservation ;
-- carte simple de l'hôtel (troisième amélioration de la liste).
+- carte simple de l'hôtel (troisième amélioration de la liste) ;
+- métiers du staff : réception, ménage, responsable, avec des droits différents (quatrième amélioration).
 6. **App iPhone** : plus tard, avec la même API.
