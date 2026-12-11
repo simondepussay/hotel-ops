@@ -8,6 +8,7 @@ import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can } from '../rights.js';
+import { pairsGame } from '../game.js';
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { store } from '../dom.js';
@@ -358,7 +359,8 @@ function guestRoom(code, data) {
   let menuOpen = false;
   let selected = null;
   let notice = '';
-  let screen = 'home'; // 'home', 'chat', 'info' ou 'book'
+  let screen = 'home'; // 'home', 'chat', 'info', 'book', 'map' ou 'game'
+  let stopGame = null; // annule un retournement de carte en attente quand on quitte le jeu
   let messages = [];
   let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
   let facilities = []; // installations réservables (bain privé, activité…)
@@ -623,6 +625,21 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
+      h(
+        'button',
+        {
+          class: 'g-card g-chat-open g-info-open',
+          onClick: () => {
+            screen = 'game';
+            notice = '';
+            selected = null;
+            refresh(container);
+          },
+        },
+        h('span', { class: 'g-kind-icon' }, icon('sparkle', 26)),
+        h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('game')), h('small', null, gt('gameLead'))),
+        icon('next', 20),
+      ),
       facilities.length
         ? h(
             'button',
@@ -1119,9 +1136,36 @@ function guestRoom(code, data) {
     );
   }
 
+  // Mini-jeu pour patienter (game.js). Rien ne part au serveur.
+  function gameView(container) {
+    const box = h('div', { class: 'g-card g-stack g-game' });
+    fill(
+      container,
+      h(
+        'button',
+        {
+          class: 'g-back',
+          onClick: () => {
+            stopGame?.();
+            screen = 'home';
+            refresh(container);
+          },
+        },
+        icon('back', 18),
+        gt('back'),
+      ),
+      hero(gt('game'), gt('gameLead')),
+      box,
+    );
+    stopGame?.();
+    stopGame = pairsGame(box, gt);
+  }
+
   // Recharge l'écran affiché, sauf si le client est en train d'écrire une demande ou d'ouvrir le menu.
   async function refresh(container, { quiet = false } = {}) {
     if (!token) return;
+    // Pendant le jeu, un message ou une demande traitée ne doit pas effacer la partie en cours.
+    if (screen === 'game') return quiet ? undefined : gameView(container);
     if (screen === 'map') return quiet ? undefined : mapView(container);
     if (screen === 'book') return quiet && (bkPending || menuOpen) ? undefined : bookView(container);
     if (screen === 'info') return quiet ? undefined : infoView(container);

@@ -255,7 +255,7 @@ button:active { transform: scale(0.98); }
 .g-info { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--blue-700); }
 .g-info p { color: var(--blue-950); }
 
-.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day) {
+.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day):not(.g-game-card) {
   font: inherit; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--blue-300); background: var(--white); color: var(--blue-800); cursor: pointer;
 }
 .g-primary {
@@ -561,3 +561,14 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .job-option:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 .job-title { font-weight: 600; }
 .job-select { width: auto; min-width: 10em; min-height: 40px; padding-right: 28px; }
+
+/* Mini-jeu des paires (client) */
+.g-game-how { margin: 0; color: var(--g-muted); }
+.g-game-score { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 600; }
+.g-game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; width: 100%; margin: 0 auto; }
+.g-game-card { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--blue-700); background: var(--blue-700); color: rgba(255, 255, 255, .55); cursor: pointer; transition: transform .15s, background .15s; padding: 0; }
+.g-game-card.shown { background: var(--white); color: var(--blue-700); transform: rotateY(180deg) scaleX(-1); }
+.g-game-card.done { background: #e8f3ec; border-color: #7bb38f; color: #2f6b45; cursor: default; opacity: 1; }
+.g-game-card:focus-visible { outline: 3px solid var(--bordeaux); outline-offset: 2px; }
+.g-game-win { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .g-game-card { transition: none; } .g-game-card.shown { transform: none; } }

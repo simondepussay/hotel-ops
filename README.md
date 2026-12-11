@@ -12,6 +12,8 @@ Le client peut aussi **réserver un créneau** (bain privé, activité) pour auj
 
 Le director dessine une **carte simple de l'hôtel**, étage par étage : un bouton pose toutes les chambres le long d'un couloir, puis il ajoute la réception, le bain, l'ascenseur… en touchant les cases. Le staff peut voir ses chambres sur la carte, colorées selon le ménage, et le client y trouve sa chambre et les lieux de l'hôtel.
 
+Pendant qu'il attend, le client peut jouer à un petit **jeu des paires** avec les objets de la chambre (clé, serviette, thé…). Le jeu tourne entièrement sur son téléphone, sans rien envoyer.
+
 Le staff reçoit une **alerte** (son, vibration, bandeau) à chaque nouvelle demande ou nouveau message. Les chambres sont **groupées par étage**, et chaque étage se replie d'un appui.
 
 Langues : staff et director en 日本語 (par défaut), English, Français ; client en 日本語, English, 中文, 한국어, Français, Español, Deutsch.
