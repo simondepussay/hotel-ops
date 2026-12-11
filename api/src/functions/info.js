@@ -1,0 +1,134 @@
+// Infos de l'hôtel pour les clients (petit-déjeuner, Wi-Fi, bain, départ…).
+// Le director les écrit dans sa langue. Elles sont traduites une seule fois, à l'enregistrement,
+// dans les 7 langues des clients : le client lit directement la version traduite.
+// Table `hotelinfo` : une ligne par info, rangée dans le tiroir de l'hôtel (PartitionKey = hotelId).
+import { route, need, str, HttpError } from '../lib/http.js';
+import { get, insert, merge, list, remove, newId } from '../lib/db.js';
+import { requireUser } from '../lib/auth.js';
+import { loadHotel, guestStay } from '../lib/model.js';
+import { translate } from '../lib/translate.js';
+import { GUEST_LANGS } from './guest.js';
+
+export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door'];
+const MAX_ITEMS = 40;
+
+function publicInfo(e) {
+  return {
+    id: e.rowKey,
+    icon: e.icon,
+    title: e.title,
+    text: e.text || '',
+    lang: e.lang || null,
+    tr: e.tr ? JSON.parse(e.tr) : {},
+    order: e.order ?? 0,
+  };
+}
+
+const byOrder = (a, b) => a.order - b.order;
+
+// Les « codes » doivent rester exactement tels quels : nom de réseau, mot de passe, heure, numéro…
+// (sans ça, Translator change par exemple HOTEL-GUEST en HOTEL-GÄST en allemand).
+// Un mot est un code s'il contient un chiffre, ou s'il est tout en majuscules latines (3 caractères ou plus).
+// On l'entoure de la balise de dictionnaire de Translator, qui impose sa « traduction » : lui-même.
+const CODE = /[A-Za-z0-9][A-Za-z0-9._@#:\/+-]*[A-Za-z0-9]|[0-9]/g;
+const isCode = (w) => /[0-9]/.test(w) || (w.length >= 3 && /^[A-Z0-9._@#:\/+-]+$/.test(w));
+function protectCodes(text) {
+  return text.replace(CODE, (w) => (isCode(w) ? `<mstrans:dictionary translation="${w}">${w}</mstrans:dictionary>` : w));
+}
+
+// Traduit le titre et le texte dans les langues des clients.
+// Renvoie { lang, tr } avec tr = { en: { title, text }, fr: { … }, … }.
+async function translateInfo(title, text, log) {
+  const [t, x] = await Promise.all([
+    translate(protectCodes(title), GUEST_LANGS, { log }),
+    text ? translate(protectCodes(text), GUEST_LANGS, { log }) : { from: null, tr: {} },
+  ]);
+  // La langue du texte est la plus fiable (un titre court comme « Wi-Fi » se détecte mal).
+  const lang = x.from || t.from || null;
+  const tr = {};
+  for (const l of GUEST_LANGS) {
+    if (l === lang) continue;
+    if (t.tr[l] || x.tr[l]) tr[l] = { title: t.tr[l] || title, text: x.tr[l] || text };
+  }
+  return { lang, tr };
+}
+
+function readFields(body, current = {}) {
+  const icon = body.icon !== undefined ? (INFO_ICONS.includes(body.icon) ? body.icon : 'info') : current.icon || 'info';
+  const title = body.title !== undefined ? str(need(body.title), 60) : current.title;
+  const text = body.text !== undefined ? str(body.text, 1000) : current.text || '';
+  if (!title) throw new HttpError(400, 'bad_request');
+  return { icon, title, text };
+}
+
+// Staff et director : lecture (le staff s'en sert pour répondre aux clients).
+route('info-list', ['GET'], 'hotels/{hotelId}/info', async ({ request, params }) => {
+  const user = await requireUser(request);
+  const hotel = await loadHotel(params.hotelId, user);
+  const items = (await list('hotelinfo', hotel.rowKey)).map(publicInfo).sort(byOrder);
+  return { items };
+});
+
+route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, context, params, body }) => {
+  const user = await requireUser(request, 'director');
+  const hotel = await loadHotel(params.hotelId, user);
+  const existing = await list('hotelinfo', hotel.rowKey);
+  if (existing.length >= MAX_ITEMS) throw new HttpError(400, 'too_many_items');
+  const fields = readFields(body);
+  const { lang, tr } = await translateInfo(fields.title, fields.text, context.log);
+  const item = {
+    partitionKey: hotel.rowKey,
+    rowKey: newId('i'),
+    ...fields,
+    lang: lang || '',
+    tr: JSON.stringify(tr),
+    order: existing.reduce((m, e) => Math.max(m, e.order ?? 0), 0) + 1,
+    updatedAt: new Date().toISOString(),
+  };
+  await insert('hotelinfo', item);
+  return { item: publicInfo(item) };
+});
+
+// Modifier une info. On ne retraduit que si le titre ou le texte a changé.
+route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, context, params, body }) => {
+  const user = await requireUser(request, 'director');
+  const hotel = await loadHotel(params.hotelId, user);
+  const current = await get('hotelinfo', hotel.rowKey, params.id);
+  if (!current) throw new HttpError(404, 'not_found');
+  const fields = readFields(body, current);
+  const patch = { partitionKey: hotel.rowKey, rowKey: current.rowKey, ...fields, updatedAt: new Date().toISOString() };
+  if (fields.title !== current.title || fields.text !== (current.text || '')) {
+    const { lang, tr } = await translateInfo(fields.title, fields.text, context.log);
+    patch.lang = lang || '';
+    patch.tr = JSON.stringify(tr);
+  }
+  await merge('hotelinfo', patch);
+  return { item: publicInfo({ ...current, ...patch }) };
+});
+
+route('info-delete', ['DELETE'], 'hotels/{hotelId}/info/{id}', async ({ request, params }) => {
+  const user = await requireUser(request, 'director');
+  const hotel = await loadHotel(params.hotelId, user);
+  await remove('hotelinfo', hotel.rowKey, params.id);
+  return { ok: true };
+});
+
+// Nouvel ordre d'affichage : la liste complète des identifiants, du premier au dernier.
+route('info-order', ['POST'], 'hotels/{hotelId}/info-order', async ({ request, params, body }) => {
+  const user = await requireUser(request, 'director');
+  const hotel = await loadHotel(params.hotelId, user);
+  const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+  const known = new Set((await list('hotelinfo', hotel.rowKey)).map((e) => e.rowKey));
+  let n = 0;
+  for (const id of ids) {
+    if (known.has(id)) await merge('hotelinfo', { partitionKey: hotel.rowKey, rowKey: id, order: ++n });
+  }
+  return { ok: true };
+});
+
+// Client : seulement avec un séjour en cours (certaines infos, comme le Wi-Fi, ne sont pas publiques).
+route('guest-info', ['GET'], 'r/{code}/info', async ({ request, params }) => {
+  const { hotel } = await guestStay(request, params.code);
+  const items = (await list('hotelinfo', hotel.rowKey)).map(publicInfo).sort(byOrder);
+  return { items };
+});

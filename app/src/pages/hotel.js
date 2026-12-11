@@ -8,6 +8,7 @@ import { navigate } from '../main.js';
 import { topBar, errorBox, showError, loading, parseRoomNumbers, formatDuration } from './common.js';
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
+import { drawInfo } from './hotel-info.js';
 
 
 export async function hotelPage(hotelId) {
@@ -41,6 +42,7 @@ export async function hotelPage(hotelId) {
     const tabs = [
       ['rooms', t('tabRooms'), 'grid'],
       ['requests', t('tabRequests'), 'inbox'],
+      ['info', t('tabInfo'), 'info'],
       ...(isDirector
         ? [
             ['stats', t('tabStats'), 'chart'],
@@ -63,6 +65,7 @@ export async function hotelPage(hotelId) {
     clearInterval(timer);
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
+    else if (tab === 'info') drawInfo(body, { hotelId, isDirector, isCurrent: () => tab === 'info' });
     else if (tab === 'stats' && isDirector) drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();

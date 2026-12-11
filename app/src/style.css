@@ -410,3 +410,40 @@ button:active { transform: scale(0.98); }
 .floor .room-grid { margin-top: 10px; }
 .room-grid[hidden] { display: none; }
 .room-chat-badge.static { position: static; }
+
+/* ------------------------------------------------------------------ */
+/* Infos de l'hôtel : onglet staff                                     */
+/* ------------------------------------------------------------------ */
+.stack-tight { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.field-label { font-weight: 600; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.preset {
+  display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 10px 12px;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-weight: 700; text-align: left;
+}
+.preset:hover { border-color: var(--primary); background: #e8f0fc; }
+.preset .icon { color: var(--primary); }
+.info-editor { margin-bottom: 16px; }
+.icon-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-picker button { width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+.icon-picker button.active { border-color: var(--primary); background: #e8f0fc; color: var(--primary); }
+.editor-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.info-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.info-item { display: flex; align-items: flex-start; gap: 12px; }
+.info-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e8f0fc; color: var(--primary); flex: none; }
+.info-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.info-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.info-actions .btn-icon:disabled { opacity: .35; cursor: default; }
+.hint.with-icon { display: flex; margin-bottom: 14px; }
+@media (max-width: 520px) {
+  .info-item { flex-wrap: wrap; }
+  .info-actions { width: 100%; justify-content: flex-end; }
+}
+
+/* Infos de l'hôtel : vue client */
+.g-info-open { border-color: var(--blue-300) !important; }
+.g-info-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.g-info-item { display: flex; gap: 14px; align-items: flex-start; }
+.g-info-item h2 { margin: 0 0 4px; }
+.g-info-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.g-info-main { flex: 1; min-width: 0; }
