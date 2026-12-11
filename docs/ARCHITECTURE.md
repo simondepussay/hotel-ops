@@ -56,7 +56,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | Table | PartitionKey | RowKey | Contenu |
 |---|---|---|---|
 | `users` | `user` | identifiant (en minuscules) | hash, rôle, nom, `hotelId` (pour le staff) |
-| `hotels` | `hotel` | hotelId | nom, ownerId, réglages (`timingMode`), plan (JSON) |
+| `hotels` | `hotel` | hotelId | nom, ownerId, réglages (`timingMode`), carte de l'hôtel (`plan`, JSON) |
 | `rooms` | hotelId | roomId | numéro, étage, code QR, statut, dernier ménage, séjour en cours |
 | `roomcodes` | `code` | code QR | hotelId, roomId (pour retrouver la chambre depuis le QR) |
 | `events` | roomId | horodatage inversé | historique : ménages, commentaires, consommations |
@@ -96,6 +96,14 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le staff voit le planning du jour et du lendemain, réserve pour une chambre occupée (client qui appelle la réception) et annule.
 - Au **départ** du client, ses réservations sont annulées : les places redeviennent libres. Supprimer une installation annule aussi ses réservations.
 
+## Carte de l'hôtel
+
+- Une carte **simple**, vue de haut : pour chaque étage, un quadrillage (jusqu'à 20 × 20 cases, 12 étages). Chaque case est vide, un couloir, une chambre ou un lieu (réception, bain, restaurant, ascenseur, escalier, toilettes, sortie, boutique, distributeur, autre avec un nom libre).
+- Le director l'ouvre dans l'onglet « マップ ». **« Créer automatiquement »** pose les chambres de chaque étage de part et d'autre d'un couloir, avec l'ascenseur et l'escalier aux bouts, et la réception au premier étage. Ensuite, il choisit un outil et touche les cases. L'outil « chambre » passe tout seul à la chambre suivante. Chaque changement est enregistré une seconde après le dernier appui.
+- La carte est rangée dans la ligne de l'hôtel (`plan`, JSON) : une seule lecture donne l'hôtel et sa carte. L'API la **nettoie** avant de l'enregistrer (`cleanPlan`, `functions/map.js`) : case hors du quadrillage, type inconnu, chambre d'un autre hôtel ou posée deux fois sont retirées, et la taille est limitée (Table Storage garde au plus 32 000 caractères par champ).
+- Le staff peut afficher l'onglet Chambres **en carte** : chaque chambre à sa place, colorée selon l'état du ménage, avec les messages non lus.
+- Le client voit « 館内マップ » après son code séjour : l'étage de sa chambre d'abord, sa chambre en couleur et la légende des lieux dans sa langue. Il voit les numéros des chambres, jamais leur état ni si elles sont occupées.
+
 ## Temps réel
 
 - **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
@@ -116,7 +124,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 1. **Fondations** ✅ : inscription director, connexion, hôtels, chambres (création en série « 101-120 »), comptes staff, QR imprimables, page `/r/:code` qui change selon le rôle.
 2. **Vue staff** ✅ (version de base) : à faire / en cours / fait, dernière fois, commentaires par type, historique, arrivée et départ du client.
 3. **Client** ✅ : demandes, chat temps réel avec le staff (Web PubSub), traduction automatique dans les deux sens (Translator).
-4. **Éditeur de plan** : grille vue de haut, pinceaux (moquette, carrelage, mur, porte), chambres posées sur la grille, plusieurs étages. Le plan devient le tableau de bord, chaque chambre colorée selon son état.
+4. **Carte de l'hôtel** ✅ (version simple) : quadrillage vu de haut par étage, création automatique, chambres, couloirs et lieux. Le staff peut afficher ses chambres sur la carte, colorées selon leur état, et le client trouve sa chambre et les lieux de l'hôtel.
 5. **Mode chronométré** ✅ : scan au début, scan à la fin, puis « facile / normal / difficile ». L'onglet Stats du director montre les chambres faites par jour, et le temps moyen par employé et par chambre, sur 7, 30 ou 90 jours. Les chronos de plus de 3 h (fin oubliée) ne comptent pas dans les moyennes.
 
 Pour le travail au quotidien :
@@ -125,5 +133,6 @@ Pour le travail au quotidien :
 - modification du numéro ou de l'étage d'une chambre, sans changer son QR ;
 - réimpression d'un seul QR ;
 - infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 ») ;
-- réservation de créneaux (bain privé, activité) par le client ou par le staff, sans double réservation.
+- réservation de créneaux (bain privé, activité) par le client ou par le staff, sans double réservation ;
+- carte simple de l'hôtel (troisième amélioration de la liste).
 6. **App iPhone** : plus tard, avec la même API.

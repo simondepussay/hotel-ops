@@ -10,6 +10,8 @@ import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
+import { drawMap } from './hotel-map.js';
+import { mapGrid, placeContent } from '../map.js';
 
 
 export async function hotelPage(hotelId) {
@@ -48,6 +50,7 @@ export async function hotelPage(hotelId) {
       ['bookings', t('tabBookings'), 'clock'],
       ...(isDirector
         ? [
+            ['map', t('tabMap'), 'map'],
             ['stats', t('tabStats'), 'chart'],
             ['team', t('tabTeam'), 'users'],
             ['settings', t('tabSettings'), 'settings'],
@@ -75,7 +78,14 @@ export async function hotelPage(hotelId) {
       // Sans temps réel (en local), le planning se rafraîchit toutes les 20 secondes.
       timer = setInterval(() => !conn?.connected && reloadBookings?.(), 20000);
     }
-    else if (tab === 'stats' && isDirector) drawStats();
+    else if (tab === 'map' && isDirector) {
+      drawMap(body, {
+        hotelId,
+        getData: () => data,
+        onSaved: (plan) => (data.hotel.plan = plan),
+        isCurrent: () => tab === 'map',
+      });
+    } else if (tab === 'stats' && isDirector) drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();
   }
@@ -100,6 +110,47 @@ export async function hotelPage(hotelId) {
     }
     return [...map].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
   }
+  // Vue « carte » des chambres : chaque chambre à sa place sur le plan de l'étage, colorée selon son état.
+  let roomsView = store('hotelops.roomsView') || 'list';
+  function roomsMap(rooms) {
+    const byId = new Map(data.rooms.map((r) => [r.id, r]));
+    const shown = new Set(rooms.map((r) => r.id));
+    const onMap = new Set();
+    const floors = data.hotel.plan.floors.map((f) =>
+      h(
+        'section',
+        { class: 'map-floor' },
+        h('h2', null, floorLabel(f.name)),
+        mapGrid(
+          f,
+          (cell) => {
+            if (!cell) return h('span', { class: 'map-cell empty' });
+            if (cell.t === 'hall') return h('span', { class: 'map-cell hall' });
+            if (cell.t !== 'room') return h('span', { class: 'map-cell place', title: cell.label || t('place_' + cell.t) }, placeContent(cell));
+            const r = byId.get(cell.r);
+            if (!r) return h('span', { class: 'map-cell empty' });
+            onMap.add(r.id);
+            return h(
+              'a',
+              {
+                href: `/r/${r.code}`,
+                'data-link': true,
+                class: `map-cell room status-${r.status}` + (shown.has(r.id) ? '' : ' dim'),
+                'aria-label': `${t('room')} ${r.number} · ${t(r.status)}${r.occupied ? ' · ' + t('occupied') : ''}`,
+              },
+              h('strong', null, r.number),
+              r.occupied ? icon('user', 12) : null,
+              r.chatUnread ? h('span', { class: 'map-dot' }, String(r.chatUnread)) : null,
+            );
+          },
+          { label: floorLabel(f.name), size: 56 },
+        ),
+      ),
+    );
+    const missing = data.rooms.filter((r) => !onMap.has(r.id));
+    return [floors, missing.length ? h('p', { class: 'hint' }, `${t('mapNotPlaced')} ${missing.map((r) => r.number).join(', ')}`) : null];
+  }
+
   function drawRooms() {
     const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0 };
     data.rooms.forEach((r) => counts[r.status]++);
@@ -123,7 +174,31 @@ export async function hotelPage(hotelId) {
           ),
         ),
       ),
-      rooms.length
+      data.hotel.plan?.floors?.length
+        ? h(
+            'div',
+            { class: 'view-switch', role: 'group' },
+            [['list', t('viewList'), 'grid'], ['map', t('viewMap'), 'map']].map(([v, label, ic]) =>
+              h(
+                'button',
+                {
+                  class: 'filter' + (roomsView === v ? ' active' : ''),
+                  'aria-pressed': String(roomsView === v),
+                  onClick: () => {
+                    roomsView = v;
+                    store('hotelops.roomsView', v);
+                    drawRooms();
+                  },
+                },
+                icon(ic, 18),
+                label,
+              ),
+            ),
+          )
+        : null,
+      roomsView === 'map' && data.hotel.plan?.floors?.length
+        ? roomsMap(rooms)
+        : rooms.length
         ? floorsOf(rooms).map(([floor, list]) => {
             const open = !folded.has(floor);
             const todo = list.filter((r) => r.status !== 'done').length;

@@ -6,6 +6,7 @@ import { api, guestToken } from '../api.js';
 import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
+import { mapGrid, placeContent } from '../map.js';
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { store } from '../dom.js';
@@ -359,6 +360,8 @@ function guestRoom(code, data) {
   let bkDay = 0; // jour affiché : 0 = aujourd'hui, 1 = demain
   let bkPending = null; // créneau choisi, en attente de confirmation : { facilityId, date, start, end }
   let bkNotice = null; // { text, ok } : résultat de la dernière réservation ou annulation
+  let mapFloors = []; // carte de l'hôtel, étage par étage (sa chambre est marquée `mine`)
+  let mapFloor = null; // étage affiché sur l'écran de la carte
   let conn = null;
   let poll = null;
   const seenKey = 'hotelops.chatseen.' + code;
@@ -523,6 +526,14 @@ function guestRoom(code, data) {
     }
   }
 
+  async function fetchMap() {
+    try {
+      ({ floors: mapFloors } = await api(`r/${code}/map`, { guest: token }));
+    } catch {
+      /* on garde la carte précédente */
+    }
+  }
+
   async function fetchBookings() {
     try {
       ({ facilities, days: bkDays } = await api(`r/${code}/bookings`, { guest: token }));
@@ -549,7 +560,7 @@ function guestRoom(code, data) {
     } catch (e) {
       if (e.code === 'stay_expired') return stayEnded();
     }
-    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings()]);
+    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings(), fetchMap()]);
     if (!token || screen !== 'home') return;
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
@@ -586,6 +597,23 @@ function guestRoom(code, data) {
             },
             h('span', { class: 'g-kind-icon' }, icon('info', 26)),
             h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('hotelInfo')), h('small', null, gt('hotelInfoLead'))),
+            icon('next', 20),
+          )
+        : null,
+      mapFloors.length
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'map';
+                notice = '';
+                selected = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('map', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('map')), h('small', null, gt('mapLead'))),
             icon('next', 20),
           )
         : null,
@@ -828,6 +856,87 @@ function guestRoom(code, data) {
     );
   }
 
+  // Écran de la carte : l'étage de sa chambre d'abord, sa chambre en couleur, puis la légende des lieux.
+  async function mapView(container) {
+    await fetchMap();
+    if (screen !== 'map' || !token) return;
+    if (mapFloor === null || !mapFloors[mapFloor]) {
+      const i = mapFloors.findIndex((f) => f.cells.some((c) => c.mine));
+      mapFloor = i >= 0 ? i : 0;
+    }
+    const f = mapFloors[mapFloor];
+    const floorName = (fl) => gt('floorN').replace('{n}', fl.name);
+    const places = f ? [...new Map(f.cells.filter((c) => c.t !== 'room' && c.t !== 'hall').map((c) => [c.t + (c.label || ''), c])).values()] : [];
+    fill(
+      container,
+      h(
+        'button',
+        {
+          class: 'g-back',
+          onClick: () => {
+            screen = 'home';
+            refresh(container);
+          },
+        },
+        icon('back', 18),
+        gt('back'),
+      ),
+      hero(gt('map'), null),
+      mapFloors.length > 1
+        ? h(
+            'div',
+            { class: 'g-days g-floors', role: 'group' },
+            mapFloors.map((fl, i) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'g-day' + (i === mapFloor ? ' current' : ''),
+                  'aria-pressed': String(i === mapFloor),
+                  onClick: () => {
+                    mapFloor = i;
+                    mapView(container);
+                  },
+                },
+                h('strong', null, floorName(fl)),
+                fl.cells.some((c) => c.mine) ? h('small', null, gt('yourRoom')) : null,
+              ),
+            ),
+          )
+        : null,
+      f
+        ? h(
+            'section',
+            { class: 'g-card g-stack g-map' },
+            mapFloors.length === 1 ? h('h2', null, floorName(f)) : null,
+            mapGrid(
+              f,
+              (cell) => {
+                if (!cell) return h('span', { class: 'map-cell empty' });
+                if (cell.t === 'hall') return h('span', { class: 'map-cell hall' });
+                if (cell.t === 'room') {
+                  return h(
+                    'span',
+                    { class: 'map-cell room' + (cell.mine ? ' mine' : ''), 'aria-label': cell.mine ? `${gt('yourRoom')} ${cell.n}` : `${gt('room')} ${cell.n}` },
+                    cell.mine ? icon('user', 14) : null,
+                    h('small', null, cell.n),
+                  );
+                }
+                return h('span', { class: 'map-cell place', title: cell.label || gt('place_' + cell.t) }, placeContent(cell));
+              },
+              { label: floorName(f), size: 40 },
+            ),
+            h(
+              'ul',
+              { class: 'g-legend' },
+              f.cells.some((c) => c.mine) ? h('li', null, h('span', { class: 'map-cell room mine' }, icon('user', 14)), gt('yourRoom')) : null,
+              places.map((c) => h('li', null, h('span', { class: 'map-cell place' }, placeContent({ t: c.t })), c.label || gt('place_' + c.t))),
+            ),
+          )
+        : null,
+    );
+  }
+
   // Réservations du client pour aujourd'hui et demain.
   const myBookings = () => bkDays.flatMap((d) => d.mine);
 
@@ -1007,6 +1116,7 @@ function guestRoom(code, data) {
   // Recharge l'écran affiché, sauf si le client est en train d'écrire une demande ou d'ouvrir le menu.
   async function refresh(container, { quiet = false } = {}) {
     if (!token) return;
+    if (screen === 'map') return quiet ? undefined : mapView(container);
     if (screen === 'book') return quiet && (bkPending || menuOpen) ? undefined : bookView(container);
     if (screen === 'info') return quiet ? undefined : infoView(container);
     if (screen === 'chat') {

@@ -66,6 +66,13 @@ const PATHS = {
   car: '<path d="M4.5 16.5v-4l2-5a1.5 1.5 0 0 1 1.4-1h8.2a1.5 1.5 0 0 1 1.4 1l2 5v4z"/><path d="M4.5 12.5h15M6.5 16.5v2M17.5 16.5v2"/><path d="M8 14.5h.5M15.5 14.5h.5"/>',
   phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
 
+  // Carte de l'hôtel
+  map: '<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  elevator: '<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M9 9.5l2-2.5 2 2.5M9 14.5l2 2.5 2-2.5" transform="translate(1 0)"/>',
+  stairs: '<path d="M4 19.5h4.5v-4h4v-4h4v-4h3.5"/>',
+  toilet: '<circle cx="8" cy="5.5" r="1.8"/><circle cx="16" cy="5.5" r="1.8"/><path d="M6 20.5v-6H5l1.2-5.5h3.6L11 14.5h-1v6M14 20.5v-11h4v11"/>',
+  shop: '<path d="M5 8.5h14l-1 12H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+
   // Difficulté du ménage
   easy: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/>',
   normal: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5h7M9 9.5v.5M15 9.5v.5"/>',
