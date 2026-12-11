@@ -12,6 +12,7 @@ export const PLACE_ICONS = {
   stairs: 'stairs',
   toilet: 'toilet',
   exit: 'door',
+  exitTo: 'arrow', // sortie vers un autre lieu : le nom de la destination est dans `label`
   shop: 'shop',
   vending: 'cup',
   other: 'info',
@@ -44,7 +45,17 @@ export function mapGrid(floor, renderCell, { label, size = 48 } = {}) {
   );
 }
 
-// Contenu d'une case « lieu » : son icône, et son nom libre s'il en a un.
-export function placeContent(cell) {
-  return [icon(PLACE_ICONS[cell.t] || 'info', 20), cell.label ? h('small', null, cell.label) : null];
+// Nom d'un lieu à afficher : « Sortie vers l'annexe » pour exitTo, le nom libre pour « autre ».
+// `tr(clé)` est la fonction de traduction de l'écran (staff ou client), `lang` sa langue :
+// le nom libre est montré traduit (traduction faite par l'API à l'enregistrement), sinon tel quel.
+export function placeName(cell, tr, lang) {
+  const label = (lang && cell.tr?.[lang]) || cell.label;
+  if (cell.t === 'exitTo') return tr('exitToFmt').replace('{x}', label || '…');
+  return label || tr('place_' + cell.t);
+}
+
+// Contenu d'une case « lieu » : son icône, et son nom libre s'il en a un (traduit dans `lang` si possible).
+export function placeContent(cell, lang) {
+  const label = (lang && cell.tr?.[lang]) || cell.label;
+  return [icon(PLACE_ICONS[cell.t] || 'info', 20), label ? h('small', null, label) : null];
 }

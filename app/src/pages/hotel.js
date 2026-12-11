@@ -11,7 +11,7 @@ import { staffAlert } from '../alerts.js';
 import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
-import { mapGrid, placeContent } from '../map.js';
+import { mapGrid, placeContent, placeName } from '../map.js';
 
 
 export async function hotelPage(hotelId) {
@@ -126,7 +126,7 @@ export async function hotelPage(hotelId) {
           (cell) => {
             if (!cell) return h('span', { class: 'map-cell empty' });
             if (cell.t === 'hall') return h('span', { class: 'map-cell hall' });
-            if (cell.t !== 'room') return h('span', { class: 'map-cell place', title: cell.label || t('place_' + cell.t) }, placeContent(cell));
+            if (cell.t !== 'room') return h('span', { class: 'map-cell place', title: placeName(cell, t, lang) }, placeContent(cell, lang));
             const r = byId.get(cell.r);
             if (!r) return h('span', { class: 'map-cell empty' });
             onMap.add(r.id);
