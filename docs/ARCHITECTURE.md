@@ -122,6 +122,13 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le staff peut afficher l'onglet Chambres **en carte** : chaque chambre à sa place, colorée selon l'état du ménage, avec les messages non lus.
 - Le client voit « 館内マップ » après son code séjour : l'étage de sa chambre d'abord, sa chambre en couleur et la légende des lieux dans sa langue. Il voit les numéros des chambres, jamais leur état ni si elles sont occupées.
 
+## Mini-jeu pour patienter
+
+- Sur l'accueil du client, « ペア探しゲーム » ouvre un jeu des paires : 16 cartes, 8 paires d'objets de la chambre (clé, serviette, thé, bain, lit, sonnette, repas, Wi-Fi).
+- Tout se passe dans le navigateur (`app/src/game.js`) : aucun appel à l'API, rien n'est envoyé à l'hôtel. Le record (le moins de coups) est gardé dans le navigateur du client (`localStorage`).
+- Pendant une partie, les signaux temps réel (message, demande traitée) ne redessinent pas l'écran, pour ne pas effacer la partie. Le départ du client, lui, ferme le séjour comme partout.
+- Les cartes ont un nom lisible par un lecteur d'écran (« Carte 3 » face cachée, le nom de l'objet une fois retournée), et l'animation est coupée si le téléphone demande moins de mouvement.
+
 ## Temps réel
 
 - **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
@@ -153,5 +160,6 @@ Pour le travail au quotidien :
 - infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 ») ;
 - réservation de créneaux (bain privé, activité) par le client ou par le staff, sans double réservation ;
 - carte simple de l'hôtel (troisième amélioration de la liste) ;
-- métiers du staff : réception, ménage, responsable, avec des droits différents (quatrième amélioration).
+- métiers du staff : réception, ménage, responsable, avec des droits différents (quatrième amélioration) ;
+- mini-jeu des paires pour faire patienter le client (cinquième amélioration).
 6. **App iPhone** : plus tard, avec la même API.
