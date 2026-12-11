@@ -6,7 +6,7 @@ import { h, fill } from '../dom.js';
 import { icon } from '../icons.js';
 import { t, errText } from '../i18n/staff.js';
 import { api } from '../api.js';
-import { mapGrid, placeContent, PLACE_ICONS } from '../map.js';
+import { mapGrid, placeContent, placeName, PLACE_ICONS } from '../map.js';
 
 const PLACES = Object.keys(PLACE_ICONS);
 const MAX_SIDE = 20;
@@ -107,6 +107,11 @@ export function drawMap(body, { hotelId, getData, onSaved, isCurrent }) {
     } else if (tool.t === 'other') {
       const label = (prompt(t('mapOtherLabel')) || '').trim().slice(0, 20);
       f.cells.push({ x, y, t: 'other', ...(label ? { label } : {}) });
+    } else if (tool.t === 'exitTo') {
+      // « Sortie vers… » n'a de sens qu'avec sa destination : sans nom, on ne pose rien.
+      const label = (prompt(t('mapExitToLabel')) || '').trim().slice(0, 20);
+      if (!label) return changed();
+      f.cells.push({ x, y, t: 'exitTo', label });
     } else {
       f.cells.push({ x, y, t: tool.t });
     }
@@ -141,7 +146,7 @@ export function drawMap(body, { hotelId, getData, onSaved, isCurrent }) {
 
   function cellView(cell, x, y) {
     const r = cell?.t === 'room' ? roomById.get(cell.r) : null;
-    const name = !cell ? '' : r ? `${t('room')} ${r.number}` : cell.t === 'hall' ? t('mapHall') : cell.label || t('place_' + cell.t);
+    const name = !cell ? '' : r ? `${t('room')} ${r.number}` : cell.t === 'hall' ? t('mapHall') : placeName(cell, t);
     return h(
       'button',
       {
@@ -182,7 +187,7 @@ export function drawMap(body, { hotelId, getData, onSaved, isCurrent }) {
         h(
           'span',
           { class: 'map-status', role: 'status' },
-          status === 'saving' ? t('infoSaving') : status === 'saved' ? [icon('check', 16), t('mapSaved')] : status,
+          status === 'saving' ? t('mapSaving') : status === 'saved' ? [icon('check', 16), t('mapSaved')] : status,
         ),
       ),
       h(

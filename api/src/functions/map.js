@@ -2,15 +2,18 @@
 // Chaque case peut être une chambre, un couloir, ou un lieu (réception, bain, restaurant, ascenseur…).
 // La carte est rangée dans la ligne de l'hôtel (champ `plan` de la table `hotels`, en JSON) :
 //   { floors: [{ id, name, cols, rows, cells: [{ x, y, t, r?, label? }] }] }
-//   t = 'room' (r = roomId), 'hall' (couloir) ou un type de lieu ; label = nom libre pour 'other'.
+//   t = 'room' (r = roomId), 'hall' (couloir) ou un type de lieu ;
+//   label = nom libre pour 'other', ou destination pour 'exitTo' (« sortie vers l'annexe »).
 // Une seule lecture suffit donc pour afficher l'hôtel et sa carte.
 import { route, HttpError, str } from '../lib/http.js';
 import { list, merge } from '../lib/db.js';
 import { requireUser } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { publish, hotelGroup } from '../lib/realtime.js';
+import { translate } from '../lib/translate.js';
+import { GUEST_LANGS } from './guest.js';
 
-export const PLACES = ['front', 'bath', 'restaurant', 'elevator', 'stairs', 'toilet', 'exit', 'shop', 'vending', 'other'];
+export const PLACES = ['front', 'bath', 'restaurant', 'elevator', 'stairs', 'toilet', 'exit', 'exitTo', 'shop', 'vending', 'other'];
 const MAX_FLOORS = 12;
 const MAX_SIDE = 20;
 const MAX_JSON = 30000; // une propriété de Table Storage garde au plus 32 000 caractères
@@ -55,12 +58,36 @@ export function cleanPlan(plan, roomIds) {
   return json;
 }
 
+/**
+ * Ajoute à chaque nom libre (« 別館 », « 卓球台 ») ses traductions dans les langues des clients (`tr`).
+ * Un nom déjà traduit dans l'ancienne carte reprend sa traduction : l'enregistrement automatique
+ * renvoie la carte à chaque changement, et on ne veut pas rappeler Translator à chaque fois.
+ */
+export async function translateLabels(json, oldJson, log) {
+  const plan = JSON.parse(json);
+  const old = oldJson ? JSON.parse(oldJson) : { floors: [] };
+  const known = new Map(old.floors.flatMap((f) => f.cells).filter((c) => c.label && c.tr).map((c) => [c.label, c.tr]));
+  for (const c of plan.floors.flatMap((f) => f.cells)) {
+    if (!c.label) continue;
+    if (!known.has(c.label)) {
+      // Un nom court en kanji (« 別館 ») est souvent pris pour du chinois. L'app vise des hôtels japonais :
+      // un nom écrit en kana ou en kanji (sans hangeul) est donc traité comme du japonais.
+      const from = /[\u3040-\u30ff\u4e00-\u9fff]/.test(c.label) && !/[\uac00-\ud7af]/.test(c.label) ? 'ja' : undefined;
+      known.set(c.label, (await translate(c.label, GUEST_LANGS, { from, log })).tr);
+    }
+    c.tr = known.get(c.label);
+  }
+  const out = JSON.stringify(plan);
+  if (out.length > MAX_JSON) throw new HttpError(413, 'plan_too_big');
+  return out;
+}
+
 // Le director enregistre toute la carte d'un coup.
 route('map-save', ['PUT'], 'hotels/{hotelId}/map', async ({ request, context, params, body }) => {
   const user = await requireUser(request, 'director');
   const hotel = await loadHotel(params.hotelId, user);
   const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
-  const plan = cleanPlan(body.plan, roomIds);
+  const plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
   await merge('hotels', { partitionKey: 'hotel', rowKey: hotel.rowKey, plan });
   await publish(hotelGroup(hotel.rowKey), { type: 'room' }, context.log);
   return { plan: JSON.parse(plan) };

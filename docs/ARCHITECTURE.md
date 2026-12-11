@@ -98,7 +98,8 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 ## Carte de l'hôtel
 
-- Une carte **simple**, vue de haut : pour chaque étage, un quadrillage (jusqu'à 20 × 20 cases, 12 étages). Chaque case est vide, un couloir, une chambre ou un lieu (réception, bain, restaurant, ascenseur, escalier, toilettes, sortie, boutique, distributeur, autre avec un nom libre).
+- Une carte **simple**, vue de haut : pour chaque étage, un quadrillage (jusqu'à 20 × 20 cases, 12 étages). Chaque case est vide, un couloir, une chambre ou un lieu (réception, bain, restaurant, ascenseur, escalier, toilettes, sortie, **sortie vers…** avec sa destination, boutique, distributeur, autre avec un nom libre).
+- Les noms libres (destination d'une sortie, « autre ») sont **traduits une fois à l'enregistrement** dans les langues des clients. Un nom déjà traduit garde sa traduction : l'enregistrement automatique ne rappelle pas Translator à chaque appui. Un nom en kana ou en kanji est traduit comme du japonais (sinon « 別館 » était pris pour du chinois).
 - Le director l'ouvre dans l'onglet « マップ ». **« Créer automatiquement »** pose les chambres de chaque étage de part et d'autre d'un couloir, avec l'ascenseur et l'escalier aux bouts, et la réception au premier étage. Ensuite, il choisit un outil et touche les cases. L'outil « chambre » passe tout seul à la chambre suivante. Chaque changement est enregistré une seconde après le dernier appui.
 - La carte est rangée dans la ligne de l'hôtel (`plan`, JSON) : une seule lecture donne l'hôtel et sa carte. L'API la **nettoie** avant de l'enregistrer (`cleanPlan`, `functions/map.js`) : case hors du quadrillage, type inconnu, chambre d'un autre hôtel ou posée deux fois sont retirées, et la taille est limitée (Table Storage garde au plus 32 000 caractères par champ).
 - Le staff peut afficher l'onglet Chambres **en carte** : chaque chambre à sa place, colorée selon l'état du ménage, avec les messages non lus.

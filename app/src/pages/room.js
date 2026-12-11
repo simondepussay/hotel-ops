@@ -6,7 +6,7 @@ import { api, guestToken } from '../api.js';
 import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
-import { mapGrid, placeContent } from '../map.js';
+import { mapGrid, placeContent, placeName } from '../map.js';
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { store } from '../dom.js';
@@ -922,7 +922,7 @@ function guestRoom(code, data) {
                     h('small', null, cell.n),
                   );
                 }
-                return h('span', { class: 'map-cell place', title: cell.label || gt('place_' + cell.t) }, placeContent(cell));
+                return h('span', { class: 'map-cell place', title: placeName(cell, gt, guestLang()) }, placeContent(cell, guestLang()));
               },
               { label: floorName(f), size: 40 },
             ),
@@ -930,7 +930,7 @@ function guestRoom(code, data) {
               'ul',
               { class: 'g-legend' },
               f.cells.some((c) => c.mine) ? h('li', null, h('span', { class: 'map-cell room mine' }, icon('user', 14)), gt('yourRoom')) : null,
-              places.map((c) => h('li', null, h('span', { class: 'map-cell place' }, placeContent({ t: c.t })), c.label || gt('place_' + c.t))),
+              places.map((c) => h('li', null, h('span', { class: 'map-cell place' }, placeContent({ t: c.t })), placeName(c, gt, guestLang()))),
             ),
           )
         : null,

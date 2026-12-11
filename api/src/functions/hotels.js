@@ -3,7 +3,7 @@ import { get, put, merge, insert, list, remove, newId } from '../lib/db.js';
 import { requireUser, hashPassword } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom } from '../lib/model.js';
 import { USERNAME } from './auth.js';
-import { cleanPlan } from './map.js';
+import { cleanPlan, translateLabels } from './map.js';
 
 // Liste des hôtels visibles : ceux du director, ou l'hôtel du staff.
 route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
@@ -46,7 +46,7 @@ route('hotels-get', ['GET'], 'hotels/{hotelId}', async ({ request, params }) => 
   return { hotel: publicHotel(hotel), rooms, staff };
 });
 
-route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, params, body }) => {
+route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context, params, body }) => {
   const user = await requireUser(request, 'director');
   const hotel = await loadHotel(params.hotelId, user);
   const patch = { partitionKey: 'hotel', rowKey: hotel.rowKey };
@@ -55,7 +55,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, params, 
   // La carte passe par le même contrôle que PUT hotels/{id}/map (functions/map.js).
   if (body.plan !== undefined) {
     const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
-    patch.plan = cleanPlan(body.plan, roomIds);
+    patch.plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
   }
   await merge('hotels', patch);
   return { hotel: publicHotel({ ...hotel, ...patch }) };
