@@ -4,6 +4,7 @@ import { get, merge, insert, list, remove, newId, recentKey } from '../lib/db.js
 import { requireUser, currentUser, canAccessHotel } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom, roomByCode } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
+import { cancelStayBookings } from './bookings.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I
 const STATUSES = ['todo', 'cleaning', 'done'];
@@ -212,6 +213,9 @@ route('room-checkout', ['POST'], 'r/{code}/checkout', async ({ request, context,
   // Vie privée (APPI) : le chat du séjour est effacé au départ du client.
   if (room.stayId) {
     for (const m of await list('messages', room.stayId)) await remove('messages', m.partitionKey, m.rowKey);
+    // Les créneaux réservés pendant le séjour redeviennent libres.
+    await cancelStayBookings(room.partitionKey, room.stayId);
+    await publish(hotelGroup(room.partitionKey), { type: 'booking' }, context.log);
   }
   await publish(hotelGroup(room.partitionKey), { type: 'room', roomId: room.rowKey }, context.log);
   await publish(stayGroup(room.stayId), { type: 'stay_end' }, context.log);

@@ -64,6 +64,8 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`). Effacé au départ du client |
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
+| `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
+| `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
 
 L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments les plus récents en premier. Le chat utilise l'ordre croissant, pour lire le fil du plus ancien au plus récent.
 
@@ -81,12 +83,22 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 - Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 8 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
 - Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 7 langues client. Une modification ne relance la traduction que si le titre ou le texte change.
-- Les « codes » ne sont pas traduits : un mot qui contient un chiffre, ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié.
+- Les « codes » ne sont pas traduits : un mot qui mélange chiffres et lettres ou signes (`abc12345`, `15:00`), ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié. Un nombre seul n'est pas protégé : sinon « 45分 » perdait son unité.
 - Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
+
+## Réservation de créneaux
+
+- Le director crée les **installations réservables** (bain privé 貸切風呂, activité…) à partir de modèles déjà remplis : horaires, durée d'un créneau, places par créneau. Le nom et la description sont traduits à l'enregistrement, comme les infos de l'hôtel (20 installations au maximum).
+- On réserve seulement pour **aujourd'hui et demain**, à l'heure du Japon (`lib/time.js`) : l'app accompagne le séjour en cours. Un séjour garde **un créneau par installation et par jour**.
+- **Pas de double réservation.** Chaque place d'un créneau a sa propre clé (`facilityId_HHMM_place`). Pour réserver, l'API essaie d'écrire la place 0, puis 1… Si deux clients visent la dernière place au même moment, Table Storage n'accepte que la première écriture : l'autre reçoit « complet ». Pas besoin de verrou.
+- Toutes les réservations d'un jour sont dans le même tiroir (`hotelId_date`) : le planning se lit en une seule requête.
+- Le client voit seulement les places libres, jamais les chambres des autres. Il annule tant que le créneau n'a pas commencé.
+- Le staff voit le planning du jour et du lendemain, réserve pour une chambre occupée (client qui appelle la réception) et annule.
+- Au **départ** du client, ses réservations sont annulées : les places redeviennent libres. Supprimer une installation annule aussi ses réservations.
 
 ## Temps réel
 
-- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
+- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
 - Deux types de groupes :
   - `hotel.<id>` pour le staff de l'hôtel ;
   - `stay.<id>` pour le client d'un séjour.
@@ -112,5 +124,6 @@ Pour le travail au quotidien :
 - chambres groupées par étage, chaque étage repliable ;
 - modification du numéro ou de l'étage d'une chambre, sans changer son QR ;
 - réimpression d'un seul QR ;
-- infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 »).
+- infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 ») ;
+- réservation de créneaux (bain privé, activité) par le client ou par le staff, sans double réservation.
 6. **App iPhone** : plus tard, avec la même API.

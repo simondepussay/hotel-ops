@@ -28,17 +28,20 @@ const byOrder = (a, b) => a.order - b.order;
 
 // Les « codes » doivent rester exactement tels quels : nom de réseau, mot de passe, heure, numéro…
 // (sans ça, Translator change par exemple HOTEL-GUEST en HOTEL-GÄST en allemand).
-// Un mot est un code s'il contient un chiffre, ou s'il est tout en majuscules latines (3 caractères ou plus).
-// On l'entoure de la balise de dictionnaire de Translator, qui impose sa « traduction » : lui-même.
+// Un mot est un code s'il mélange des chiffres avec des lettres ou des signes (abc12345, 15:00, 03-1234-5678),
+// ou s'il est tout en majuscules latines (3 caractères ou plus).
+// Un nombre seul (« 45 » dans « 45分 ») n'est pas protégé : Translator le garde déjà, et le bloquer lui ferait
+// perdre l'unité qui suit (« 45分 » devenait « 45 » au lieu de « 45 minutes »).
+// On entoure chaque code de la balise de dictionnaire de Translator, qui impose sa « traduction » : lui-même.
 const CODE = /[A-Za-z0-9][A-Za-z0-9._@#:\/+-]*[A-Za-z0-9]|[0-9]/g;
-const isCode = (w) => /[0-9]/.test(w) || (w.length >= 3 && /^[A-Z0-9._@#:\/+-]+$/.test(w));
+const isCode = (w) => (/[0-9]/.test(w) && !/^[0-9]+$/.test(w)) || (w.length >= 3 && /[A-Z]/.test(w) && /^[A-Z0-9._@#:\/+-]+$/.test(w));
 function protectCodes(text) {
   return text.replace(CODE, (w) => (isCode(w) ? `<mstrans:dictionary translation="${w}">${w}</mstrans:dictionary>` : w));
 }
 
 // Traduit le titre et le texte dans les langues des clients.
 // Renvoie { lang, tr } avec tr = { en: { title, text }, fr: { … }, … }.
-async function translateInfo(title, text, log) {
+export async function translateInfo(title, text, log) {
   const [t, x] = await Promise.all([
     translate(protectCodes(title), GUEST_LANGS, { log }),
     text ? translate(protectCodes(text), GUEST_LANGS, { log }) : { from: null, tr: {} },

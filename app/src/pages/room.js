@@ -351,9 +351,14 @@ function guestRoom(code, data) {
   let menuOpen = false;
   let selected = null;
   let notice = '';
-  let screen = 'home'; // 'home', 'chat' ou 'info'
+  let screen = 'home'; // 'home', 'chat', 'info' ou 'book'
   let messages = [];
   let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
+  let facilities = []; // installations réservables (bain privé, activité…)
+  let bkDays = []; // [{ date, mine, slots: { facilityId: [{ start, end, free }] } }] : aujourd'hui et demain
+  let bkDay = 0; // jour affiché : 0 = aujourd'hui, 1 = demain
+  let bkPending = null; // créneau choisi, en attente de confirmation : { facilityId, date, start, end }
+  let bkNotice = null; // { text, ok } : résultat de la dernière réservation ou annulation
   let conn = null;
   let poll = null;
   const seenKey = 'hotelops.chatseen.' + code;
@@ -518,6 +523,14 @@ function guestRoom(code, data) {
     }
   }
 
+  async function fetchBookings() {
+    try {
+      ({ facilities, days: bkDays } = await api(`r/${code}/bookings`, { guest: token }));
+    } catch (e) {
+      if (e.code === 'stay_expired') stayEnded();
+    }
+  }
+
   // Nombre de messages du staff arrivés depuis la dernière ouverture du chat.
   function unreadCount() {
     const seen = store(seenKey) || '';
@@ -536,7 +549,7 @@ function guestRoom(code, data) {
     } catch (e) {
       if (e.code === 'stay_expired') return stayEnded();
     }
-    await Promise.all([fetchMessages(), fetchInfo()]);
+    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings()]);
     if (!token || screen !== 'home') return;
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
@@ -573,6 +586,29 @@ function guestRoom(code, data) {
             },
             h('span', { class: 'g-kind-icon' }, icon('info', 26)),
             h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('hotelInfo')), h('small', null, gt('hotelInfoLead'))),
+            icon('next', 20),
+          )
+        : null,
+      facilities.length
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'book';
+                notice = '';
+                selected = null;
+                bkNotice = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('clock', 26)),
+            h(
+              'span',
+              { class: 'g-chat-open-main' },
+              h('strong', null, gt('book')),
+              h('small', null, myBookings().length ? `${gt('myBookings')} · ${myBookings().length}` : gt('bookLead')),
+            ),
             icon('next', 20),
           )
         : null,
@@ -792,9 +828,186 @@ function guestRoom(code, data) {
     );
   }
 
+  // Réservations du client pour aujourd'hui et demain.
+  const myBookings = () => bkDays.flatMap((d) => d.mine);
+
+  // Nom et description d'une installation dans la langue du client.
+  function facilityText(f) {
+    const gl = guestLang() || 'en';
+    const tr = f.lang && f.lang !== gl ? f.tr?.[gl] : null;
+    return { name: tr?.title || f.name, text: tr ? tr.text : f.text, lang: tr ? gl : f.lang || null };
+  }
+
+  const dayName = (date) =>
+    new Date(date + 'T00:00:00').toLocaleDateString(guestLang() || 'en', { month: 'numeric', day: 'numeric', weekday: 'short' });
+
+  // Écran des réservations : ses réservations, puis les créneaux libres de chaque installation.
+  async function bookView(container) {
+    await fetchBookings();
+    if (screen !== 'book' || !token) return;
+    const d = bkDays[bkDay] || bkDays[0];
+    const mine = myBookings();
+
+    async function confirmBooking() {
+      const p = bkPending;
+      try {
+        await api(`r/${code}/bookings`, { method: 'POST', guest: token, body: { facilityId: p.facilityId, date: p.date, start: p.start } });
+        bkNotice = { text: gt('bookDone'), ok: true };
+      } catch (ex) {
+        if (ex.code === 'stay_expired') return stayEnded();
+        const key = { slot_full: 'slotTaken', already_booked: 'alreadyBooked', slot_past: 'slotPast' }[ex.code] || 'error';
+        bkNotice = { text: gt(key), ok: false };
+      }
+      bkPending = null;
+      bookView(container);
+    }
+
+    async function cancelBooking(b) {
+      if (!confirm(gt('bookCancelConfirm'))) return;
+      try {
+        await api(`r/${code}/bookings/${b.date}/${encodeURIComponent(b.id)}`, { method: 'DELETE', guest: token });
+        bkNotice = { text: gt('bookCancelled'), ok: true };
+      } catch (ex) {
+        if (ex.code === 'stay_expired') return stayEnded();
+        bkNotice = { text: ex.code === 'slot_past' ? gt('slotPast') : gt('error'), ok: false };
+      }
+      bookView(container);
+    }
+
+    function facilityBlock(f) {
+      const ft = facilityText(f);
+      const slots = d?.slots[f.id] || [];
+      const bookedHere = d?.mine.find((b) => b.facilityId === f.id);
+      const pending = bkPending && bkPending.facilityId === f.id && bkPending.date === d.date ? bkPending : null;
+      return h(
+        'section',
+        { class: 'g-card g-stack g-facility' },
+        h(
+          'div',
+          { class: 'g-info-item' },
+          h('span', { class: 'g-kind-icon small' }, icon(f.icon, 20)),
+          h('div', { class: 'g-info-main' }, h('h2', { lang: ft.lang }, ft.name), ft.text ? h('p', { lang: ft.lang }, ft.text) : null),
+        ),
+        bookedHere ? h('p', { class: 'g-muted' }, gt('alreadyBooked')) : null,
+        slots.length
+          ? h(
+              'div',
+              { class: 'g-slots', role: 'group', 'aria-label': gt('bookPick') },
+              slots.map((sl) => {
+                const isMine = bookedHere?.start === sl.start;
+                const chosen = pending?.start === sl.start;
+                return h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'g-slot' + (isMine ? ' mine' : '') + (chosen ? ' chosen' : ''),
+                    disabled: isMine || sl.free <= 0 || !!bookedHere,
+                    'aria-pressed': String(chosen),
+                    onClick: () => {
+                      bkPending = { facilityId: f.id, date: d.date, start: sl.start, end: sl.end };
+                      bkNotice = null;
+                      bookView(container);
+                    },
+                  },
+                  h('strong', null, sl.start),
+                  h('small', null, isMine ? icon('check', 14) : sl.free <= 0 ? gt('slotFull') : gt('freeN').replace('{n}', sl.free)),
+                );
+              }),
+            )
+          : h('p', { class: 'g-muted' }, gt('noSlots')),
+        pending
+          ? h(
+              'div',
+              { class: 'g-confirm' },
+              h('p', { class: 'g-with-icon' }, icon('clock', 18), `${dayName(pending.date)} ${pending.start}–${pending.end}`),
+              h(
+                'div',
+                { class: 'g-actions' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    onClick: () => {
+                      bkPending = null;
+                      bookView(container);
+                    },
+                  },
+                  gt('cancel'),
+                ),
+                h('button', { class: 'g-primary', type: 'button', onClick: confirmBooking }, icon('check', 18), gt('bookDo')),
+              ),
+            )
+          : null,
+      );
+    }
+
+    fill(
+      container,
+      h(
+        'button',
+        {
+          class: 'g-back',
+          onClick: () => {
+            screen = 'home';
+            bkPending = null;
+            refresh(container);
+          },
+        },
+        icon('back', 18),
+        gt('back'),
+      ),
+      hero(gt('book'), gt('bookLead')),
+      bkNotice
+        ? h('p', { class: 'g-notice' + (bkNotice.ok ? '' : ' warn'), role: 'status' }, icon(bkNotice.ok ? 'check' : 'todo', 18), bkNotice.text)
+        : null,
+      mine.length ? h('h2', { class: 'g-section' }, gt('myBookings')) : null,
+      mine.length
+        ? h(
+            'ul',
+            { class: 'g-requests' },
+            mine.map((b) => {
+              const f = facilities.find((x) => x.id === b.facilityId);
+              if (!f) return null;
+              const ft = facilityText(f);
+              return h(
+                'li',
+                { class: 'g-card' },
+                h('span', { class: 'g-kind-icon small' }, icon(f.icon, 20)),
+                h('div', { class: 'g-request-main' }, h('strong', { lang: ft.lang }, ft.name), h('p', null, `${dayName(b.date)} ${b.start}–${b.end}`)),
+                h('button', { type: 'button', onClick: () => cancelBooking(b) }, gt('bookCancel')),
+              );
+            }),
+          )
+        : null,
+      h(
+        'div',
+        { class: 'g-days', role: 'group' },
+        bkDays.map((x, i) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'g-day' + (i === bkDay ? ' current' : ''),
+              'aria-pressed': String(i === bkDay),
+              onClick: () => {
+                bkDay = i;
+                bkPending = null;
+                bookView(container);
+              },
+            },
+            h('strong', null, i === 0 ? gt('today') : gt('tomorrow')),
+            h('small', null, dayName(x.date)),
+          ),
+        ),
+      ),
+      facilities.map(facilityBlock),
+    );
+  }
+
   // Recharge l'écran affiché, sauf si le client est en train d'écrire une demande ou d'ouvrir le menu.
   async function refresh(container, { quiet = false } = {}) {
     if (!token) return;
+    if (screen === 'book') return quiet && (bkPending || menuOpen) ? undefined : bookView(container);
     if (screen === 'info') return quiet ? undefined : infoView(container);
     if (screen === 'chat') {
       if (!quiet) return chatView(container);
@@ -834,7 +1047,7 @@ function guestRoom(code, data) {
       `r/${code}/live`,
       (ev) => {
         if (ev.type === 'stay_end') return stayEnded();
-        if (ev.type === 'connected' || ev.type === 'message' || ev.type === 'request') refresh(container, { quiet: true });
+        if (['connected', 'message', 'request', 'booking'].includes(ev.type)) refresh(container, { quiet: true });
       },
       { guest: token },
     );

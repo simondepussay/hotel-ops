@@ -8,6 +8,8 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 
 Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels.
 
+Le client peut aussi **réserver un créneau** (bain privé, activité) pour aujourd'hui ou demain. Le director crée les installations à partir de modèles, et le staff voit le planning, réserve pour une chambre qui appelle la réception, ou annule. Deux clients ne peuvent jamais prendre la même place.
+
 Le staff reçoit une **alerte** (son, vibration, bandeau) à chaque nouvelle demande ou nouveau message. Les chambres sont **groupées par étage**, et chaque étage se replie d'un appui.
 
 Langues : staff et director en 日本語 (par défaut), English, Français ; client en 日本語, English, 中文, 한국어, Français, Español, Deutsch.
