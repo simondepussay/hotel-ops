@@ -1,6 +1,6 @@
 import { route, need, str, HttpError } from '../lib/http.js';
 import { list, merge, insert, get, recentKey } from '../lib/db.js';
-import { makeToken, requireUser } from '../lib/auth.js';
+import { makeToken, requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, clientUrl, hotelGroup, stayGroup } from '../lib/realtime.js';
@@ -85,6 +85,7 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
 route('hotel-requests-list', ['GET'], 'hotels/{hotelId}/requests', async ({ request, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'requests');
   const all = await list('requests', hotel.rowKey, { limit: 200 });
   return { requests: all.map(publicRequest) };
 });
@@ -92,6 +93,7 @@ route('hotel-requests-list', ['GET'], 'hotels/{hotelId}/requests', async ({ requ
 route('hotel-requests-update', ['PATCH'], 'hotels/{hotelId}/requests/{id}', async ({ request, context, params, body }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'requests');
   const req = await get('requests', hotel.rowKey, params.id);
   if (!req) throw new HttpError(404, 'not_found');
   const status = body.status === 'done' ? 'done' : 'open';

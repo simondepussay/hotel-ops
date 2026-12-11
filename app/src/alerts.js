@@ -66,10 +66,11 @@ function toast(text, href) {
  * (chambre modifiée, message envoyé par le staff, demande déjà traitée).
  * `codeOf(roomId)` donne le code QR de la chambre, pour que le bandeau ouvre la bonne page.
  */
-export function staffAlert(ev, codeOf = () => null, { banner = true } = {}) {
+// `chat` : false pour un rôle sans chat (ménage) : pas de son pour les messages des clients.
+export function staffAlert(ev, codeOf = () => null, { banner = true, chat = true } = {}) {
   let text = null;
   if (ev.type === 'request' && ev.new) text = `${t('room')} ${ev.roomNumber} · ${kindLabel(ev.kind, lang) || t('newRequest')}`;
-  if (ev.type === 'message' && ev.from === 'guest') text = `${t('room')} ${ev.roomNumber} · ${t('newMessages')}`;
+  if (chat && ev.type === 'message' && ev.from === 'guest') text = `${t('room')} ${ev.roomNumber} · ${t('newMessages')}`;
   if (!text || !alertsEnabled()) return;
   if (banner) {
     const code = codeOf(ev.roomId);

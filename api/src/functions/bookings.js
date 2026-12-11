@@ -14,7 +14,7 @@
 // On ne réserve que pour aujourd'hui et demain (heure du Japon) : l'app accompagne le séjour en cours.
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';
-import { requireUser } from '../lib/auth.js';
+import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { local, bookableDays, toMin, toHHMM } from '../lib/time.js';
@@ -152,8 +152,9 @@ async function planning(hotelId) {
 /* ---------------------------- Staff / director ---------------------------- */
 
 route('facilities-create', ['POST'], 'hotels/{hotelId}/facilities', async ({ request, context, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const existing = await list('facilities', hotel.rowKey);
   if (existing.length >= MAX_FACILITIES) throw new HttpError(400, 'too_many_facilities');
   const fields = readFacility(body);
@@ -174,8 +175,9 @@ route('facilities-create', ['POST'], 'hotels/{hotelId}/facilities', async ({ req
 
 // Modifier une installation. Les réservations déjà faites restent valables.
 route('facilities-update', ['PATCH'], 'hotels/{hotelId}/facilities/{id}', async ({ request, context, params, body }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   const current = await get('facilities', hotel.rowKey, params.id);
   if (!current) throw new HttpError(404, 'not_found');
   const fields = readFacility(body, current);
@@ -192,8 +194,9 @@ route('facilities-update', ['PATCH'], 'hotels/{hotelId}/facilities/{id}', async 
 
 // Supprimer une installation annule aussi ses réservations d'aujourd'hui et de demain.
 route('facilities-delete', ['DELETE'], 'hotels/{hotelId}/facilities/{id}', async ({ request, context, params }) => {
-  const user = await requireUser(request, 'director');
+  const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'manage');
   await remove('facilities', hotel.rowKey, params.id);
   const stays = new Set();
   for (const date of bookableDays()) {
@@ -212,6 +215,7 @@ route('facilities-delete', ['DELETE'], 'hotels/{hotelId}/facilities/{id}', async
 route('hotel-bookings', ['GET'], 'hotels/{hotelId}/bookings', async ({ request, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'front');
   const p = await planning(hotel.rowKey);
   return { ...p, days: p.days.map((d) => ({ date: d.date, bookings: d.bookings.map(publicBooking) })) };
 });
@@ -220,6 +224,7 @@ route('hotel-bookings', ['GET'], 'hotels/{hotelId}/bookings', async ({ request, 
 route('hotel-bookings-create', ['POST'], 'hotels/{hotelId}/bookings', async ({ request, context, params, body }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'front');
   const room = await get('rooms', hotel.rowKey, String(body.roomId || ''));
   if (!room) throw new HttpError(404, 'room_not_found');
   if (!room.stayId) throw new HttpError(409, 'no_stay');
@@ -230,6 +235,7 @@ route('hotel-bookings-create', ['POST'], 'hotels/{hotelId}/bookings', async ({ r
 route('hotel-bookings-delete', ['DELETE'], 'hotels/{hotelId}/bookings/{date}/{id}', async ({ request, context, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'front');
   const b = await get('bookings', dayKey(hotel.rowKey, params.date), params.id);
   if (!b) return { ok: true };
   await remove('bookings', b.partitionKey, b.rowKey);

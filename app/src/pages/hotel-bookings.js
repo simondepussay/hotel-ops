@@ -41,7 +41,7 @@ function dayLabel(date) {
  * `isCurrent()` dit si l'onglet est toujours affiché.
  * Renvoie une fonction `reload()` que la page appelle quand un signal temps réel arrive.
  */
-export function drawBookings(body, { hotelId, isDirector, rooms, isCurrent }) {
+export function drawBookings(body, { hotelId, canEdit, rooms, isCurrent }) {
   let data = null; // { facilities, days: [{ date, bookings }], now }
   let day = 0; // 0 = aujourd'hui, 1 = demain
   let editing = null; // installation en cours de création ou de modification
@@ -232,7 +232,7 @@ export function drawBookings(body, { hotelId, isDirector, rooms, isCurrent }) {
           s.text ? h('p', { class: 'info-text' }, s.text) : null,
           s.translated ? h('small', { lang: f.lang }, `${t('showOriginal')} (${f.lang}) : ${f.name}`) : null,
         ),
-        isDirector
+        canEdit
           ? h(
               'div',
               { class: 'row-actions info-actions' },
@@ -335,8 +335,8 @@ export function drawBookings(body, { hotelId, isDirector, rooms, isCurrent }) {
     const list = data.facilities;
     fill(
       body,
-      h('p', { class: 'hint with-icon' }, icon('clock', 18), isDirector ? t('bkLead') : t('bkStaffLead')),
-      isDirector && !editing
+      h('p', { class: 'hint with-icon' }, icon('clock', 18), canEdit ? t('bkLead') : t('bkStaffLead')),
+      canEdit && !editing
         ? h(
             'section',
             { class: 'stack-tight' },
@@ -386,7 +386,7 @@ export function drawBookings(body, { hotelId, isDirector, rooms, isCurrent }) {
         : null,
       list.length
         ? h('ul', { class: 'info-list' }, list.map(facilityCard))
-        : h('p', { class: 'empty' }, isDirector ? t('bkEmpty') : t('bkEmptyStaff')),
+        : h('p', { class: 'empty' }, canEdit ? t('bkEmpty') : t('bkEmptyStaff')),
     );
   }
 

@@ -7,6 +7,7 @@ import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
+import { can } from '../rights.js';
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { store } from '../dom.js';
@@ -28,6 +29,8 @@ export async function roomPage(code) {
 
 function staffRoom(code, data) {
   let { room, hotel, events } = data;
+  // Arrivée / départ, code séjour et chat : réservés au droit « front » (le ménage ne les voit pas).
+  const front = can({ role: data.role, job: data.job }, 'front');
   let askDifficulty = false;
   let category = 'cleaning';
   let tick = null;
@@ -37,7 +40,7 @@ function staffRoom(code, data) {
   const langLabel = h('small', { class: 'with-icon' });
 
   async function loadChat() {
-    if (!room.occupied) return;
+    if (!room.occupied || !front) return;
     try {
       ({ messages, guestLang: guestLangCode } = await api(`r/${code}/messages`));
     } catch {
@@ -174,6 +177,9 @@ function staffRoom(code, data) {
   }
 
   function stayBlock() {
+    if (!front) {
+      return room.occupied ? h('p', { class: 'card with-icon' }, icon('user', 20), t('roomOccupied')) : null;
+    }
     if (room.occupied) {
       return h(
         'div',
@@ -309,7 +315,7 @@ function staffRoom(code, data) {
         ),
         statusActions(),
         stayBlock(),
-        chatBlock(),
+        front ? chatBlock() : null,
         commentBlock(),
         historyBlock(),
       ),
@@ -323,7 +329,7 @@ function staffRoom(code, data) {
   // Temps réel : un nouveau message de cette chambre recharge le fil.
   const conn = live(`hotels/${hotel.id}/live`, (ev) => {
     // Message de la chambre déjà ouverte : le son suffit, il s'affiche dans le fil.
-    staffAlert(ev, undefined, { banner: !(ev.type === 'message' && ev.roomId === room.id) });
+    staffAlert(ev, undefined, { banner: !(ev.type === 'message' && ev.roomId === room.id), chat: front });
     if (ev.type === 'connected' || (ev.type === 'message' && ev.roomId === room.id)) loadChat();
   });
   // Sans temps réel (en local), on recharge le fil toutes les 15 secondes.
