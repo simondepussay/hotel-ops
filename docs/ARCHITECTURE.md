@@ -63,6 +63,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `requests` | hotelId | horodatage inversé | demandes des clients (texte libre traduit dans `tr`) |
 | `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`). Effacé au départ du client |
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
+| `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
 
 L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments les plus récents en premier. Le chat utilise l'ordre croissant, pour lire le fil du plus ancien au plus récent.
 
@@ -75,6 +76,13 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Translator détecte la langue réellement écrite. Si un client a choisi l'anglais mais écrit en chinois, la traduction reste juste.
 - Chacun voit le message dans sa langue, avec un bouton « original ». Une erreur de traduction se repère toujours.
 - Si Translator ne répond pas, le message part quand même, sans traduction.
+
+## Infos de l'hôtel
+
+- Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 8 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
+- Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 7 langues client. Une modification ne relance la traduction que si le titre ou le texte change.
+- Les « codes » ne sont pas traduits : un mot qui contient un chiffre, ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié.
+- Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
 
 ## Temps réel
 
@@ -103,5 +111,6 @@ Pour le travail au quotidien :
 - alertes sonores, vibration et bandeau quand une demande ou un message arrive. On peut les couper avec la cloche ;
 - chambres groupées par étage, chaque étage repliable ;
 - modification du numéro ou de l'étage d'une chambre, sans changer son QR ;
-- réimpression d'un seul QR.
+- réimpression d'un seul QR ;
+- infos de l'hôtel pour les clients, traduites dans leur langue (première amélioration de la liste « 今後の改善予定 »).
 6. **App iPhone** : plus tard, avec la même API.
