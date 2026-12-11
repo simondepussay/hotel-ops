@@ -3,6 +3,7 @@ import { get, put, merge, insert, list, remove, newId } from '../lib/db.js';
 import { requireUser, hashPassword } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom } from '../lib/model.js';
 import { USERNAME } from './auth.js';
+import { cleanPlan } from './map.js';
 
 // Liste des hôtels visibles : ceux du director, ou l'hôtel du staff.
 route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
@@ -51,10 +52,10 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, params, 
   const patch = { partitionKey: 'hotel', rowKey: hotel.rowKey };
   if (body.name !== undefined) patch.name = str(body.name, 80);
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
+  // La carte passe par le même contrôle que PUT hotels/{id}/map (functions/map.js).
   if (body.plan !== undefined) {
-    const json = JSON.stringify(body.plan);
-    if (json.length > 30000) throw new HttpError(413, 'plan_too_big');
-    patch.plan = json;
+    const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
+    patch.plan = cleanPlan(body.plan, roomIds);
   }
   await merge('hotels', patch);
   return { hotel: publicHotel({ ...hotel, ...patch }) };
