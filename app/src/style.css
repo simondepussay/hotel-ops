@@ -255,7 +255,7 @@ button:active { transform: scale(0.98); }
 .g-info { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--blue-700); }
 .g-info p { color: var(--blue-950); }
 
-.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle) {
+.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day) {
   font: inherit; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--blue-300); background: var(--white); color: var(--blue-800); cursor: pointer;
 }
 .g-primary {
@@ -447,3 +447,52 @@ button:active { transform: scale(0.98); }
 .g-info-item h2 { margin: 0 0 4px; }
 .g-info-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .g-info-main { flex: 1; min-width: 0; }
+
+/* ------------------------------------------------------------------ */
+/* Réservations : onglet staff                                         */
+/* ------------------------------------------------------------------ */
+.bk-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bk-fields select, .bk-fields input { width: 100%; min-height: 48px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+.bk-days { margin: 4px 0 12px; }
+.bk-facility { display: flex; flex-direction: column; gap: 12px; }
+.bk-head { display: flex; align-items: flex-start; gap: 12px; }
+.bk-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.bk-slot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.bk-slot.past { opacity: .45; }
+.bk-time { min-width: 7.5em; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bk-rooms { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.bk-room { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: #e8f0fc; color: var(--primary); font-weight: 800; }
+.bk-x { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: inherit; }
+.bk-x:hover { background: #fff; }
+.bk-free { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.bk-slot.full .bk-free { color: var(--danger); font-weight: 700; }
+.bk-add { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0 6px 0; }
+.bk-add .btn-primary { background: var(--primary); color: var(--primary-text); display: inline-flex; align-items: center; gap: 4px; }
+.bk-add select { min-height: 40px; padding: 6px 10px; border: 2px solid var(--primary); border-radius: 10px; background: #fff; }
+@media (max-width: 520px) {
+  .bk-time { width: auto; }
+  .bk-add { padding-left: 0; }
+}
+
+/* Réservations : vue client */
+.g-muted { margin: 0; color: var(--g-muted); font-size: 14px; }
+.g-notice.warn { background: var(--bordeaux-50); color: var(--bordeaux); }
+.g-days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.g-day {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; font: inherit; cursor: pointer;
+  border: 1px solid var(--g-line); border-radius: 14px; background: var(--white); color: var(--blue-800);
+}
+.g-day small { color: var(--g-muted); }
+.g-day.current { border-color: var(--blue-700); background: var(--blue-100); box-shadow: 0 0 0 1px var(--blue-700); }
+.g-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.g-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font: inherit; cursor: pointer;
+  border: 1px solid var(--blue-300); border-radius: 12px; background: var(--white); color: var(--blue-800);
+}
+.g-slot strong { font-variant-numeric: tabular-nums; }
+.g-slot small { font-size: 12px; color: var(--g-muted); display: inline-flex; }
+.g-slot:disabled { cursor: default; opacity: .45; background: #f3f6fa; }
+.g-slot.mine { opacity: 1; border-color: var(--blue-700); background: var(--blue-100); }
+.g-slot.mine small { color: var(--blue-700); }
+.g-slot.chosen { border-color: var(--bordeaux); box-shadow: 0 0 0 1px var(--bordeaux); background: var(--bordeaux-50); }
+.g-confirm { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--g-line); }

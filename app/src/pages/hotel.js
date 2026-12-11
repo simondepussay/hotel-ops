@@ -9,6 +9,7 @@ import { topBar, errorBox, showError, loading, parseRoomNumbers, formatDuration 
 import { live } from '../live.js';
 import { staffAlert } from '../alerts.js';
 import { drawInfo } from './hotel-info.js';
+import { drawBookings } from './hotel-bookings.js';
 
 
 export async function hotelPage(hotelId) {
@@ -18,6 +19,7 @@ export async function hotelPage(hotelId) {
   let tab = new URLSearchParams(location.search).get('tab') || 'rooms';
   let timer = null;
   let conn = null; // connexion temps réel, ouverte après le premier chargement
+  let reloadBookings = null; // recharge l'onglet Réservations quand il est affiché
 
   const body = h('section', { class: 'page' });
 
@@ -43,6 +45,7 @@ export async function hotelPage(hotelId) {
       ['rooms', t('tabRooms'), 'grid'],
       ['requests', t('tabRequests'), 'inbox'],
       ['info', t('tabInfo'), 'info'],
+      ['bookings', t('tabBookings'), 'clock'],
       ...(isDirector
         ? [
             ['stats', t('tabStats'), 'chart'],
@@ -63,9 +66,15 @@ export async function hotelPage(hotelId) {
       body,
     );
     clearInterval(timer);
+    reloadBookings = null;
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
     else if (tab === 'info') drawInfo(body, { hotelId, isDirector, isCurrent: () => tab === 'info' });
+    else if (tab === 'bookings') {
+      reloadBookings = drawBookings(body, { hotelId, isDirector, rooms: () => data.rooms, isCurrent: () => tab === 'bookings' });
+      // Sans temps réel (en local), le planning se rafraîchit toutes les 20 secondes.
+      timer = setInterval(() => !conn?.connected && reloadBookings?.(), 20000);
+    }
     else if (tab === 'stats' && isDirector) drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();
@@ -608,7 +617,11 @@ export async function hotelPage(hotelId) {
     staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code);
     clearTimeout(pending); // plusieurs signaux d'affilée : un seul rechargement
     pending = setTimeout(async () => {
-      if (tab === 'rooms' || tab === 'requests') {
+      if (tab === 'bookings') {
+        // Une chambre qui change (arrivée, départ) compte aussi : la liste des chambres occupées change.
+        if (ev.type === 'room') data = await api(`hotels/${hotelId}`).catch(() => data);
+        if (ev.type === 'booking' || ev.type === 'room') reloadBookings?.();
+      } else if (tab === 'rooms' || tab === 'requests') {
         try {
           data = await api(`hotels/${hotelId}`);
         } catch {
