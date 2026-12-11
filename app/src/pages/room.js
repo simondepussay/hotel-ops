@@ -351,8 +351,9 @@ function guestRoom(code, data) {
   let menuOpen = false;
   let selected = null;
   let notice = '';
-  let screen = 'home'; // 'home' ou 'chat'
+  let screen = 'home'; // 'home', 'chat' ou 'info'
   let messages = [];
+  let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
   let conn = null;
   let poll = null;
   const seenKey = 'hotelops.chatseen.' + code;
@@ -509,6 +510,14 @@ function guestRoom(code, data) {
     }
   }
 
+  async function fetchInfo() {
+    try {
+      ({ items: infoItems } = await api(`r/${code}/info`, { guest: token }));
+    } catch {
+      /* on garde la liste précédente */
+    }
+  }
+
   // Nombre de messages du staff arrivés depuis la dernière ouverture du chat.
   function unreadCount() {
     const seen = store(seenKey) || '';
@@ -527,7 +536,7 @@ function guestRoom(code, data) {
     } catch (e) {
       if (e.code === 'stay_expired') return stayEnded();
     }
-    await fetchMessages();
+    await Promise.all([fetchMessages(), fetchInfo()]);
     if (!token || screen !== 'home') return;
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
@@ -550,6 +559,23 @@ function guestRoom(code, data) {
         h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('chat')), h('small', null, gt('chatLead'))),
         unread ? h('span', { class: 'g-badge', 'aria-label': String(unread) }, String(unread)) : icon('next', 20),
       ),
+      infoItems.length
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'info';
+                notice = '';
+                selected = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('info', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('hotelInfo')), h('small', null, gt('hotelInfoLead'))),
+            icon('next', 20),
+          )
+        : null,
       h(
         'div',
         { class: 'g-kinds' },
@@ -710,9 +736,66 @@ function guestRoom(code, data) {
     if (await fetchMessages()) renderThread();
   }
 
+  // Écran des infos de l'hôtel, dans la langue du client (le texte d'origine reste consultable).
+  async function infoView(container) {
+    await fetchInfo();
+    if (screen !== 'info') return;
+    const gl = guestLang() || 'en';
+    fill(
+      container,
+      h(
+        'button',
+        {
+          class: 'g-back',
+          onClick: () => {
+            screen = 'home';
+            refresh(container);
+          },
+        },
+        icon('back', 18),
+        gt('back'),
+      ),
+      hero(gt('hotelInfo'), null),
+      h(
+        'ul',
+        { class: 'g-info-list' },
+        infoItems.map((it) => {
+          const tr = it.lang && it.lang !== gl ? it.tr?.[gl] : null;
+          const titleEl = h('h2', { lang: tr ? gl : it.lang || null }, tr?.title || it.title);
+          const textEl = h('p', { lang: tr ? gl : it.lang || null }, tr ? tr.text : it.text);
+          let original = false;
+          const toggle = tr
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'chat-toggle',
+                  onClick: () => {
+                    original = !original;
+                    titleEl.textContent = original ? it.title : tr.title || it.title;
+                    textEl.textContent = original ? it.text : tr.text;
+                    toggle.lastChild.textContent = original ? gt('showTranslation') : gt('showOriginal');
+                  },
+                },
+                icon('globe', 14),
+                h('span', null, gt('showOriginal')),
+              )
+            : null;
+          return h(
+            'li',
+            { class: 'g-card g-info-item' },
+            h('span', { class: 'g-kind-icon small' }, icon(it.icon, 20)),
+            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle),
+          );
+        }),
+      ),
+    );
+  }
+
   // Recharge l'écran affiché, sauf si le client est en train d'écrire une demande ou d'ouvrir le menu.
   async function refresh(container, { quiet = false } = {}) {
     if (!token) return;
+    if (screen === 'info') return quiet ? undefined : infoView(container);
     if (screen === 'chat') {
       if (!quiet) return chatView(container);
       if (await fetchMessages()) renderThread();
