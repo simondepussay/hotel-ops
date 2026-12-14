@@ -1,0 +1,236 @@
+// Les hôtels de démonstration. Tout est fictif : noms, adresses, numéros, mots de passe Wi-Fi, employés.
+// Les adresses utilisent des numéros qui n'existent pas (9-99-99) et chaque hôtel le dit dans sa première info.
+//
+// Les cartes indiquent les chambres par leur numéro (`n`) ; le script les remplace par l'identifiant de la chambre.
+
+const range = (floor, from, to) => {
+  const out = [];
+  for (let i = from; i <= to; i++) out.push(`${floor}${String(i).padStart(2, '0')}`);
+  return out;
+};
+
+// Étage type : chambres en haut et en bas d'un couloir, ascenseur à gauche, escalier à droite.
+// Les chambres du bas sont posées à l'envers, pour que les numéros fassent le tour du couloir.
+function corridorFloor(name, numbers, { elevator = true, extras = [] } = {}) {
+  const half = Math.ceil(numbers.length / 2);
+  const cols = half + 2;
+  const cells = [];
+  numbers.slice(0, half).forEach((n, i) => cells.push({ x: i + 1, y: 0, t: 'room', n }));
+  numbers.slice(half).reverse().forEach((n, i) => cells.push({ x: i + 1, y: 2, t: 'room', n }));
+  for (let x = 0; x < cols; x++) cells.push({ x, y: 1, t: 'hall' });
+  const hallAt = (x) => cells.find((c) => c.y === 1 && c.x === x);
+  if (elevator) hallAt(0).t = 'elevator';
+  hallAt(cols - 1).t = 'stairs';
+  return { name, cols, rows: 3, cells: [...cells, ...extras] };
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Hôtel de ville : 6 étages de chambres, mode chronométré activé   */
+/* ------------------------------------------------------------------ */
+const asakusaFloors = [2, 3, 4, 5, 6, 7].map((f) => ({ floor: String(f), numbers: range(f, 1, 10) }));
+
+const ASAKUSA = {
+  id: 'hdemo-asakusa',
+  slug: 'asakusa',
+  name: 'ホテル みなと桜 浅草',
+  timingMode: true,
+  rooms: asakusaFloors.flatMap(({ floor, numbers }) => numbers.map((number) => ({ number, floor }))),
+  cleanMinutes: [18, 32], // durée habituelle d'un ménage (min, max)
+  plan: [
+    {
+      name: '1',
+      cols: 7,
+      rows: 3,
+      cells: [
+        { x: 1, y: 0, t: 'front' },
+        { x: 2, y: 0, t: 'other', label: 'ロビー' },
+        { x: 3, y: 0, t: 'restaurant' },
+        { x: 4, y: 0, t: 'restaurant' },
+        { x: 5, y: 0, t: 'shop' },
+        { x: 0, y: 1, t: 'elevator' },
+        ...[1, 2, 3, 4, 5].map((x) => ({ x, y: 1, t: 'hall' })),
+        { x: 6, y: 1, t: 'stairs' },
+        { x: 1, y: 2, t: 'toilet' },
+        { x: 2, y: 2, t: 'other', label: 'コインランドリー' },
+        { x: 3, y: 2, t: 'exit' },
+        { x: 4, y: 2, t: 'exitTo', label: '浅草駅' },
+        { x: 5, y: 2, t: 'vending' },
+      ],
+    },
+    ...asakusaFloors.map(({ floor, numbers }) =>
+      corridorFloor(floor, numbers, {
+        extras: [
+          ...(floor === '3' || floor === '5' ? [{ x: 0, y: 0, t: 'vending' }] : []),
+          ...(floor === '5' ? [{ x: 0, y: 2, t: 'other', label: '製氷機' }] : []),
+        ],
+      }),
+    ),
+  ],
+  staff: [
+    { username: 'demo-asakusa-front', name: '佐藤 さくら', job: 'front' },
+    { username: 'demo-asakusa-front2', name: 'Lucas Martin', job: 'front' },
+    { username: 'demo-asakusa-hk1', name: '鈴木 健太', job: 'housekeeping' },
+    { username: 'demo-asakusa-hk2', name: '高橋 ゆい', job: 'housekeeping' },
+    { username: 'demo-asakusa-hk3', name: '伊藤 翔', job: 'housekeeping' },
+    { username: 'demo-asakusa-manager', name: '山本 直樹', job: 'manager' },
+  ],
+  info: [
+    ['info', 'ようこそ', 'ホテル みなと桜 浅草へようこそ。※ デモ用の架空のホテルです。', 'Welcome', 'Welcome to Hotel Minato Sakura Asakusa. * This is a fictional hotel for demonstration.'],
+    ['key', 'チェックイン・チェックアウト', 'チェックイン 15:00〜、チェックアウト 11:00 まで。レイトチェックアウト（13:00 まで）は 1 時間 1,000 円です。', 'Check-in / check-out', 'Check-in from 15:00, check-out by 11:00. Late check-out (until 13:00) is 1,000 yen per hour.'],
+    ['utensils', '朝食', '1 階レストラン「さくら」で 6:30〜10:00（最終入店 9:30）。和洋ビュッフェ、お一人様 1,800 円です。', 'Breakfast', 'At restaurant "Sakura" on the 1st floor, 6:30-10:00 (last entry 9:30). Japanese and Western buffet, 1,800 yen per person.'],
+    ['wifi', 'Wi-Fi', 'ネットワーク：MINATO-GUEST\nパスワード：sakura2026demo', 'Wi-Fi', 'Network: MINATO-GUEST\nPassword: sakura2026demo'],
+    ['clock', 'コインランドリー', '1 階、24 時間ご利用いただけます。洗濯 300 円、乾燥 30 分 100 円。洗剤は自動で入ります。', 'Coin laundry', '1st floor, open 24 hours. Washing 300 yen, drying 100 yen per 30 minutes. Detergent is added automatically.'],
+    ['bell', '館内のご案内', '自動販売機は 1・3・5 階、製氷機は 5 階にあります。全館禁煙です。', 'Around the hotel', 'Vending machines on floors 1, 3 and 5, ice machine on the 5th floor. The whole hotel is non-smoking.'],
+    ['door', 'お荷物のお預かり', 'チェックアウト後も 18:00 までフロントでお荷物をお預かりします。', 'Luggage storage', 'After check-out, we can keep your luggage at the front desk until 18:00.'],
+    ['car', 'アクセス', '東京メトロ「浅草駅」から徒歩 6 分。\n住所：東京都台東区浅草 9-99-99（架空の住所）', 'Access', '6-minute walk from Asakusa Station (Tokyo Metro).\nAddress: 9-99-99 Asakusa, Taito-ku, Tokyo (fictional address)'],
+    ['phone', 'フロント', '客室の電話で「9」を押すとフロントにつながります（24 時間）。', 'Front desk', 'Press "9" on the room phone to reach the front desk (24 hours).'],
+  ],
+  facilities: [
+    { icon: 'sparkle', name: '着物レンタル体験', text: 'スタッフが着付けをします。着物で浅草散策へどうぞ。', en: ['Kimono rental', 'Our staff will dress you. Enjoy a walk around Asakusa in kimono.'], from: '10:00', to: '16:00', slotMin: 120, capacity: 4 },
+    { icon: 'clock', name: 'フィットネスルーム', text: '2 階。ランニングマシン 2 台とダンベルがあります。', en: ['Fitness room', '2nd floor. Two treadmills and dumbbells.'], from: '06:00', to: '22:00', slotMin: 60, capacity: 3 },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+/* 2. Ryokan : bains privés réservables, carte avec annexe             */
+/* ------------------------------------------------------------------ */
+const ryokan1F = range(1, 1, 6);
+const ryokan2F = range(2, 1, 8);
+const ryokan3F = range(3, 1, 8);
+
+const TSUKIMIAN = {
+  id: 'hdemo-tsukimian',
+  slug: 'tsukimian',
+  name: '湯けむりの宿 月見庵',
+  timingMode: false,
+  rooms: [
+    ...ryokan1F.map((number) => ({ number, floor: '1' })),
+    ...ryokan2F.map((number) => ({ number, floor: '2' })),
+    ...ryokan3F.map((number) => ({ number, floor: '3' })),
+  ],
+  cleanMinutes: [25, 45],
+  plan: [
+    {
+      name: '1',
+      cols: 10,
+      rows: 3,
+      cells: [
+        { x: 0, y: 0, t: 'stairs' },
+        { x: 1, y: 0, t: 'front' },
+        { x: 2, y: 0, t: 'shop' },
+        { x: 3, y: 0, t: 'restaurant' },
+        { x: 4, y: 0, t: 'restaurant' },
+        { x: 5, y: 0, t: 'toilet' },
+        { x: 6, y: 0, t: 'bath' },
+        { x: 7, y: 0, t: 'bath' },
+        { x: 8, y: 0, t: 'other', label: '卓球台' },
+        { x: 9, y: 0, t: 'other', label: '足湯' },
+        { x: 0, y: 1, t: 'elevator' },
+        ...[1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: 1, t: 'hall' })),
+        { x: 9, y: 1, t: 'exitTo', label: '別館・露天風呂' },
+        { x: 0, y: 2, t: 'exit' },
+        ...ryokan1F.map((n, i) => ({ x: i + 1, y: 2, t: 'room', n })),
+        { x: 7, y: 2, t: 'vending' },
+      ],
+    },
+    corridorFloor('2', ryokan2F, { extras: [{ x: 5, y: 0, t: 'toilet' }] }),
+    corridorFloor('3', ryokan3F, { extras: [{ x: 5, y: 0, t: 'other', label: '休憩処' }] }),
+  ],
+  staff: [
+    { username: 'demo-tsukimian-front', name: '中村 あかり', job: 'front' },
+    { username: 'demo-tsukimian-hk1', name: '小林 大輔', job: 'housekeeping' },
+    { username: 'demo-tsukimian-hk2', name: '加藤 みどり', job: 'housekeeping' },
+    { username: 'demo-tsukimian-okami', name: '吉田 千代', job: 'manager' },
+  ],
+  info: [
+    ['info', 'ようこそ', '湯けむりの宿 月見庵へようこそ。※ デモ用の架空の旅館です。', 'Welcome', 'Welcome to Yukemuri no Yado Tsukimian. * This is a fictional ryokan for demonstration.'],
+    ['key', 'チェックイン・チェックアウト', 'チェックイン 15:00〜、チェックアウト 10:00 まで。', 'Check-in / check-out', 'Check-in from 15:00, check-out by 10:00.'],
+    ['utensils', '夕食', '1 階「食事処 葉月」にて、18:00 または 19:30 から。季節の会席料理です。お時間はフロントでお選びください。', 'Dinner', 'At "Hazuki" dining room on the 1st floor, from 18:00 or 19:30. Seasonal kaiseki cuisine. Please choose your time at the front desk.'],
+    ['cup', '朝食', '7:30〜9:00、食事処 葉月にて和朝食をご用意しています。', 'Breakfast', 'Japanese breakfast at Hazuki dining room, 7:30-9:00.'],
+    ['bath', '大浴場・露天風呂', '大浴場：15:00〜24:00、翌朝 6:00〜9:30。露天風呂は別館（渡り廊下の先）です。夜 22 時に男湯と女湯が入れ替わります。', 'Baths and open-air bath', 'Large bath: 15:00-24:00 and 6:00-9:30 the next morning. The open-air bath is in the annex, across the walkway. Men\'s and women\'s baths swap at 22:00.'],
+    ['wifi', 'Wi-Fi', 'ネットワーク：TSUKIMIAN-WIFI\nパスワード：yukemuri2026', 'Wi-Fi', 'Network: TSUKIMIAN-WIFI\nPassword: yukemuri2026'],
+    ['bed', 'お布団', 'ご夕食の間にお布団を敷きにうかがいます。ご不要の場合はお知らせください。', 'Futon', 'We will lay out your futon during dinner. Please let us know if you prefer not.'],
+    ['info', '浴衣', '浴衣のまま館内・お食事処へどうぞ。サイズの交換はフロントで承ります。', 'Yukata', 'Feel free to wear your yukata in the ryokan and at dinner. Ask the front desk for another size.'],
+    ['car', '送迎', '最寄り駅から無料送迎があります（14:00〜18:00、30 分ごと）。\n住所：神奈川県足柄下郡箱根町 9-99（架空の住所）', 'Shuttle', 'Free shuttle from the nearest station (14:00-18:00, every 30 minutes).\nAddress: 9-99 Hakone, Ashigarashimo-gun, Kanagawa (fictional address)'],
+    ['phone', 'フロント', '客室の電話で「0」番です。23:00 以降は夜間スタッフが対応します。', 'Front desk', 'Dial "0" on the room phone. After 23:00, our night staff will answer.'],
+  ],
+  facilities: [
+    { icon: 'bath', name: '貸切風呂「月」', text: '檜の内風呂です。ご家族やお二人で 45 分間ご利用いただけます。', en: ['Private bath "Tsuki"', 'Indoor hinoki-wood bath, for families or couples, 45 minutes.'], from: '15:00', to: '23:00', slotMin: 45, capacity: 1 },
+    { icon: 'bath', name: '貸切風呂「花」', text: '岩造りの露天風呂です。45 分間の貸切です。', en: ['Private bath "Hana"', 'Open-air rock bath, private for 45 minutes.'], from: '15:00', to: '23:00', slotMin: 45, capacity: 1 },
+    { icon: 'cup', name: '茶道体験', text: 'お抹茶と季節の和菓子。約 1 時間です。', en: ['Tea ceremony', 'Matcha and seasonal Japanese sweets, about 1 hour.'], from: '14:00', to: '17:00', slotMin: 60, capacity: 6 },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+/* 3. Petite maison d'hôtes : pas d'ascenseur                          */
+/* ------------------------------------------------------------------ */
+const komorebi1F = range(1, 1, 5);
+const komorebi2F = range(2, 1, 6);
+
+const KOMOREBI = {
+  id: 'hdemo-komorebi',
+  slug: 'komorebi',
+  name: 'ゲストハウス こもれび 京都東山',
+  timingMode: false,
+  rooms: [...komorebi1F.map((number) => ({ number, floor: '1' })), ...komorebi2F.map((number) => ({ number, floor: '2' }))],
+  cleanMinutes: [15, 28],
+  plan: [
+    {
+      name: '1',
+      cols: 6,
+      rows: 3,
+      cells: [
+        { x: 0, y: 0, t: 'exit' },
+        { x: 1, y: 0, t: 'front' },
+        { x: 2, y: 0, t: 'other', label: 'ラウンジ' },
+        { x: 3, y: 0, t: 'other', label: 'キッチン' },
+        { x: 4, y: 0, t: 'toilet' },
+        { x: 5, y: 0, t: 'bath' },
+        ...[0, 1, 2, 3, 4].map((x) => ({ x, y: 1, t: 'hall' })),
+        { x: 5, y: 1, t: 'stairs' },
+        ...komorebi1F.map((n, i) => ({ x: i, y: 2, t: 'room', n })),
+      ],
+    },
+    {
+      name: '2',
+      cols: 6,
+      rows: 3,
+      cells: [
+        ...komorebi2F.slice(0, 3).map((n, i) => ({ x: i + 1, y: 0, t: 'room', n })),
+        { x: 5, y: 0, t: 'toilet' },
+        ...[0, 1, 2, 3, 4].map((x) => ({ x, y: 1, t: 'hall' })),
+        { x: 5, y: 1, t: 'stairs' },
+        { x: 0, y: 2, t: 'other', label: '物干し場' },
+        ...komorebi2F.slice(3).reverse().map((n, i) => ({ x: i + 1, y: 2, t: 'room', n })),
+      ],
+    },
+  ],
+  staff: [
+    { username: 'demo-komorebi-front', name: 'Emma Schneider', job: 'front' },
+    { username: 'demo-komorebi-hk', name: '森 ひかる', job: 'housekeeping' },
+  ],
+  info: [
+    ['info', 'ようこそ', 'ゲストハウス こもれび 京都東山へようこそ。※ デモ用の架空の宿です。', 'Welcome', 'Welcome to Guesthouse Komorebi Kyoto Higashiyama. * This is a fictional guesthouse for demonstration.'],
+    ['key', 'チェックイン・チェックアウト', 'チェックイン 16:00〜21:00。21 時以降に到着される場合はご連絡ください。チェックアウトは 10:00 までです。', 'Check-in / check-out', 'Check-in 16:00-21:00. Please contact us if you arrive after 21:00. Check-out by 10:00.'],
+    ['wifi', 'Wi-Fi', 'ネットワーク：KOMOREBI-STAY\nパスワード：higashiyama88', 'Wi-Fi', 'Network: KOMOREBI-STAY\nPassword: higashiyama88'],
+    ['cup', 'ラウンジ', '1 階ラウンジのコーヒーと日本茶はご自由にどうぞ（7:00〜22:00）。', 'Lounge', 'Free coffee and Japanese tea in the 1st-floor lounge (7:00-22:00).'],
+    ['door', '玄関', '玄関は 23:00 に施錠します。暗証番号は 4826# です（デモ用）。', 'Entrance', 'The entrance is locked at 23:00. The door code is 4826# (demo).'],
+    ['info', 'ゴミの分別', '燃えるゴミ・缶とびん・ペットボトルに分けて、1 階キッチン横の箱へお願いします。', 'Recycling', 'Please sort burnable waste, cans and bottles, and PET bottles into the boxes next to the 1st-floor kitchen.'],
+    ['clock', '静かな時間', '22:00〜7:00 はお静かにお願いします。町家の壁は薄めです。', 'Quiet hours', 'Please keep quiet from 22:00 to 7:00. The walls of the old townhouse are thin.'],
+    ['car', 'アクセス', '市バス「東山安井」から徒歩 4 分。\n住所：京都府京都市東山区 9-99（架空の住所）', 'Access', '4-minute walk from the Higashiyama Yasui bus stop.\nAddress: 9-99 Higashiyama-ku, Kyoto (fictional address)'],
+  ],
+  facilities: [
+    { icon: 'cup', name: '茶道体験', text: '町家の和室で、お抹茶と和菓子をどうぞ。', en: ['Tea ceremony', 'Matcha and Japanese sweets in a tatami room of the townhouse.'], from: '10:00', to: '16:00', slotMin: 60, capacity: 6 },
+    { icon: 'car', name: 'レンタサイクル', text: '電動自転車で東山めぐり。3 時間です。', en: ['Bicycle rental', 'Explore Higashiyama by e-bike, 3 hours.'], from: '09:00', to: '18:00', slotMin: 180, capacity: 4 },
+  ],
+};
+
+export const HOTELS = [ASAKUSA, TSUKIMIAN, KOMOREBI];
+
+// Chambre « vitrine » de chaque hôtel : occupée, avec un code séjour fixe, des demandes, un chat et une réservation.
+// Ses identifiants sont donnés dans scripts/seed-demo/README.md, pour montrer la vue client.
+export const SHOWCASE = {
+  'hdemo-asakusa': { number: '305', pin: '3050', lang: 'en', thread: 'RAMEN' },
+  'hdemo-tsukimian': { number: '202', pin: '2020', lang: 'zh', thread: 'TATTOO' },
+  'hdemo-komorebi': { number: '201', pin: '2010', lang: 'fr', thread: 'LATE_CHECKOUT' },
+};

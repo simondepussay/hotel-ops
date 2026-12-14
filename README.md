@@ -42,6 +42,8 @@ npm run dev     # Azurite + API (7071) + site (5180)
 
 Ensuite, ouvrir http://localhost:5180, créer un compte director, puis un hôtel et des chambres.
 
+Pour une démo, `npm run seed:demo` crée un compte director avec 3 hôtels fictifs déjà remplis (chambres, staff, séjours, demandes, chats, carte, infos, réservations, statistiques). Identifiants et détails : [scripts/seed-demo/README.md](scripts/seed-demo/README.md).
+
 Sans clés Translator et Web PubSub dans `api/local.settings.json`, tout marche quand même : les messages ne sont pas traduits, et les pages se rafraîchissent toutes les 15 à 20 secondes au lieu d'être en temps réel.
 
 Pour tester le client et le staff en même temps sur un ordinateur, ouvrir le staff sur `localhost:5180` et le client sur `127.0.0.1:5180`. Ce sont deux origines différentes, donc la connexion staff n'est pas partagée.

@@ -1,0 +1,546 @@
+// Crée (ou recrée) le compte de démonstration : un director, 3 hôtels fictifs, ~90 chambres,
+// du staff, des séjours en cours, des demandes, des chats, des réservations, des cartes et 45 jours de statistiques.
+//
+//   npm run seed:demo                  base locale (Azurite), lancer `npm run dev` avant
+//   npm run seed:demo -- --no-translate   sans appeler Translator (traductions de translations.json seulement)
+//   npm run seed:demo -- --remote      autorise une base distante (Azure) : à éviter, voir README
+//
+// Relançable : tout ce qui appartient à la démo est d'abord effacé, puis recréé. Les dates suivent l'heure
+// actuelle (séjours en cours, ménages du jour, réservations d'aujourd'hui et de demain) : relancer juste avant une démo.
+// Identifiants : scripts/seed-demo/README.md.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { HOTELS, SHOWCASE } from './hotels.mjs';
+import { REQUESTS, THREADS, COMMENTS } from './phrases.mjs';
+
+const args = new Set(process.argv.slice(2));
+
+/* ------------------------------ Réglages ------------------------------ */
+
+// Mêmes réglages que l'API : api/local.settings.json, sauf si la variable est déjà dans l'environnement.
+const settingsFile = new URL('../../api/local.settings.json', import.meta.url);
+if (existsSync(settingsFile)) {
+  for (const [k, v] of Object.entries(JSON.parse(readFileSync(settingsFile, 'utf8')).Values || {})) {
+    if (process.env[k] === undefined) process.env[k] = v;
+  }
+}
+if (args.has('--no-translate')) process.env.TRANSLATOR_KEY = '';
+process.env.AUTH_SECRET ||= 'seed-demo'; // lib/auth.js l'exige au chargement ; le hachage des mots de passe ne s'en sert pas
+
+const CONN = process.env.TABLES_CONNECTION || 'UseDevelopmentStorage=true';
+const IS_LOCAL = CONN.includes('UseDevelopmentStorage') || CONN.includes('127.0.0.1') || CONN.includes('localhost');
+if (!IS_LOCAL && !args.has('--remote')) {
+  const account = /AccountName=([^;]+)/.exec(CONN)?.[1] || '?';
+  console.error(`TABLES_CONNECTION pointe vers un compte Azure (${account}), pas vers Azurite.`);
+  console.error('Pour écrire la démo dans cette base, relancer avec --remote (et choisir DEMO_PASSWORD / DEMO_STAFF_PASSWORD).');
+  process.exit(1);
+}
+
+const DIRECTOR = 'demo';
+const DIRECTOR_PASSWORD = process.env.DEMO_PASSWORD || 'demo-hotel-2026';
+const STAFF_PASSWORD = process.env.DEMO_STAFF_PASSWORD || 'demo-staff-2026';
+const BASE_URL = process.env.DEMO_BASE_URL || 'http://localhost:5180';
+
+/* -------------------------- Code de l'API réutilisé -------------------------- */
+
+// Importer les fonctions de l'API enregistre leurs routes : hors de l'hôte Functions, @azure/functions
+// l'ignore en écrivant un avertissement par route. On coupe ces avertissements pendant l'import.
+const warn = console.warn;
+console.warn = (...a) => (String(a[0]).includes('test mode') ? null : warn(...a));
+const requireApi = createRequire(new URL('../../api/package.json', import.meta.url));
+const { TableClient, odata } = requireApi('@azure/data-tables');
+const { hashPassword } = await import('../../api/src/lib/auth.js');
+const { translationEnabled } = await import('../../api/src/lib/translate.js');
+const { local, bookableDays, toMin, toHHMM } = await import('../../api/src/lib/time.js');
+const { translateInfo } = await import('../../api/src/functions/info.js');
+const { cleanPlan, translateLabels } = await import('../../api/src/functions/map.js');
+console.warn = warn;
+
+/* ---------------------------- Table Storage ---------------------------- */
+
+const clients = new Map();
+async function table(name) {
+  if (!clients.has(name)) {
+    const client = TableClient.fromConnectionString(CONN, name, { allowInsecureConnection: IS_LOCAL });
+    await client.createTable().catch((e) => {
+      if (e.statusCode !== 409) throw e;
+    });
+    clients.set(name, client);
+  }
+  return clients.get(name);
+}
+
+async function listAll(name, filter, select) {
+  const out = [];
+  const queryOptions = { ...(filter ? { filter } : {}), ...(select ? { select } : {}) };
+  for await (const e of (await table(name)).listEntities({ queryOptions })) out.push(e);
+  return out;
+}
+
+async function getOne(name, pk, rk) {
+  try {
+    return await (await table(name)).getEntity(pk, rk);
+  } catch (e) {
+    if (e.statusCode === 404) return null;
+    throw e;
+  }
+}
+
+// Écrit ou efface par lots de 100 (une transaction Table Storage = une seule partition, 100 opérations au plus).
+async function batch(name, entities, action) {
+  const byPk = new Map();
+  for (const e of entities) {
+    if (!byPk.has(e.partitionKey)) byPk.set(e.partitionKey, []);
+    byPk.get(e.partitionKey).push(e);
+  }
+  const client = await table(name);
+  for (const list of byPk.values()) {
+    for (let i = 0; i < list.length; i += 100) {
+      const ops = list.slice(i, i + 100).map((e) =>
+        action === 'delete' ? ['delete', { partitionKey: e.partitionKey, rowKey: e.rowKey }] : ['upsert', e, 'Replace'],
+      );
+      await client.submitTransaction(ops);
+    }
+  }
+}
+const save = (name, entities) => batch(name, entities, 'upsert');
+const wipe = async (name, filter) => batch(name, await listAll(name, filter, ['PartitionKey', 'RowKey']), 'delete');
+
+/* --------------------------- Hasard reproductible --------------------------- */
+
+// Même graine → mêmes chambres, mêmes codes, mêmes statuts : la démo est identique d'une fois sur l'autre.
+function rng(seed) {
+  let a = createHash('sha256').update(seed).digest().readUInt32LE(0);
+  const next = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  next.int = (min, max) => min + Math.floor(next() * (max - min + 1));
+  next.pick = (xs) => xs[Math.floor(next() * xs.length)];
+  next.chance = (p) => next() < p;
+  next.weighted = (pairs) => {
+    let x = next() * pairs.reduce((s, [, w]) => s + w, 0);
+    for (const [v, w] of pairs) if ((x -= w) < 0) return v;
+    return pairs[pairs.length - 1][0];
+  };
+  next.salt = () => Math.floor(next() * 36 ** 6).toString(36).padStart(6, '0');
+  return next;
+}
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // comme functions/rooms.js
+function roomCode(hotelId, number) {
+  const bytes = createHash('sha256').update(`hotel-ops-demo:${hotelId}:${number}`).digest();
+  let c = '';
+  for (let i = 0; i < 8; i++) c += CODE_CHARS[bytes[i] % CODE_CHARS.length];
+  return c;
+}
+
+/* --------------------------------- Temps --------------------------------- */
+
+const NOW = Date.now();
+const MIN = 60e3;
+const TODAY = local(NOW).date;
+// Instant correspondant à hh:mm (heure du Japon), `daysAgo` jours avant aujourd'hui.
+function jst(daysAgo, hh, mm = 0) {
+  const [y, m, d] = TODAY.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, hh - 9, mm) - daysAgo * 864e5;
+}
+const iso = (ts) => new Date(ts).toISOString();
+const recentKey = (ts, salt) => String(9999999999999 - ts).padStart(13, '0') + '_' + salt;
+const timeKey = (ts, salt) => String(ts).padStart(13, '0') + '_' + salt;
+// Dernier moment « de journée » : maintenant entre 10 h et 22 h, sinon 21 h la veille.
+// Les demandes et les chats y sont calés, pour ne pas lire « bonne soirée » à 3 h du matin.
+const DAYTIME = local(NOW).min >= 10 * 60 ? Math.min(NOW, jst(0, 22)) : jst(1, 21);
+
+/* ----------------------------- Effacement ----------------------------- */
+
+async function wipeHotel(hotelId) {
+  const rooms = await listAll('rooms', odata`PartitionKey eq ${hotelId}`);
+  for (const r of rooms) {
+    await wipe('events', odata`PartitionKey eq ${r.rowKey}`);
+    if (r.stayId) await wipe('messages', odata`PartitionKey eq ${r.stayId}`);
+    const link = r.code && (await getOne('roomcodes', 'code', r.code));
+    if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
+  }
+  await batch('rooms', rooms, 'delete');
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  // Réservations : une partition par jour (`hotelId_AAAA-MM-JJ`), donc toutes celles qui commencent par `hotelId_`.
+  await wipe('bookings', odata`PartitionKey ge ${hotelId + '_'} and PartitionKey lt ${hotelId + '`'}`);
+  const h = await getOne('hotels', 'hotel', hotelId);
+  if (h) await batch('hotels', [h], 'delete');
+}
+
+/* ------------------------------ Traductions ------------------------------ */
+
+// Les traductions de Translator sont gardées dans translations.json (versionné) : la démo est identique
+// sur toutes les machines, et une relance n'appelle pas Translator (le plan gratuit répond vite « 429 »).
+// Seuls les textes nouveaux ou modifiés sont envoyés à Translator, puis ajoutés au fichier.
+const CACHE_FILE = new URL('./translations.json', import.meta.url);
+const cache = existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, 'utf8')) : { info: {}, labels: {} };
+let cacheChanged = false;
+const COMPLETE = 5; // au moins 5 des 6 langues hors japonais (une traduction ratée ne va pas dans le cache)
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function cachedInfo(title, text) {
+  const key = `${title}\n---\n${text}`;
+  if (!cache.info[key] && translationEnabled()) {
+    const { tr } = await translateInfo(title, text, console.warn);
+    delete tr.ja;
+    if (Object.keys(tr).length >= COMPLETE) {
+      cache.info[key] = tr;
+      cacheChanged = true;
+    }
+    await pause(1500);
+  }
+  return structuredClone(cache.info[key] || {});
+}
+
+// Noms libres de la carte : translateLabels reprend les traductions déjà connues de « l'ancienne carte ».
+async function cachedLabels(planJson) {
+  const known = { floors: [{ cells: Object.entries(cache.labels).map(([label, tr]) => ({ label, tr })) }] };
+  const out = await translateLabels(planJson, JSON.stringify(known), console.warn);
+  for (const c of JSON.parse(out).floors.flatMap((f) => f.cells)) {
+    if (c.label && !cache.labels[c.label] && Object.keys(c.tr || {}).length >= COMPLETE) {
+      cache.labels[c.label] = c.tr;
+      cacheChanged = true;
+    }
+  }
+  return out;
+}
+
+/* ------------------------------- Un hôtel ------------------------------- */
+
+const GUEST_LANG_WEIGHTS = [['ja', 40], ['en', 20], ['zh', 14], ['ko', 10], ['fr', 6], ['es', 5], ['de', 5]];
+const STAFF_LANGS = ['ja', 'en', 'fr'];
+
+// Traductions d'un texte multilingue de phrases.mjs vers `langs`, sans la langue d'origine.
+const trOf = (texts, from, langs) => Object.fromEntries(langs.filter((l) => l !== from).map((l) => [l, texts[l]]));
+
+async function seedHotel(H, staffHash) {
+  const R = rng(H.id);
+  const show = SHOWCASE[H.id];
+  const staff = H.staff.map((s) => ({ ...s }));
+  const front = staff.filter((s) => s.job !== 'housekeeping');
+  const cleaners = [
+    ...staff.filter((s) => s.job === 'housekeeping').map((s) => [s, 6]),
+    ...front.map((s) => [s, 1]),
+  ];
+
+  // Comptes staff.
+  await save(
+    'users',
+    staff.map((s) => ({
+      partitionKey: 'user',
+      rowKey: s.username,
+      name: s.name,
+      role: 'staff',
+      job: s.job,
+      hotelId: H.id,
+      hash: staffHash,
+      createdAt: iso(NOW - 60 * 864e5),
+      demo: true,
+    })),
+  );
+
+  // Chambres et séjours.
+  const rooms = H.rooms.map(({ number, floor }) => {
+    const isShow = number === show.number;
+    const occupied = isShow || R.chance(0.62);
+    const room = {
+      partitionKey: H.id,
+      rowKey: `rdemo-${H.slug}-${number}`,
+      number,
+      floor,
+      code: roomCode(H.id, number),
+      createdAt: iso(NOW - 60 * 864e5),
+      demo: true,
+    };
+    if (occupied) {
+      let daysAgo = R.pick([0, 1, 1, 2, 2, 3]);
+      let start = jst(daysAgo, 15, R.int(0, 180));
+      if (start > NOW - 30 * MIN) start = jst(++daysAgo, 15, R.int(0, 180));
+      Object.assign(room, {
+        stayId: `sdemo-${H.slug}-${number}`,
+        stayPin: isShow ? show.pin : String(R.int(0, 9999)).padStart(4, '0'),
+        stayStartedAt: iso(start),
+        guestLang: isShow ? show.lang : R.chance(0.75) ? R.weighted(GUEST_LANG_WEIGHTS) : '',
+        pinFails: 0,
+        pinLockedUntil: '',
+        chatUnread: 0,
+      });
+    }
+    room.status = isShow
+      ? 'done'
+      : R.weighted(occupied ? [['done', 45], ['todo', 40], ['cleaning', 15]] : [['done', 60], ['todo', 28], ['cleaning', 12]]);
+    return room;
+  });
+  const occupied = rooms.filter((r) => r.stayId);
+  const showRoom = rooms.find((r) => r.number === show.number);
+
+  // Les codes QR ne doivent pas tomber sur la chambre d'un autre hôtel (collision très improbable).
+  for (const r of rooms) {
+    const link = await getOne('roomcodes', 'code', r.code);
+    if (link && link.hotelId !== H.id) throw new Error(`code ${r.code} déjà utilisé par un autre hôtel`);
+  }
+  await save('roomcodes', rooms.map((r) => ({ partitionKey: 'code', rowKey: r.code, hotelId: H.id, roomId: r.rowKey })));
+
+  // Ménages : 45 jours d'historique (statistiques), plus ceux d'aujourd'hui pour les chambres « faites ».
+  const [minM, maxM] = H.cleanMinutes;
+  const cleanings = [];
+  const events = [];
+  const addCleaning = (room, ts) => {
+    const who = R.weighted(cleaners);
+    let min = R.int(minM, maxM);
+    if (R.chance(0.06)) min += R.int(10, 25); // chambre laissée en mauvais état
+    const durationSec = min * 60 + R.int(0, 59);
+    const difficulty = H.timingMode ? (min > maxM ? 'hard' : min < minM + (maxM - minM) * 0.25 ? 'easy' : 'normal') : null;
+    const c = { roomId: room.rowKey, roomNumber: room.number, by: who.username, byName: who.name, durationSec, difficulty, at: iso(ts) };
+    cleanings.push({ partitionKey: H.id, rowKey: recentKey(ts, R.salt()), ...c });
+    if (ts > NOW - 7 * 864e5) {
+      events.push({ partitionKey: room.rowKey, rowKey: recentKey(ts, R.salt()), at: iso(ts), by: who.username, byName: who.name, kind: 'cleaning_done', durationSec, ...(difficulty ? { difficulty } : {}) });
+    }
+    room.lastCleanedAt = iso(ts);
+    room.lastCleanedBy = who.name;
+  };
+  for (let d = 45; d >= 1; d--) {
+    for (const room of rooms) if (R.chance(0.72)) addCleaning(room, jst(d, 10, R.int(0, 300)));
+  }
+  const morning = jst(0, 9, 30);
+  for (const room of rooms) {
+    if (room.status === 'done' && NOW - 15 * MIN > morning) addCleaning(room, R.int(morning, NOW - 15 * MIN));
+    if (room.status === 'cleaning') {
+      const who = R.weighted(cleaners);
+      const ts = NOW - R.int(4, 25) * MIN;
+      room.cleaningStartedAt = iso(ts);
+      room.cleaningBy = who.username;
+      events.push({ partitionKey: room.rowKey, rowKey: recentKey(ts, R.salt()), at: iso(ts), by: who.username, byName: who.name, kind: 'cleaning_start' });
+    }
+  }
+
+  // Arrivées, départs et commentaires dans l'historique des chambres.
+  for (const room of rooms) {
+    const by = R.pick(front);
+    if (room.stayId) {
+      const ts = Date.parse(room.stayStartedAt);
+      events.push({ partitionKey: room.rowKey, rowKey: recentKey(ts, R.salt()), at: iso(ts), by: by.username, byName: by.name, kind: 'checkin' });
+    } else if (R.chance(0.6)) {
+      const ts = jst(R.pick([0, 1, 2]), 9, R.int(30, 90));
+      if (ts < NOW) events.push({ partitionKey: room.rowKey, rowKey: recentKey(ts, R.salt()), at: iso(ts), by: by.username, byName: by.name, kind: 'checkout' });
+    }
+    const nComments = room === showRoom ? 2 : R.chance(0.35) ? 1 : 0;
+    for (let i = 0; i < nComments; i++) {
+      const category = R.pick(Object.keys(COMMENTS));
+      const who = R.weighted(cleaners);
+      const ts = NOW - R.int(30, 4 * 24 * 60) * MIN;
+      events.push({ partitionKey: room.rowKey, rowKey: recentKey(ts, R.salt()), at: iso(ts), by: who.username, byName: who.name, kind: 'comment', category, text: R.pick(COMMENTS[category]) });
+    }
+  }
+
+  // Demandes des clients : surtout traitées, les plus récentes encore ouvertes.
+  const requests = [];
+  const addRequest = (room, tpl, ts, open) => {
+    const lang = room.guestLang || 'ja';
+    const text = tpl.text ? tpl.text[lang] : '';
+    const doneBy = open ? '' : R.pick(staff).name;
+    requests.push({
+      partitionKey: H.id,
+      rowKey: recentKey(ts, R.salt()),
+      roomId: room.rowKey,
+      roomNumber: room.number,
+      stayId: room.stayId,
+      kind: tpl.kind,
+      text,
+      lang,
+      tr: JSON.stringify(tpl.text ? trOf(tpl.text, lang, STAFF_LANGS) : {}),
+      status: open ? 'open' : 'done',
+      at: iso(ts),
+      doneBy,
+    });
+  };
+  for (const room of occupied) {
+    if (room === showRoom) continue;
+    if (!R.chance(0.35)) continue;
+    const start = Date.parse(room.stayStartedAt);
+    addRequest(room, R.pick(REQUESTS), R.int(start, Math.max(start, DAYTIME - 5 * MIN)), false);
+  }
+  requests.sort((a, b) => b.at.localeCompare(a.at));
+  requests.slice(0, 3).forEach((r) => Object.assign(r, { status: 'open', doneBy: '' }));
+  addRequest(showRoom, REQUESTS[1], Math.max(Date.parse(showRoom.stayStartedAt) + 40 * MIN, DAYTIME - 20 * 60 * MIN), false);
+  addRequest(showRoom, REQUESTS[0], DAYTIME - 12 * MIN, true);
+
+  // Chats : la chambre vitrine, plus deux ou trois chambres de clients étrangers (dont une avec un message non lu).
+  const messages = [];
+  const chatRooms = [[showRoom, show.thread]];
+  const foreign = occupied.filter((r) => r !== showRoom && r.guestLang && r.guestLang !== 'ja');
+  ['TAXI', 'LATE_CHECKOUT', 'RAMEN'].forEach((thread, i) => foreign[i * 3] && chatRooms.push([foreign[i * 3], thread]));
+  for (const [room, thread] of chatRooms) {
+    const lines = THREADS[thread];
+    const gl = room.guestLang;
+    const staffer = R.pick(front);
+    let ts = Math.max(Date.parse(room.stayStartedAt) + 30 * MIN, DAYTIME - R.int(60, 240) * MIN);
+    for (const [who, texts] of lines) {
+      const guest = who === 'g';
+      messages.push({
+        partitionKey: room.stayId,
+        rowKey: timeKey(ts, R.salt()),
+        from: guest ? 'guest' : 'staff',
+        byName: guest ? '' : staffer.name,
+        text: guest ? texts[gl] : texts.ja,
+        lang: guest ? gl : 'ja',
+        tr: JSON.stringify(guest ? trOf(texts, gl, STAFF_LANGS) : trOf(texts, 'ja', [gl, ...STAFF_LANGS])),
+        at: iso(ts),
+        roomId: room.rowKey,
+        roomNumber: room.number,
+      });
+      ts += R.int(2, 9) * MIN;
+    }
+    // Messages du client arrivés après la dernière réponse du staff : non lus.
+    let unread = 0;
+    for (let i = lines.length - 1; i >= 0 && lines[i][0] === 'g'; i--) unread++;
+    room.chatUnread = unread;
+  }
+
+  // Infos de l'hôtel : écrites en japonais, traduites comme dans l'app ; l'anglais écrit à la main est gardé.
+  const info = [];
+  for (const [i, [icon, title, text, enTitle, enText]] of H.info.entries()) {
+    const tr = await cachedInfo(title, text);
+    tr.en = { title: enTitle, text: enText };
+    info.push({ partitionKey: H.id, rowKey: `idemo-${H.slug}-${i + 1}`, icon, title, text, lang: 'ja', tr: JSON.stringify(tr), order: i + 1, updatedAt: iso(NOW) });
+  }
+
+  // Installations réservables et réservations d'aujourd'hui et de demain.
+  const facilities = [];
+  for (const [i, f] of H.facilities.entries()) {
+    const tr = await cachedInfo(f.name, f.text);
+    tr.en = { title: f.en[0], text: f.en[1] };
+    facilities.push({
+      partitionKey: H.id,
+      rowKey: `fdemo-${H.slug}-${i + 1}`,
+      icon: f.icon,
+      name: f.name,
+      text: f.text,
+      from: f.from,
+      to: f.to,
+      slotMin: f.slotMin,
+      capacity: f.capacity,
+      lang: 'ja',
+      tr: JSON.stringify(tr),
+      order: i + 1,
+      updatedAt: iso(NOW),
+    });
+  }
+  const bookings = [];
+  const now = local(NOW);
+  for (const date of bookableDays(NOW)) {
+    for (const f of facilities) {
+      const used = new Set(); // un créneau par installation et par jour pour un même séjour
+      const book = (room, start, place) => {
+        used.add(room.stayId);
+        bookings.push({
+          partitionKey: `${H.id}_${date}`,
+          rowKey: `${f.rowKey}_${toHHMM(start).replace(':', '')}_${place}`,
+          date,
+          facilityId: f.rowKey,
+          start: toHHMM(start),
+          end: toHHMM(start + f.slotMin),
+          roomId: room.rowKey,
+          roomNumber: room.number,
+          stayId: room.stayId,
+          by: R.chance(0.7) ? 'guest' : 'staff',
+          at: iso(NOW - R.int(10, 600) * MIN),
+        });
+      };
+      const slots = [];
+      for (let s = toMin(f.from); s + f.slotMin <= toMin(f.to); s += f.slotMin) slots.push(s);
+      // La chambre vitrine a un créneau demain dans la première installation.
+      const showSlot = date !== now.date && f === facilities[0] ? slots[Math.floor(slots.length / 2)] : null;
+      for (const s of slots) {
+        let places = f.capacity === 1 ? (R.chance(0.45) ? 1 : 0) : R.chance(0.6) ? R.int(1, f.capacity - 1) : 0;
+        let place = 0;
+        if (s === showSlot) {
+          book(showRoom, s, place++);
+          places = Math.max(0, places - 1);
+        }
+        for (let k = 0; k < places; k++) {
+          const room = R.pick(occupied.filter((r) => !used.has(r.stayId) && r !== showRoom));
+          if (room) book(room, s, place++);
+        }
+      }
+    }
+  }
+
+  // Carte : numéros de chambre → identifiants, puis le même contrôle et les mêmes traductions que l'API.
+  const idByNumber = new Map(rooms.map((r) => [r.number, r.rowKey]));
+  const plan = {
+    floors: H.plan.map((f, i) => ({
+      id: `f${i}`,
+      ...f,
+      cells: f.cells.map(({ n, ...c }) => (c.t === 'room' ? { ...c, r: idByNumber.get(n) } : c)),
+    })),
+  };
+  const planJson = await cachedLabels(cleanPlan(plan, new Set(rooms.map((r) => r.rowKey))));
+
+  await save('rooms', rooms);
+  await save('events', events);
+  await save('cleanings', cleanings);
+  await save('requests', requests);
+  await save('messages', messages);
+  await save('hotelinfo', info);
+  await save('facilities', facilities);
+  await save('bookings', bookings);
+  await save('hotels', [
+    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
+  ]);
+
+  return {
+    name: H.name,
+    rooms: rooms.length,
+    occupied: occupied.length,
+    staff: staff.length,
+    cleanings: cleanings.length,
+    requests: requests.length,
+    open: requests.filter((r) => r.status === 'open').length,
+    messages: messages.length,
+    bookings: bookings.length,
+    show: { number: showRoom.number, url: `${BASE_URL}/r/${showRoom.code}`, pin: showRoom.stayPin },
+  };
+}
+
+/* --------------------------------- Main --------------------------------- */
+
+const existing = await getOne('users', 'user', DIRECTOR);
+if (existing && !existing.demo) {
+  console.error(`Le compte « ${DIRECTOR} » existe déjà et n'est pas un compte de démo : rien n'a été modifié.`);
+  process.exit(1);
+}
+
+console.log(`Base : ${IS_LOCAL ? 'Azurite (local)' : 'Azure (distante)'} · nouvelles traductions : ${translationEnabled() ? 'Translator' : 'non'}`);
+
+// 1. Effacer l'ancienne démo : les hôtels fictifs, et ceux créés à la main avec le compte de démo.
+const owned = (await listAll('hotels', odata`PartitionKey eq 'hotel'`)).filter((h) => h.ownerId === DIRECTOR).map((h) => h.rowKey);
+const hotelIds = new Set([...HOTELS.map((h) => h.id), ...owned]);
+for (const id of hotelIds) await wipeHotel(id);
+const oldStaff = (await listAll('users', odata`PartitionKey eq 'user'`)).filter((u) => u.role === 'staff' && (hotelIds.has(u.hotelId) || u.demo));
+await batch('users', oldStaff, 'delete');
+
+// 2. Recréer.
+await save('users', [
+  { partitionKey: 'user', rowKey: DIRECTOR, name: 'デモ 支配人', role: 'director', hash: hashPassword(DIRECTOR_PASSWORD), createdAt: iso(NOW - 60 * 864e5), demo: true },
+]);
+const staffHash = hashPassword(STAFF_PASSWORD);
+const results = [];
+for (const H of HOTELS) results.push(await seedHotel(H, staffHash));
+
+if (cacheChanged) writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2) + '\n');
+
+console.log('');
+for (const r of results) {
+  console.log(`${r.name}`);
+  console.log(`  ${r.rooms} chambres (${r.occupied} occupées), ${r.staff} employés, ${r.cleanings} ménages en historique`);
+  console.log(`  ${r.requests} demandes (${r.open} ouvertes), ${r.messages} messages, ${r.bookings} réservations`);
+  console.log(`  vue client : chambre ${r.show.number} → ${r.show.url} (code séjour ${r.show.pin})`);
+}
+console.log('\nDémo prête. Identifiants : scripts/seed-demo/README.md');
