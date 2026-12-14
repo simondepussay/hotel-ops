@@ -9,7 +9,8 @@
     "dev:db": "azurite --silent --location .azurite --skipApiVersionCheck",
     "dev:api": "npm --prefix api start",
     "dev:web": "npm --prefix app run dev",
-    "build": "npm --prefix app run build"
+    "build": "npm --prefix app run build",
+    "seed:demo": "node scripts/seed-demo/index.mjs"
   },
   "devDependencies": {
     "azurite": "^3.34.0",

@@ -1,0 +1,978 @@
+{
+  "info": {
+    "ようこそ\n---\nホテル みなと桜 浅草へようこそ。※ デモ用の架空のホテルです。": {
+      "en": {
+        "title": "Welcome",
+        "text": "Welcome to Hotel Minato Sakura Asakusa. * This is a fictional hotel for demo purposes."
+      },
+      "zh": {
+        "title": "欢迎",
+        "text": "欢迎来到港樱浅草酒店。 * 本酒店为演示之用，虚构为背景。"
+      },
+      "ko": {
+        "title": "환영합니다",
+        "text": "호텔 미나토 사쿠라 아사쿠사에 오신 것을 환영합니다. * 이곳은 데모 목적으로 가상 호텔입니다."
+      },
+      "fr": {
+        "title": "Bienvenue",
+        "text": "Bienvenue à l’Hôtel Minato Sakura Asakusa. * C’est un hôtel fictif à des fins de démo."
+      },
+      "es": {
+        "title": "Bienvenidos",
+        "text": "Bienvenidos al Hotel Minato Sakura Asakusa. * Este es un hotel ficticio para fines de demostración."
+      },
+      "de": {
+        "title": "Willkommen",
+        "text": "Willkommen im Hotel Minato Sakura Asakusa. * Dies ist ein fiktives Hotel zu Demozwecken."
+      }
+    },
+    "チェックイン・チェックアウト\n---\nチェックイン 15:00〜、チェックアウト 11:00 まで。レイトチェックアウト（13:00 まで）は 1 時間 1,000 円です。": {
+      "en": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in from 15:00, check-out until 11:00. Late check-out (until 13:00) costs 1,000 yen per hour."
+      },
+      "zh": {
+        "title": "入住与退房",
+        "text": "入住时间为15：00，退房时间为11：00。 延迟退房（至13：00）每小时收费1000日元。"
+      },
+      "ko": {
+        "title": "체크인 및 체크아웃",
+        "text": "체크인 15:00부터 체크아웃까지 11:00. 늦은 체크아웃(13:00까지)은 시간당 1,000엔이 부과됩니다."
+      },
+      "fr": {
+        "title": "Check-in et check-out",
+        "text": "Enregistrement 15:00 jusqu’au départ à 11:00. Le départ tardif (jusqu’à 13:00) coûte 1 000 yens l’heure."
+      },
+      "es": {
+        "title": "Check-in y Check-out",
+        "text": "Check-in a las 15:00 hasta el check-out a las 11:00. El check-out tardío (hasta las 13:00) cuesta 1.000 yenes por hora."
+      },
+      "de": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in 15:00 bis Check-out 11:00. Später Check-out (bis 13:00) kostet 1.000 Yen pro Stunde."
+      }
+    },
+    "朝食\n---\n1 階レストラン「さくら」で 6:30〜10:00（最終入店 9:30）。和洋ビュッフェ、お一人様 1,800 円です。": {
+      "en": {
+        "title": "Breakfast",
+        "text": "At the first-floor restaurant 'Sakura' from 6:30 to 10:00 (last entry 9:30). Japanese-Western buffet, 1,800 yen per person."
+      },
+      "zh": {
+        "title": "早餐",
+        "text": "在一楼餐厅“樱花”，6：30至10：00（最后入住） 9：30）。 日西式自助餐，每人1800日元。"
+      },
+      "ko": {
+        "title": "아침 식사",
+        "text": "1층 레스토랑 '사쿠라'에서 6:30부터 10:00까지(마지막 입행) 9:30). 일본-서양 뷔페, 1인당 1,800엔."
+      },
+      "fr": {
+        "title": "Petit-déjeuner",
+        "text": "Au restaurant du rez-de-chaussée « Sakura », de 6:30 à 10:00 (dernière entrée) 9:30). Buffet japonais-occidental, 1 800 yens par personne."
+      },
+      "es": {
+        "title": "Desayuno",
+        "text": "En el restaurante 'Sakura' de la planta baja, de 6:30 a 10:00 (última entrada) 9:30). Buffet japonés-occidental, 1.800 yenes por persona."
+      },
+      "de": {
+        "title": "Frühstück",
+        "text": "Im Restaurant 'Sakura' im Erdgeschoss, 6:30 bis 10:00 Uhr (letzter Eingang) 9:30). Japanisch-westliches Buffet, 1.800 Yen pro Person."
+      }
+    },
+    "Wi-Fi\n---\nネットワーク：MINATO-GUEST\nパスワード：sakura2026demo": {
+      "en": {
+        "title": "Wi-Fi",
+        "text": "Network: MINATO-GUEST\nPassword: sakura2026demo"
+      },
+      "zh": {
+        "title": "Wi-Fi",
+        "text": "网络：MINATO-GUEST\n密码：sakura2026demo"
+      },
+      "ko": {
+        "title": "Wi-Fi",
+        "text": "네트워크: MINATO-GUEST\n비밀번호: sakura2026demo"
+      },
+      "fr": {
+        "title": "Wi-Fi",
+        "text": "Réseau : MINATO-GUEST\nMot de passe : sakura2026demo"
+      },
+      "es": {
+        "title": "Wi-Fi",
+        "text": "Red: MINATO-GUEST\nContraseña: sakura2026demo"
+      },
+      "de": {
+        "title": "WLAN",
+        "text": "Netzwerk: MINATO-GUEST\nPasswort: sakura2026demo"
+      }
+    },
+    "コインランドリー\n---\n1 階、24 時間ご利用いただけます。洗濯 300 円、乾燥 30 分 100 円。洗剤は自動で入ります。": {
+      "en": {
+        "title": "Coin Laundry",
+        "text": "1st floor, available 24 hours. Laundry 300 yen, drying 30 minutes 100 yen. Detergent is added automatically."
+      },
+      "zh": {
+        "title": "投币洗衣店",
+        "text": "一楼，24小时开放。 洗衣费300日元，烘干30分钟100日元。 洗衣粉会自动添加。"
+      },
+      "ko": {
+        "title": "동전 세탁",
+        "text": "1층, 24시간 이용 가능. 빨래 300엔, 건조 30분 100엔. 세제는 자동으로 첨가됩니다."
+      },
+      "fr": {
+        "title": "Blanchisserie de pièces",
+        "text": "1er étage, disponible 24 heures sur 24. Lessive 300 yens, séchage 30 minutes 100 yens. Le détergent est ajouté automatiquement."
+      },
+      "es": {
+        "title": "Lavandería de Monedas",
+        "text": "Primera planta, disponible las 24 horas. Lavandería 300 yenes, secado 30 minutos 100 yenes. El detergente se añade automáticamente."
+      },
+      "de": {
+        "title": "Coin Laundry",
+        "text": "1. Stock, 24 Stunden geöffnet. Wäsche kostet 300 Yen, trocknen 30 Minuten 100 Yen. Waschmittel wird automatisch zugesetzt."
+      }
+    },
+    "館内のご案内\n---\n自動販売機は 1・3・5 階、製氷機は 5 階にあります。全館禁煙です。": {
+      "en": {
+        "title": "Facility Information",
+        "text": "Vending machines are on the 1st, 3rd, and 5th floors, and the ice machines are on the 5th floor. The entire building is non-smoking."
+      },
+      "zh": {
+        "title": "设施信息",
+        "text": "自动售货机位于1楼、3楼和5楼，制冰机则在5楼。 整栋楼均禁止吸烟。"
+      },
+      "ko": {
+        "title": "시설 정보",
+        "text": "자판기는 1층, 3층, 5층에 있고, 얼음 자판기는 5층에 있습니다. 건물 전체가 금연입니다."
+      },
+      "fr": {
+        "title": "Informations sur l’installation",
+        "text": "Les distributeurs automatiques sont aux 1er, 3e et 5e étages, et les machines à glace au 5e étage. L’ensemble du bâtiment est non-fumeur."
+      },
+      "es": {
+        "title": "Información sobre la instalación",
+        "text": "Las máquinas expendedoras están en la 1ª, 3ª y 5ª planta, y las máquinas de hielo en la 5ª planta. Todo el edificio es para no fumadores."
+      },
+      "de": {
+        "title": "Anlageninformationen",
+        "text": "Verkaufsautomaten befinden sich im 1., 3. und 5. Stock, die Eisautomaten im 5. Stock. Das gesamte Gebäude ist rauchfrei."
+      }
+    },
+    "お荷物のお預かり\n---\nチェックアウト後も 18:00 までフロントでお荷物をお預かりします。": {
+      "en": {
+        "title": "Luggage storage",
+        "text": "After check-out, we will also store your luggage at the front desk until 18:00."
+      },
+      "zh": {
+        "title": "行李寄存",
+        "text": "退房后，前台将为您寄存行李，直到18：00。"
+      },
+      "ko": {
+        "title": "수하물 보관",
+        "text": "체크아웃 후 프런트 데스크에서 18:00까지 짐을 보관해 드립니다."
+      },
+      "fr": {
+        "title": "Consigne à bagages",
+        "text": "Après le check-out, la réception stockera vos bagages jusqu’à 18:00."
+      },
+      "es": {
+        "title": "Guardaequipajes",
+        "text": "Tras el check-out, la recepción guardará tu equipaje hasta las 18:00."
+      },
+      "de": {
+        "title": "Gepäckaufbewahrung",
+        "text": "Nach dem Check-out lagert die Rezeption Ihr Gepäck bis 18:00 Uhr."
+      }
+    },
+    "アクセス\n---\n東京メトロ「浅草駅」から徒歩 6 分。\n住所：東京都台東区浅草 9-99-99（架空の住所）": {
+      "en": {
+        "title": "Access",
+        "text": "A 6-minute walk from Asakusa Station on the Tokyo Metro.\nAddress: 9-99-99 Asakusa, Taito-ku, Tokyo (fictional address)"
+      },
+      "zh": {
+        "title": "交通",
+        "text": "距离东京地铁浅草站步行6分钟。\n地址：东京台东区浅草市9-99-99（虚构地址）"
+      },
+      "ko": {
+        "title": "접근",
+        "text": "도쿄 지하철 아사쿠사역에서 도보 6분 거리입니다.\n주소: 도쿄 타이토구 아사쿠사 9-99-99 (가상의 주소)"
+      },
+      "fr": {
+        "title": "Accès",
+        "text": "À 6 minutes à pied de la station Asakusa du métro de Tokyo.\nAdresse : 9-99-99, Asakusa, Taito-ku, Tokyo (adresse fictive)"
+      },
+      "es": {
+        "title": "Acceso",
+        "text": "A 6 minutos a pie de la estación Asakusa del Metro de Tokio.\nDirección: 9-99-99, Asakusa, Taito-ku, Tokio (dirección ficticia)"
+      },
+      "de": {
+        "title": "Zugang",
+        "text": "6 Minuten zu Fuß vom Bahnhof Asakusa in der Tokio Metro.\nAdresse: 9-99-99, Asakusa, Taito-ku, Tokio (fiktive Adresse)"
+      }
+    },
+    "フロント\n---\n客室の電話で「9」を押すとフロントにつながります（24 時間）。": {
+      "en": {
+        "title": "Front",
+        "text": "Dial \"9\" on the room phone to connect to the front desk (24 hours)."
+      },
+      "zh": {
+        "title": "正面",
+        "text": "在客房电话上拨“9”，连接前台（24小时）。"
+      },
+      "ko": {
+        "title": "전면",
+        "text": "객실 전화기에서 '9'를 눌러 프런트 데스크와 연결하세요(24시간 예약)."
+      },
+      "fr": {
+        "title": "Front",
+        "text": "Composez « 9 » sur le téléphone de la chambre pour vous connecter à la réception (24 heures sur 24)."
+      },
+      "es": {
+        "title": "Frente",
+        "text": "Marca el \"9\" en el teléfono de la habitación para conectarte con la recepción (24 horas)."
+      },
+      "de": {
+        "title": "Vorderseite",
+        "text": "Wählen Sie \"9\" im Zimmertelefon, um sich mit der Rezeption zu verbinden (24 Stunden)."
+      }
+    },
+    "着物レンタル体験\n---\nスタッフが着付けをします。着物で浅草散策へどうぞ。": {
+      "en": {
+        "title": "Kimono rental experience",
+        "text": "Staff will dress you in kimono. Take a walk around Asakusa in kimono."
+      },
+      "zh": {
+        "title": "和服租赁体验",
+        "text": "工作人员会给你穿上和服。 穿着和服在浅草四处散步。"
+      },
+      "ko": {
+        "title": "기모노 대여 경험",
+        "text": "직원들이 기모노를 입혀줄 거예요. 기모노 입고 아사쿠사를 산책해 보세요."
+      },
+      "fr": {
+        "title": "Expérience de location de kimono",
+        "text": "Le personnel vous habillera en kimono. Faites un tour d’Asakusa en kimono."
+      },
+      "es": {
+        "title": "Experiencia de alquiler de kimonos",
+        "text": "El personal te vestirá con kimono. Da un paseo por Asakusa en kimono."
+      },
+      "de": {
+        "title": "Kimono-Vermietungserlebnis",
+        "text": "Das Personal wird dich in Kimono kleiden. Mach einen Spaziergang durch Asakusa im Kimono."
+      }
+    },
+    "フィットネスルーム\n---\n2 階。ランニングマシン 2 台とダンベルがあります。": {
+      "en": {
+        "title": "Fitness Room",
+        "text": "2nd floor. There are two treadmills and dumbbells."
+      },
+      "zh": {
+        "title": "健身房",
+        "text": "二楼。 有两台跑步机和哑铃。"
+      },
+      "ko": {
+        "title": "피트니스룸",
+        "text": "2층. 러닝머신 두 대와 덤벨이 있습니다."
+      },
+      "fr": {
+        "title": "Salle de fitness",
+        "text": "2e étage. Il y a deux tapis roulants et deux haltères."
+      },
+      "es": {
+        "title": "Sala de fitness",
+        "text": "2º piso. Hay dos cintas de correr y pesas."
+      },
+      "de": {
+        "title": "Fitnessraum",
+        "text": "2. Stock. Es gibt zwei Laufbänder und Kurzhanteln."
+      }
+    },
+    "ようこそ\n---\n湯けむりの宿 月見庵へようこそ。※ デモ用の架空の旅館です。": {
+      "en": {
+        "title": "Welcome",
+        "text": "Welcome to Tsukimian, the steamy inn. * This is a fictional inn for demo purposes."
+      },
+      "zh": {
+        "title": "欢迎",
+        "text": "欢迎来到月海，那个蒸腾的旅馆。 * 这是一座虚构的旅馆，供演示使用。"
+      },
+      "ko": {
+        "title": "환영합니다",
+        "text": "츠키미안, 뜨거운 여관에 오신 것을 환영합니다. * 이곳은 시범 목적을 위한 가상의 여관입니다."
+      },
+      "fr": {
+        "title": "Bienvenue",
+        "text": "Bienvenue à Tsukimian, l’auberge tourmentée. * C’est une auberge fictive à des fins de démo."
+      },
+      "es": {
+        "title": "Bienvenidos",
+        "text": "Bienvenidos a Tsukimian, la posada apasionada. * Esta es una posada ficticia para fines de demostración."
+      },
+      "de": {
+        "title": "Willkommen",
+        "text": "Willkommen in Tsukimian, dem dampfenden Gasthaus. * Dies ist ein fiktives Gasthaus zu Demo-Zwecken."
+      }
+    },
+    "チェックイン・チェックアウト\n---\nチェックイン 15:00〜、チェックアウト 10:00 まで。": {
+      "en": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in from 15:00, check-out until 10:00."
+      },
+      "zh": {
+        "title": "入住与退房",
+        "text": "入住时间为15：00至10：00退房。"
+      },
+      "ko": {
+        "title": "체크인 및 체크아웃",
+        "text": "체크인은 15:00부터 체크아웃까지 10:00입니다."
+      },
+      "fr": {
+        "title": "Check-in et check-out",
+        "text": "Enregistrement 15:00 jusqu’au départ à 10:00."
+      },
+      "es": {
+        "title": "Check-in y Check-out",
+        "text": "Check-in a las 15:00 hasta el check-out a las 10:00."
+      },
+      "de": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in von 15:00 bis zum Check-out um 10:00."
+      }
+    },
+    "夕食\n---\n1 階「食事処 葉月」にて、18:00 または 19:30 から。季節の会席料理です。お時間はフロントでお選びください。": {
+      "en": {
+        "title": "Dinner",
+        "text": "On the first floor, at 'Dining Hagetsuki,' from 18:00 or 19:30. Seasonal kaiseki cuisine. Please select your time at the front desk."
+      },
+      "zh": {
+        "title": "晚餐",
+        "text": "在一楼的“Shokudokoro Hazuki”，你可以选择18：00或19：30。 季节性怀石料理。 请选择前台时间。"
+      },
+      "ko": {
+        "title": "저녁 식사",
+        "text": "1층 '쇼쿠도코로 하즈키'에서는 18:00 또는 19:30 이용 가능합니다. 계절별 카이세키 요리. 프런트 데스크에서 시간을 선택해 주세요."
+      },
+      "fr": {
+        "title": "Dîner",
+        "text": "Au premier étage, à 'Shokudokoro Hazuki', vous pouvez prendre 18:00 ou 19:30. Cuisine kaiseki de saison. Veuillez choisir votre heure à la réception."
+      },
+      "es": {
+        "title": "Cena",
+        "text": "En la primera planta, en 'Shokudokoro Hazuki', puedes hablar a las 18:00 o 19:30. Cocina kaiseki de temporada. Por favor, seleccione su hora en la recepción."
+      },
+      "de": {
+        "title": "Abendessen",
+        "text": "Im ersten Stock, bei 'Shokudokoro Hazuki', kann man 18:00 oder 19:30 Uhr wählen. Saisonale Kaiseki-Küche. Bitte wählen Sie Ihre Zeit an der Rezeption aus."
+      }
+    },
+    "朝食\n---\n7:30〜9:00、食事処 葉月にて和朝食をご用意しています。": {
+      "en": {
+        "title": "Breakfast",
+        "text": "From 7:30 to 9:00, Japanese breakfast is served at the restaurant Hazuki."
+      },
+      "zh": {
+        "title": "早餐",
+        "text": "7：30至9：00，日式早餐在叶月餐厅供应。"
+      },
+      "ko": {
+        "title": "아침 식사",
+        "text": "7:30부터 9:00까지는 하즈키 다이닝 에어리어에서 일본식 아침 식사를 제공합니다."
+      },
+      "fr": {
+        "title": "Petit-déjeuner",
+        "text": "De 7:30 à 9:00, le petit-déjeuner japonais est disponible à la zone de restauration Hazuki."
+      },
+      "es": {
+        "title": "Desayuno",
+        "text": "De 7:30 a 9:00, el desayuno japonés está disponible en el Comedor Hazuki."
+      },
+      "de": {
+        "title": "Frühstück",
+        "text": "7:30 bis 9:00 Uhr, japanisches Frühstück ist im Hazuki Dining Area verfügbar."
+      }
+    },
+    "大浴場・露天風呂\n---\n大浴場：15:00〜24:00、翌朝 6:00〜9:30。露天風呂は別館（渡り廊下の先）です。夜 22 時に男湯と女湯が入れ替わります。": {
+      "en": {
+        "title": "Large Public Bath & Open-Air Bath",
+        "text": "Large Public Bath: 15:00–24:00, next morning 6:00–9:30. The open-air bath is in the annex (beyond the covered corridor). At 10 p.m., the men's and women's baths alternate."
+      },
+      "zh": {
+        "title": "大型公共浴池及露天浴池",
+        "text": "大型公共浴场：15：00至24：00，第二天早上 6：00到9：30。 露天浴池位于附楼（在有顶走廊之外）。 晚上10点，男浴和女浴轮流进行。"
+      },
+      "ko": {
+        "title": "대형 공중목욕탕 및 야외 목욕탕",
+        "text": "대형 공중목욕탕: 15:00부터 24:00까지, 다음 날 아침 6:00부터 9:30까지. 야외 목욕탕은 별관(지붕이 있는 복도 너머)에 있습니다. 밤 10시에는 남녀 목욕탕이 번갈아 사용된다."
+      },
+      "fr": {
+        "title": "Grande salle de bain publique et salle de bain en plein air",
+        "text": "Grande salle de bain publique : 15:00 à 24:00, le lendemain matin 6:00 à 9:30. Le bain en plein air se trouve dans l’annexe (au-delà du couloir couvert). À 22 heures, les bains pour hommes et femmes alternent."
+      },
+      "es": {
+        "title": "Gran baño público y baño al aire libre",
+        "text": "Baño público grande: 15:00 a 24:00, a la mañana siguiente 6:00 a 9:30. El baño al aire libre está en el anexo (más allá del pasillo cubierto). A las 10 p.m., los baños de hombres y de mujeres se alternan."
+      },
+      "de": {
+        "title": "Großes öffentliches Bad & Freiluftbad",
+        "text": "Großes öffentliches Bad: 15:00 bis 24:00, am nächsten Morgen 6:00 bis 9:30. Das Freiwasserbad befindet sich im Anbau (hinter dem überdachten Korridor). Um 22 Uhr wechseln sich die Herren- und Damenbäder ab."
+      }
+    },
+    "Wi-Fi\n---\nネットワーク：TSUKIMIAN-WIFI\nパスワード：yukemuri2026": {
+      "en": {
+        "title": "Wi-Fi",
+        "text": "Network: TSUKIMIAN-WIFI\nPassword: yukemuri2026"
+      },
+      "zh": {
+        "title": "Wi-Fi",
+        "text": "网络：TSUKIMIAN-WIFI\n密码：yukemuri2026"
+      },
+      "ko": {
+        "title": "Wi-Fi",
+        "text": "네트워크: TSUKIMIAN-WIFI\n비밀번호: yukemuri2026"
+      },
+      "fr": {
+        "title": "Wi-Fi",
+        "text": "Réseau : TSUKIMIAN-WIFI\nMot de passe : yukemuri2026"
+      },
+      "es": {
+        "title": "Wi-Fi",
+        "text": "Red: TSUKIMIAN-WIFI\nContraseña: yukemuri2026"
+      },
+      "de": {
+        "title": "WLAN",
+        "text": "Netzwerk: TSUKIMIAN-WIFI\nPasswort: yukemuri2026"
+      }
+    },
+    "お布団\n---\nご夕食の間にお布団を敷きにうかがいます。ご不要の場合はお知らせください。": {
+      "en": {
+        "title": "Futon",
+        "text": "During dinner, I went to lay out the futon. Please let us know if you do not need it."
+      },
+      "zh": {
+        "title": "榻榻米",
+        "text": "吃饭时，我去铺好被褥。 如果您不需要，请告诉我们。"
+      },
+      "ko": {
+        "title": "이불",
+        "text": "저녁 식사 중에 나는 이불을 펼치러 갔다. 필요 없으시면 알려주세요."
+      },
+      "fr": {
+        "title": "Futon",
+        "text": "Pendant le dîner, je suis allé étaler le futon. Merci de nous le faire savoir si vous n’en avez pas besoin."
+      },
+      "es": {
+        "title": "Futón",
+        "text": "Durante la cena, fui a poner el futón. Por favor, avísanos si no lo necesitas."
+      },
+      "de": {
+        "title": "Futon",
+        "text": "Beim Abendessen habe ich das Futon ausgebreitet. Bitte lassen Sie uns wissen, falls Sie es nicht benötigen."
+      }
+    },
+    "浴衣\n---\n浴衣のまま館内・お食事処へどうぞ。サイズの交換はフロントで承ります。": {
+      "en": {
+        "title": "yukata",
+        "text": "Please enjoy your yukata and dining inside the facility. Size exchanges are accepted at the front desk."
+      },
+      "zh": {
+        "title": "浴衣",
+        "text": "请在馆内享用浴衣并用餐。 前台接受换尺码。"
+      },
+      "ko": {
+        "title": "유카타",
+        "text": "유카타와 시설 안에서의 식사를 즐기시기 바랍니다. 사이즈 교환은 프런트 데스크에서 가능합니다."
+      },
+      "fr": {
+        "title": "Yukata",
+        "text": "Veuillez profiter de votre yukata et de repas à l’intérieur de l’établissement. Les échanges de taille sont acceptés à la réception."
+      },
+      "es": {
+        "title": "yukata",
+        "text": "Por favor, disfrute de su yukata y de su cena dentro de las instalaciones. Se aceptan intercambios de tamaño en la recepción."
+      },
+      "de": {
+        "title": "Yukata",
+        "text": "Bitte genießen Sie Ihr Yukata und das Essen innerhalb der Einrichtung. Größentausche werden an der Rezeption akzeptiert."
+      }
+    },
+    "送迎\n---\n最寄り駅から無料送迎があります（14:00〜18:00、30 分ごと）。\n住所：神奈川県足柄下郡箱根町 9-99（架空の住所）": {
+      "en": {
+        "title": "Pick-up and drop-off",
+        "text": "There is a free shuttle service from the nearest station (14:00–18:00, every 30 minutes).\nAddress: 9-99 Hakone Town, Ashigarashimo District, Kanagawa Prefecture (fictitious address)"
+      },
+      "zh": {
+        "title": "接送",
+        "text": "从最近的车站提供免费班车服务（14：00至18：00，每30分钟一班）。\n地址：神奈川县足柄霜郡箱根町9-99（虚构地址）"
+      },
+      "ko": {
+        "title": "픽업 및 하차",
+        "text": "가장 가까운 역에서 무료 셔틀 서비스가 운행됩니다(14:00부터 18:00까지, 30분 간격).\n주소: 가나가와현 아시가라시모구 하코네 9-99 (가상의 주소)"
+      },
+      "fr": {
+        "title": "Prise en charge et dépôt",
+        "text": "Un service de navette gratuit est disponible depuis la station la plus proche (de 14:00 à 18:00, toutes les 30 minutes).\nAdresse : 9-99, Hakone Town, district d’Ashigarashimo, préfecture de Kanagawa (adresse fictive)"
+      },
+      "es": {
+        "title": "Recogida y entrega",
+        "text": "Hay un servicio de lanzadera gratuito desde la estación más cercana (de 14:00 a 18:00, cada 30 minutos).\nDirección: 9-99, Hakone Town, distrito de Ashigarashimo, prefectura de Kanagawa (Dirección ficticia)"
+      },
+      "de": {
+        "title": "Abholen und Abgabe",
+        "text": "Vom nächstgelegenen Bahnhof aus gibt es einen kostenlosen Shuttle-Service (14:00 bis 18:00, alle 30 Minuten).\nAdresse: 9-99, Stadt Hakone, Bezirk Ashigarashimo, Präfektur Kanagawa (fiktive Adresse)"
+      }
+    },
+    "フロント\n---\n客室の電話で「0」番です。23:00 以降は夜間スタッフが対応します。": {
+      "en": {
+        "title": "Front",
+        "text": "The phone number in the room is \"0.\" After 23:00, evening staff will assist you."
+      },
+      "zh": {
+        "title": "正面",
+        "text": "房间里的电话号码是“0”。 从23：00开始，夜班工作人员将协助您。"
+      },
+      "ko": {
+        "title": "전면",
+        "text": "방 안의 전화번호는 \"0\"입니다. 23:00부터는 야간 직원이 도와드립니다."
+      },
+      "fr": {
+        "title": "Front",
+        "text": "Le numéro de téléphone dans la chambre est « 0 ». À partir de 23:00, le personnel de nuit vous assistera."
+      },
+      "es": {
+        "title": "Frente",
+        "text": "El número de teléfono en la habitación es \"0\". A partir de las 23:00, el personal nocturno te asistirá."
+      },
+      "de": {
+        "title": "Vorderseite",
+        "text": "Die Telefonnummer im Zimmer ist \"0\". Ab 23:00 Uhr wird Ihnen das Nachtpersonal helfen."
+      }
+    },
+    "貸切風呂「月」\n---\n檜の内風呂です。ご家族やお二人で 45 分間ご利用いただけます。": {
+      "en": {
+        "title": "Private bath 'Moon'",
+        "text": "This is the indoor bath of cypress trees. It is suitable for families or couples for 45 minutes."
+      },
+      "zh": {
+        "title": "私人浴室“月亮”",
+        "text": "这是柏树室内浴池。 适合家庭或情侣，停留45分钟。"
+      },
+      "ko": {
+        "title": "개인 목욕탕 '문'",
+        "text": "여기는 사이프러스 나무의 실내 목욕장입니다. 가족이나 커플에게 45분 정도 적합합니다."
+      },
+      "fr": {
+        "title": "Bain privé « Lune »",
+        "text": "C’est le bain intérieur des cyprès. Il convient aux familles ou aux couples pendant 45 minutes."
+      },
+      "es": {
+        "title": "Baño privado 'Moon'",
+        "text": "Este es el baño interior de cipreses. Es adecuado para familias o parejas durante 45 minutos."
+      },
+      "de": {
+        "title": "Privates Bad 'Moon'",
+        "text": "Dies ist das Innenbad der Zypressenbäume. Es ist für Familien oder Paare für 45 Minuten geeignet."
+      }
+    },
+    "貸切風呂「花」\n---\n岩造りの露天風呂です。45 分間の貸切です。": {
+      "en": {
+        "title": "Private bath 'Hana'",
+        "text": "This is a rock-built open-air bath. This is a 45-minute private stay."
+      },
+      "zh": {
+        "title": "私人浴室“Hana”",
+        "text": "这是一个用岩石建造的露天浴池。 这是一次45分钟的私人住宿。"
+      },
+      "ko": {
+        "title": "개인 목욕탕 '하나'",
+        "text": "이곳은 바위로 지은 야외 목욕탕입니다. 45분간의 개인 숙박입니다."
+      },
+      "fr": {
+        "title": "Bain privé 'Hana'",
+        "text": "C’est un bain en plein air construit en roche. C’est un séjour privé de 45 minutes."
+      },
+      "es": {
+        "title": "Baño privado 'Hana'",
+        "text": "Este es un baño al aire libre construido en roca. Esta es una estancia privada de 45 minutos."
+      },
+      "de": {
+        "title": "Privates Bad 'Hana'",
+        "text": "Dies ist ein aus Felsen gebautes Freiluftbad. Dies ist ein 45-minütiger Privataufenthalt."
+      }
+    },
+    "茶道体験\n---\nお抹茶と季節の和菓子。約 1 時間です。": {
+      "en": {
+        "title": "Tea Ceremony Experience",
+        "text": "Matcha and seasonal wagashi. It takes about one hour."
+      },
+      "zh": {
+        "title": "茶道体验",
+        "text": "抹茶和季节性和菓子。 大约需要一个小时。"
+      },
+      "ko": {
+        "title": "다도 체험",
+        "text": "말차와 계절 와가시. 약 한 시간 정도 걸립니다."
+      },
+      "fr": {
+        "title": "Expérience de la Cérémonie du Thé",
+        "text": "Matcha et wagashi saisonnier. Ça prend environ une heure."
+      },
+      "es": {
+        "title": "Experiencia de Ceremonia del Té",
+        "text": "Matcha y wagashi de temporada. Tarda aproximadamente una hora."
+      },
+      "de": {
+        "title": "Teezeremoniell-Erfahrung",
+        "text": "Matcha und saisonale Wagashi. Es dauert etwa eine Stunde."
+      }
+    },
+    "ようこそ\n---\nゲストハウス こもれび 京都東山へようこそ。※ デモ用の架空の宿です。": {
+      "en": {
+        "title": "Welcome",
+        "text": "Welcome to Guesthouse Komorebi Kyoto Higashiyama. * This is a fictional inn for demo purposes."
+      },
+      "zh": {
+        "title": "欢迎",
+        "text": "欢迎来到京都东山小森比旅馆。 * 这是一座虚构的旅馆，供演示使用。"
+      },
+      "ko": {
+        "title": "환영합니다",
+        "text": "게스트하우스 코모레비 교토 히가시야마에 오신 것을 환영합니다. * 이곳은 시범 목적을 위한 가상의 여관입니다."
+      },
+      "fr": {
+        "title": "Bienvenue",
+        "text": "Bienvenue à la Guesthouse Komorebi Kyoto Higashiyama. * C’est une auberge fictive à des fins de démo."
+      },
+      "es": {
+        "title": "Bienvenidos",
+        "text": "Bienvenidos a Guesthouse Komorebi Kyoto Higashiyama. * Esta es una posada ficticia para fines de demostración."
+      },
+      "de": {
+        "title": "Willkommen",
+        "text": "Willkommen im Guesthouse Komorebi Kyoto Higashiyama. * Dies ist ein fiktives Gasthaus zu Demo-Zwecken."
+      }
+    },
+    "チェックイン・チェックアウト\n---\nチェックイン 16:00〜21:00。21 時以降に到着される場合はご連絡ください。チェックアウトは 10:00 までです。": {
+      "en": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in is 16:00 to 21:00. Please contact us if you will arrive after 9 PM. Check-out is until 10:00."
+      },
+      "zh": {
+        "title": "入住与退房",
+        "text": "入住时间为16：00至21：00。 如果您将在晚上9点后到达，请与我们联系。 退房时间为10：00。"
+      },
+      "ko": {
+        "title": "체크인 및 체크아웃",
+        "text": "체크인 시간은 16:00부터 21:00까지입니다. 오후 9시 이후에 도착하실 예정이라면 저희에게 연락해 주세요. 체크아웃은 10:00까지입니다."
+      },
+      "fr": {
+        "title": "Check-in et check-out",
+        "text": "Enregistrement de 16:00 à 21:00. Veuillez nous contacter si vous arrivez après 21 h. Le départ est jusqu’à 10:00."
+      },
+      "es": {
+        "title": "Check-in y Check-out",
+        "text": "Check-in de 16:00 a 21:00. Por favor, contacte con nosotros si llega después de las 9 de la noche. El check-out es hasta las 10:00."
+      },
+      "de": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in von 16:00 bis 21:00. Bitte kontaktieren Sie uns, wenn Sie nach 21 Uhr eintreffen. Check-out ist bis 10:00."
+      }
+    },
+    "Wi-Fi\n---\nネットワーク：KOMOREBI-STAY\nパスワード：higashiyama88": {
+      "en": {
+        "title": "Wi-Fi",
+        "text": "Network: KOMOREBI-STAY\nPassword: higashiyama88"
+      },
+      "zh": {
+        "title": "Wi-Fi",
+        "text": "网络：KOMOREBI-STAY\n密码：higashiyama88"
+      },
+      "ko": {
+        "title": "Wi-Fi",
+        "text": "네트워크: KOMOREBI-STAY\n비밀번호: higashiyama88"
+      },
+      "fr": {
+        "title": "Wi-Fi",
+        "text": "Réseau : KOMOREBI-STAY\nMot de passe : higashiyama88"
+      },
+      "es": {
+        "title": "Wi-Fi",
+        "text": "Red: KOMOREBI-STAY\nContraseña: higashiyama88"
+      },
+      "de": {
+        "title": "WLAN",
+        "text": "Netzwerk: KOMOREBI-STAY\nPasswort: higashiyama88"
+      }
+    },
+    "ラウンジ\n---\n1 階ラウンジのコーヒーと日本茶はご自由にどうぞ（7:00〜22:00）。": {
+      "en": {
+        "title": "Lounge",
+        "text": "Feel free to enjoy coffee and Japanese tea in the lounge on the first floor (7:00–22:00)."
+      },
+      "zh": {
+        "title": "休息室",
+        "text": "欢迎在一楼休息室享用咖啡和日式茶（7：00 至 22：00）。"
+      },
+      "ko": {
+        "title": "라운지",
+        "text": "1층 라운지에서 커피와 일본 차를 자유롭게 즐기세요(7:00부터 22:00까지)."
+      },
+      "fr": {
+        "title": "Lounge",
+        "text": "N’hésitez pas à savourer un café et du thé japonais dans le salon du premier étage (de 7:00 à 22:00)."
+      },
+      "es": {
+        "title": "Salón",
+        "text": "Siéntete libre de disfrutar de café y té japonés en el salón de la primera planta (de 7:00 a 22:00)."
+      },
+      "de": {
+        "title": "Lounge",
+        "text": "Genießen Sie gerne Kaffee und japanischen Tee in der Lounge im Erdgeschoss (7:00 bis 22:00)."
+      }
+    },
+    "玄関\n---\n玄関は 23:00 に施錠します。暗証番号は 4826# です（デモ用）。": {
+      "en": {
+        "title": "Entrance",
+        "text": "The entrance will be locked at 23:00. The PIN is 4826# (for demo use)."
+      },
+      "zh": {
+        "title": "入口",
+        "text": "入口在23：00锁上。 PIN码是4826#（用于演示）。"
+      },
+      "ko": {
+        "title": "입구",
+        "text": "입구는 23:00에 잠겨 있어요. PIN은 4826#(데모용)입니다."
+      },
+      "fr": {
+        "title": "Entrée",
+        "text": "L’entrée est fermée à 23:00. Le code PIN est 4826# (pour usage de démonstration)."
+      },
+      "es": {
+        "title": "Entrada",
+        "text": "La entrada está cerrada a las 23:00. El PIN es 4826# (para uso de demostración)."
+      },
+      "de": {
+        "title": "Eingang",
+        "text": "Der Eingang ist um 23:00 Uhr verschlossen. Die PIN lautet 4826# (für Demo-Nutzung)."
+      }
+    },
+    "ゴミの分別\n---\n燃えるゴミ・缶とびん・ペットボトルに分けて、1 階キッチン横の箱へお願いします。": {
+      "en": {
+        "title": "Garbage Sorting",
+        "text": "Please separate burnable waste, cans and bottles, and plastic bottles, and place them in the box next to the kitchen on the first floor."
+      },
+      "zh": {
+        "title": "垃圾分类",
+        "text": "请将可燃废弃物、罐子和瓶子以及塑料瓶分开，并放在一楼厨房旁边的箱子里。"
+      },
+      "ko": {
+        "title": "쓰레기 분류",
+        "text": "연소성 폐기물, 캔과 병, 플라스틱 병을 분리하여 1층 주방 옆 상자에 넣어 주세요."
+      },
+      "fr": {
+        "title": "Tri des déchets",
+        "text": "Veuillez séparer les déchets brûlables, les boîtes et bouteilles, ainsi que les bouteilles en plastique, et les placer dans la boîte à côté de la cuisine au rez-de-chaussée."
+      },
+      "es": {
+        "title": "Clasificación de basura",
+        "text": "Por favor, separe los residuos quemables, las latas y botellas y las botellas de plástico, y colóquelos en la caja junto a la cocina en la planta baja."
+      },
+      "de": {
+        "title": "Müllsortierung",
+        "text": "Bitte trennen Sie brennbaren Abfall, Dosen und Flaschen sowie Plastikflaschen und legen Sie sie in die Box neben der Küche im Erdgeschoss."
+      }
+    },
+    "静かな時間\n---\n22:00〜7:00 はお静かにお願いします。町家の壁は薄めです。": {
+      "en": {
+        "title": "Quiet Time",
+        "text": "22:00–7:00 Please keep quiet. The walls of the townhouses are thin."
+      },
+      "zh": {
+        "title": "安静时光",
+        "text": "22：00到7：00，请安静。 联排别墅的墙壁很薄。"
+      },
+      "ko": {
+        "title": "조용한 시간",
+        "text": "22:00부터 7:00까지, 조용히 해 주세요. 타운하우스의 벽은 얇다."
+      },
+      "fr": {
+        "title": "Temps de silence",
+        "text": "22:00 à 7:00, veuillez vous taire. Les murs des maisons de ville sont fins."
+      },
+      "es": {
+        "title": "Tiempo de silencio",
+        "text": "22:00 a 7:00, por favor, guardad silencio. Las paredes de las casas adosadas son delgadas."
+      },
+      "de": {
+        "title": "Ruhezeit",
+        "text": "22:00 bis 7:00, bitte seien Sie leise. Die Wände der Stadthäuser sind dünn."
+      }
+    },
+    "アクセス\n---\n市バス「東山安井」から徒歩 4 分。\n住所：京都府京都市東山区 9-99（架空の住所）": {
+      "en": {
+        "title": "Access",
+        "text": "A 4-minute walk from the city bus 'Higashiyama Yasui'.\nAddress: 9-99 Higashiyama-ku, Kyoto City, Kyoto Prefecture (fictitious address)"
+      },
+      "zh": {
+        "title": "交通",
+        "text": "距离“东山安井”市公交站步行4分钟。\n地址：京都府京都市东山区9-99（虚构地址）"
+      },
+      "ko": {
+        "title": "접근",
+        "text": "시내버스 '히가시야마 야스이'에서 도보로 4분 거리입니다.\n주소: 교토현 교토시 히가시야마구 9-99 (가상의 주소)"
+      },
+      "fr": {
+        "title": "Accès",
+        "text": "À 4 minutes à pied du bus urbain 'Higashiyama Yasui'.\nAdresse : 9-99, Higashiyama-ku, Ville de Kyoto, préfecture de Kyoto (adresse fictive)"
+      },
+      "es": {
+        "title": "Acceso",
+        "text": "A 4 minutos a pie del autobús urbano 'Higashiyama Yasui'.\nDirección: 9-99, Higashiyama-ku, Ciudad de Kioto, Prefectura de Kioto (dirección ficticia)"
+      },
+      "de": {
+        "title": "Zugang",
+        "text": "4 Gehminuten vom Stadtbus 'Higashiyama Yasui' entfernt.\nAdresse: 9-99, Higashiyama-ku, Stadt Kyoto, Präfektur Kyoto (fiktive Anschrift)"
+      }
+    },
+    "茶道体験\n---\n町家の和室で、お抹茶と和菓子をどうぞ。": {
+      "en": {
+        "title": "Tea Ceremony Experience",
+        "text": "Enjoy matcha and Japanese sweets in a machiya's Japanese-style room."
+      },
+      "zh": {
+        "title": "茶道体验",
+        "text": "在町家的日式房间里享用抹茶和日式甜点。"
+      },
+      "ko": {
+        "title": "다도 체험",
+        "text": "마치야의 일본식 객실에서 말차와 일본 과자를 즐기세요."
+      },
+      "fr": {
+        "title": "Expérience de la Cérémonie du Thé",
+        "text": "Savourez le matcha et les douceurs japonaises dans une pièce de style japonais de machiya."
+      },
+      "es": {
+        "title": "Experiencia de Ceremonia del Té",
+        "text": "Disfruta de matcha y dulces japoneses en una habitación de estilo japonés de Machiya's."
+      },
+      "de": {
+        "title": "Teezeremoniell-Erfahrung",
+        "text": "Genieße Matcha und japanische Süßigkeiten im japanischen Stil eines Machiya's."
+      }
+    },
+    "レンタサイクル\n---\n電動自転車で東山めぐり。3 時間です。": {
+      "en": {
+        "title": "Rental Bicycle",
+        "text": "Touring Higashiyama by electric bicycle. It's 3 hours."
+      },
+      "zh": {
+        "title": "租赁自行车",
+        "text": "骑电动自行车游览东山。 是3个小时。"
+      },
+      "ko": {
+        "title": "렌탈 자전거",
+        "text": "히가시야마 전동 자전거로 투어합니다. 3시간이야."
+      },
+      "fr": {
+        "title": "Vélo de location",
+        "text": "Parcours Higashiyama à vélo électrique. C’est 3 heures."
+      },
+      "es": {
+        "title": "Bicicleta de alquiler",
+        "text": "Recorriendo Higashiyama en bicicleta eléctrica. Son 3 horas."
+      },
+      "de": {
+        "title": "Fahrradverleih",
+        "text": "Besichtigung von Higashiyama mit dem Elektrofahrrad. Es sind 3 Stunden."
+      }
+    }
+  },
+  "labels": {
+    "ロビー": {
+      "en": "Lobby",
+      "zh": "大堂",
+      "ko": "로비",
+      "fr": "Hall",
+      "es": "Vestíbulo",
+      "de": "Lobby"
+    },
+    "コインランドリー": {
+      "en": "Coin Laundry",
+      "zh": "投币洗衣店",
+      "ko": "동전 세탁",
+      "fr": "Blanchisserie de pièces",
+      "es": "Lavandería de Monedas",
+      "de": "Coin Laundry"
+    },
+    "浅草駅": {
+      "en": "Asakusa Station",
+      "zh": "浅草站",
+      "ko": "아사쿠사 역",
+      "fr": "Station d’Asakusa",
+      "es": "Estación Asakusa",
+      "de": "Bahnhof Asakusa"
+    },
+    "製氷機": {
+      "en": "ice maker",
+      "zh": "制冰机",
+      "ko": "제빙기",
+      "fr": "Machine à glace",
+      "es": "máquina de hielo",
+      "de": "Eismacher"
+    },
+    "卓球台": {
+      "en": "table tennis table",
+      "zh": "乒乓球桌",
+      "ko": "탁구 테이블",
+      "fr": "Table de tennis de table",
+      "es": "mesa de tenis de mesa",
+      "de": "Tischtennistisch"
+    },
+    "足湯": {
+      "en": "foot bath",
+      "zh": "足浴",
+      "ko": "발목욕",
+      "fr": "bain de pieds",
+      "es": "baño de pies",
+      "de": "Fußbad"
+    },
+    "別館・露天風呂": {
+      "en": "Annex & Open-Air Bath",
+      "zh": "附楼及露天浴池",
+      "ko": "별관 및 야외 목욕탕",
+      "fr": "Annexe et bain en plein air",
+      "es": "Anexo y Baño al Aire Libre",
+      "de": "Anhang & Freiluftbad"
+    },
+    "休憩処": {
+      "en": "Rest Area",
+      "zh": "休息区",
+      "ko": "휴게소",
+      "fr": "Aire de repos",
+      "es": "Zona de descanso",
+      "de": "Rastplatz"
+    },
+    "ラウンジ": {
+      "en": "Lounge",
+      "zh": "休息室",
+      "ko": "라운지",
+      "fr": "Lounge",
+      "es": "Salón",
+      "de": "Lounge"
+    },
+    "キッチン": {
+      "en": "Kitchen",
+      "zh": "厨房",
+      "ko": "주방",
+      "fr": "Cuisine",
+      "es": "Cocina",
+      "de": "Küche"
+    },
+    "物干し場": {
+      "en": "laundry area",
+      "zh": "洗衣区",
+      "ko": "세탁 공간",
+      "fr": "Zone de blanchisserie",
+      "es": "zona de lavandería",
+      "de": "Waschbereich"
+    }
+  }
+}
