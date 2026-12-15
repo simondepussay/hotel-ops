@@ -86,7 +86,8 @@ function staffRoom(code, data) {
           send.disabled = true;
           try {
             const { message } = await api(`r/${code}/messages`, { method: 'POST', body: { text: text.value } });
-            messages = [...(messages || []), message];
+            // Le temps réel a peut-être déjà rechargé le fil pendant l'envoi : pas de doublon.
+            if (!(messages || []).some((m) => m.id === message.id)) messages = [...(messages || []), message];
             text.value = '';
             renderThread();
           } finally {
@@ -805,7 +806,8 @@ function guestRoom(code, data) {
                 guest: token,
                 body: { text: text.value, lang: guestLang() },
               });
-              messages = [...messages, message];
+              // Le temps réel a peut-être déjà rechargé le fil pendant l'envoi : pas de doublon.
+              if (!messages.some((m) => m.id === message.id)) messages = [...messages, message];
               text.value = '';
               renderThread();
             } catch (ex) {
