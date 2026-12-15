@@ -1,0 +1,271 @@
+// Les objets renvoyés par l'API (mêmes noms de champs que le JSON de api/src/lib/model.js et des routes).
+import Foundation
+
+struct User: Codable, Equatable {
+    let username: String
+    let name: String
+    let role: String // "director" ou "staff"
+    let job: String? // "front", "housekeeping", "manager" (staff seulement)
+    let hotelId: String?
+}
+
+struct AuthResponse: Decodable {
+    let token: String
+    let user: User
+}
+
+/// Rôle et métier relus par l'API à chaque requête (`me` de GET hotels/{id}).
+struct Me: Codable, Equatable {
+    let role: String
+    let job: String?
+}
+
+struct Hotel: Codable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    let timingMode: Bool
+    let plan: Plan?
+}
+
+struct Plan: Codable, Equatable {
+    let floors: [MapFloor]
+}
+
+struct MapFloor: Codable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    let cols: Int
+    let rows: Int
+    let cells: [MapCell]
+}
+
+/// Une case de la carte : `t` vaut hall, room (avec `r` = id de la chambre) ou un lieu (front, bath…).
+struct MapCell: Codable, Equatable {
+    let x: Int
+    let y: Int
+    let t: String
+    let r: String?
+    let label: String?
+    let tr: [String: String]?
+}
+
+enum RoomStatus: String, Codable, CaseIterable {
+    case todo, cleaning, done
+}
+
+struct Room: Codable, Identifiable, Equatable, Hashable {
+    let id: String
+    let number: String
+    let floor: String?
+    let code: String
+    var status: RoomStatus
+    let lastCleanedAt: String?
+    let lastCleanedBy: String?
+    var cleaningStartedAt: String?
+    let cleaningBy: String?
+    let occupied: Bool
+    let stayPin: String?
+    let stayStartedAt: String?
+    let guestLang: String?
+    let chatUnread: Int
+}
+
+struct StaffMember: Codable, Identifiable, Equatable {
+    var id: String { username }
+    let username: String
+    let name: String
+    let job: String
+    let disabled: Bool
+}
+
+struct HotelDetail: Codable, Equatable {
+    var hotel: Hotel
+    var rooms: [Room]
+    let staff: [StaffMember]?
+    let me: Me
+}
+
+struct HotelsResponse: Decodable {
+    let hotels: [Hotel]
+}
+
+struct HistoryEvent: Codable, Identifiable, Equatable {
+    let id: String
+    let kind: String
+    let at: String
+    let byName: String?
+    let text: String?
+    let category: String?
+    let durationSec: Int?
+    let difficulty: String?
+}
+
+/// Réponse de GET r/{code} quand c'est le staff qui ouvre la chambre.
+struct RoomPage: Decodable {
+    let view: String
+    let role: String?
+    let job: String?
+    let hotel: Hotel?
+    let room: Room?
+    let events: [HistoryEvent]?
+}
+
+struct GuestRequest: Codable, Identifiable, Equatable {
+    let id: String
+    let roomId: String
+    let roomNumber: String
+    let kind: String
+    let text: String
+    let lang: String?
+    let tr: [String: String]
+    let status: String // open / done
+    let at: String
+    let doneBy: String?
+}
+
+struct RequestsResponse: Decodable {
+    let requests: [GuestRequest]
+}
+
+struct ChatMessage: Codable, Identifiable, Equatable {
+    let id: String
+    let from: String // guest / staff
+    let byName: String?
+    let text: String
+    let lang: String?
+    let tr: [String: String]
+    let at: String
+}
+
+struct MessagesResponse: Decodable {
+    let messages: [ChatMessage]
+    let guestLang: String?
+}
+
+struct MessageResponse: Decodable {
+    let message: ChatMessage
+}
+
+/// Traduction d'une info ou d'une installation : { title, text } par langue.
+struct TitleText: Codable, Equatable {
+    let title: String?
+    let text: String?
+}
+
+struct Facility: Codable, Identifiable, Equatable {
+    let id: String
+    let icon: String
+    let name: String
+    let text: String
+    let lang: String?
+    let tr: [String: TitleText]
+    let from: String
+    let to: String
+    let slotMin: Int
+    let capacity: Int
+
+    /// Débuts des créneaux en minutes, comme `slotsOf` dans api/src/functions/bookings.js.
+    var slots: [Int] {
+        guard let a = Self.minutes(from), let b = Self.minutes(to), slotMin > 0 else { return [] }
+        return Array(stride(from: a, through: b - slotMin, by: slotMin))
+    }
+
+    static func minutes(_ hhmm: String) -> Int? {
+        let p = hhmm.split(separator: ":")
+        guard p.count == 2, let h = Int(p[0]), let m = Int(p[1]) else { return nil }
+        return h * 60 + m
+    }
+
+    static func hhmm(_ min: Int) -> String {
+        String(format: "%02d:%02d", min / 60, min % 60)
+    }
+}
+
+struct Booking: Codable, Identifiable, Equatable {
+    let id: String
+    let date: String
+    let facilityId: String
+    let start: String
+    let end: String
+    let roomId: String
+    let roomNumber: String
+    let by: String
+}
+
+struct BookingDay: Codable, Equatable {
+    let date: String
+    let bookings: [Booking]
+}
+
+struct LocalNow: Codable, Equatable {
+    let date: String
+    let min: Int
+}
+
+struct Planning: Codable, Equatable {
+    let facilities: [Facility]
+    let days: [BookingDay]
+    let now: LocalNow
+}
+
+struct InfoItem: Codable, Identifiable, Equatable {
+    let id: String
+    let icon: String
+    let title: String
+    let text: String
+    let lang: String?
+    let tr: [String: TitleText]
+}
+
+struct InfoResponse: Decodable {
+    let items: [InfoItem]
+}
+
+struct Stats: Decodable {
+    struct ByStaff: Decodable, Identifiable {
+        var id: String { name }
+        let name: String
+        let count: Int
+        let timed: Int
+        let avgSec: Int?
+        let easy: Int
+        let normal: Int
+        let hard: Int
+    }
+
+    struct ByRoom: Decodable, Identifiable {
+        var id: String { number }
+        let number: String
+        let count: Int
+        let avgSec: Int?
+        let hard: Int
+    }
+
+    struct ByDay: Decodable, Identifiable {
+        var id: String { date }
+        let date: String
+        let count: Int
+    }
+
+    let days: Int
+    let total: Int
+    let timedCount: Int
+    let avgSec: Int?
+    let byStaff: [ByStaff]
+    let byRoom: [ByRoom]
+    let byDay: [ByDay]
+}
+
+struct LiveResponse: Decodable {
+    let url: String?
+}
+
+/// Signal temps réel envoyé par l'API ({ type: 'room' | 'request' | 'message' | 'booking', … }).
+struct LiveSignal: Decodable {
+    let type: String
+    let roomId: String?
+    let roomNumber: String?
+    let from: String?
+    let new: Bool?
+    let kind: String?
+}

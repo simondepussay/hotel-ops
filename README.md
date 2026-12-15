@@ -18,6 +18,8 @@ Le staff reçoit une **alerte** (son, vibration, bandeau) à chaque nouvelle dem
 
 Langues : staff et director en 日本語 (par défaut), English, Français ; client en 日本語, English, 中文, 한국어, Français, Español, Deutsch.
 
+Le staff et le director ont aussi une **app iPhone** (SwiftUI, dossier `ios/`), qui utilise la même API. Le ménage s'y fait en deux gestes depuis la liste des chambres. Comment l'ouvrir dans Xcode : [ios/README.md](ios/README.md).
+
 Architecture et plan des phases : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 En ligne : https://orange-coast-0d9dde800.5.azurestaticapps.net
@@ -30,6 +32,7 @@ En ligne : https://orange-coast-0d9dde800.5.azurestaticapps.net
 - Temps réel : Azure Web PubSub (le serveur envoie, les navigateurs écoutent)
 - Traduction : Azure AI Translator
 - Hébergement : Azure Static Web Apps
+- App iPhone (staff et director) : SwiftUI (`ios/`), même API
 
 ## Lancer en local
 

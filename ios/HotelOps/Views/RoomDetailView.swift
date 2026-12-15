@@ -1,0 +1,335 @@
+// Une chambre : état du ménage avec de gros boutons, séjour (code, arrivée, départ), chat, commentaires, historique.
+// Même contenu que la vue staff du site (app/src/pages/room.js), avec les mêmes droits :
+// sans le droit « front » (清掃), pas de code séjour ni de chat.
+import SwiftUI
+
+struct RoomDetailView: View {
+    let store: HotelStore
+    let code: String
+
+    @State private var room: Room?
+    @State private var hotel: Hotel?
+    @State private var me: Me?
+    @State private var events: [HistoryEvent] = []
+    @State private var error: String?
+    @State private var busy = false
+    @State private var confirmCheckout = false
+    @State private var category = "cleaning"
+    @State private var comment = ""
+
+    private var front: Bool { Rights.can(me, "front") }
+    private var canClean: Bool { Rights.can(me, "clean") }
+    /// La chambre telle que la liste la connaît : quand le temps réel la change, on recharge cette page.
+    private var listed: Room? { store.rooms.first { $0.code == code } }
+
+    var body: some View {
+        Group {
+            if let room, let hotel {
+                content(room, hotel)
+            } else if let error {
+                ContentUnavailableView {
+                    Label(t("error"), systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button(t("retry")) { Task { await load() } }
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(room.map { t("roomN", $0.number) } ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+        .onChange(of: listed) { _, _ in Task { await load() } }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        do {
+            let page: RoomPage = try await API.shared.get("r/\(pathPart(code))")
+            guard page.view == "staff", let r = page.room else {
+                error = t("err_forbidden")
+                return
+            }
+            room = r
+            hotel = page.hotel
+            me = Me(role: page.role ?? "staff", job: page.job)
+            events = page.events ?? []
+            error = nil
+        } catch is CancellationError {
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func run(_ action: () async throws -> Void) async {
+        busy = true
+        defer { busy = false }
+        do {
+            try await action()
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch {
+            store.error = error.localizedDescription
+        }
+        await load()
+        await store.loadDetail()
+    }
+
+    private func setStatus(_ status: RoomStatus, _ difficulty: Difficulty? = nil) async {
+        await run {
+            var body: [String: Any] = ["status": status.rawValue]
+            if let difficulty { body["difficulty"] = difficulty.rawValue }
+            let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/status", body)
+        }
+    }
+
+    // MARK: - Contenu
+
+    private func content(_ room: Room, _ hotel: Hotel) -> some View {
+        List {
+            Section {
+                banner(room)
+                    .listRowInsets(EdgeInsets())
+                if canClean {
+                    actions(room, timing: hotel.timingMode)
+                        .listRowSeparator(.hidden)
+                }
+            }
+
+            stay(room)
+
+            if front && room.occupied {
+                Section {
+                    NavigationLink {
+                        ChatView(store: store, code: code, roomNumber: room.number)
+                    } label: {
+                        HStack {
+                            Label(t("chat"), systemImage: "bubble.left.and.bubble.right.fill")
+                            Spacer()
+                            if room.chatUnread > 0 {
+                                Text("\(room.chatUnread)").font(.caption.bold())
+                                    .padding(.horizontal, 8).padding(.vertical, 2)
+                                    .background(Color.accentColor, in: Capsule()).foregroundStyle(.white)
+                            }
+                            if let lang = room.guestLang {
+                                Text(languageName(lang)).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if canClean { commentSection }
+
+            history
+        }
+        .disabled(busy)
+        .confirmationDialog(t("confirmCheckout"), isPresented: $confirmCheckout, titleVisibility: .visible) {
+            Button(t("checkout"), role: .destructive) {
+                Task { await run { let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/checkout") } }
+            }
+        }
+    }
+
+    private func banner(_ room: Room) -> some View {
+        VStack(spacing: 4) {
+            Text(room.number).font(.system(size: 54, weight: .bold).monospacedDigit())
+            Label(room.status.label, systemImage: room.status.symbol).font(.title3.bold())
+            Text("\(t("lastCleaned")) : \(Fmt.ago(room.lastCleanedAt))\(room.lastCleanedBy.map { " · " + t("byName", $0) } ?? "")")
+                .font(.footnote)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 18)
+        .background(room.status.color)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func actions(_ room: Room, timing: Bool) -> some View {
+        if timing {
+            if room.status == .cleaning {
+                VStack(spacing: 12) {
+                    if let start = Fmt.date(room.cleaningStartedAt) {
+                        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                            VStack {
+                                Label(t("elapsed"), systemImage: "stopwatch").foregroundStyle(.secondary)
+                                Text(Fmt.duration(max(0, Int(ctx.date.timeIntervalSince(start)))))
+                                    .font(.system(size: 48, weight: .semibold).monospacedDigit())
+                            }
+                        }
+                    }
+                    Text(t("finishHow")).font(.headline)
+                    HStack(spacing: 10) {
+                        ForEach(Difficulty.allCases) { d in
+                            Button { Task { await setStatus(.done, d) } } label: {
+                                VStack(spacing: 6) {
+                                    Image(systemName: d.symbol).font(.title)
+                                    Text(t(d.rawValue)).font(.headline)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 76)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(d.color)
+                            .accessibilityLabel("\(t("finishCleaning")) · \(t(d.rawValue))")
+                        }
+                    }
+                }
+                .padding(.vertical, 8)
+            } else {
+                VStack(spacing: 10) {
+                    bigButton(t("startCleaning"), "play.fill", .accentColor) { await setStatus(.cleaning) }
+                    if room.status == .done {
+                        Button { Task { await setStatus(.todo) } } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.uturn.backward")
+                                Text(t("markTodo"))
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                .padding(.vertical, 8)
+            }
+        } else if room.status == .done {
+            bigButton(t("markTodo"), "arrow.uturn.backward", .gray) { await setStatus(.todo) }
+                .padding(.vertical, 8)
+        } else {
+            bigButton(t("markDone"), "checkmark", RoomStatus.done.color) { await setStatus(.done) }
+                .padding(.vertical, 8)
+        }
+    }
+
+    private func bigButton(_ title: String, _ symbol: String, _ color: Color, _ action: @escaping () async -> Void) -> some View {
+        Button { Task { await action() } } label: {
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                Text(title)
+            }
+            .font(.title3.bold())
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 60)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(color)
+    }
+
+    // MARK: - Séjour
+
+    @ViewBuilder
+    private func stay(_ room: Room) -> some View {
+        if !front {
+            if room.occupied {
+                Section { Label(t("roomOccupied"), systemImage: "person.fill") }
+            }
+        } else if room.occupied {
+            Section(t("stayPin")) {
+                Text(room.stayPin ?? "—")
+                    .font(.system(size: 44, weight: .bold, design: .monospaced))
+                    .kerning(8)
+                    .frame(maxWidth: .infinity)
+                    .textSelection(.enabled)
+                Button(role: .destructive) { confirmCheckout = true } label: {
+                    Label(t("checkout"), systemImage: "door.left.hand.open")
+                }
+            }
+        } else {
+            Section {
+                Text(t("noStay")).foregroundStyle(.secondary)
+                Button {
+                    Task { await run { let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/checkin") } }
+                } label: {
+                    Label(t("checkin"), systemImage: "bell.fill").bold()
+                }
+            }
+        }
+    }
+
+    // MARK: - Commentaires
+
+    private var commentSection: some View {
+        Section(t("addComment")) {
+            Picker(t("addComment"), selection: $category) {
+                Text(t("catCleaning")).tag("cleaning")
+                Text(t("catConsumption")).tag("consumption")
+                Text(t("catRoom")).tag("room")
+            }
+            .pickerStyle(.segmented)
+            TextField(t("commentPlaceholder"), text: $comment, axis: .vertical)
+                .lineLimit(2...5)
+            Button {
+                let text = comment.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { return }
+                Task {
+                    await run {
+                        let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/comments", ["category": category, "text": text])
+                        comment = ""
+                    }
+                }
+            } label: {
+                Label(t("send"), systemImage: "paperplane.fill")
+            }
+            .disabled(comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+    }
+
+    // MARK: - Historique
+
+    private var history: some View {
+        Section {
+            let durations = events.filter { $0.kind == "cleaning_done" }.compactMap(\.durationSec).filter { $0 > 0 }
+            if !durations.isEmpty {
+                Label("\(t("avgTime")) : \(Fmt.duration(durations.reduce(0, +) / durations.count)) (\(durations.count))", systemImage: "stopwatch")
+            }
+            if events.isEmpty {
+                Text(t("noHistory")).foregroundStyle(.secondary)
+            }
+            ForEach(events) { e in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Label(eventTitle(e), systemImage: eventSymbol(e)).font(.subheadline.bold())
+                        Spacer()
+                        Text(Fmt.dateTime(e.at)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let text = e.text, !text.isEmpty { Text(text) }
+                    let extra = [e.byName, e.durationSec.map { Fmt.duration($0) }, e.difficulty.map { t($0) }].compactMap { $0 }
+                    if !extra.isEmpty {
+                        Text(extra.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        } header: {
+            Text(t("history"))
+        }
+    }
+
+    private func eventTitle(_ e: HistoryEvent) -> String {
+        if e.kind == "comment" {
+            switch e.category {
+            case "cleaning": return t("catCleaning")
+            case "consumption": return t("catConsumption")
+            default: return t("catRoom")
+            }
+        }
+        return t("ev_" + e.kind)
+    }
+
+    private func eventSymbol(_ e: HistoryEvent) -> String {
+        switch e.kind {
+        case "comment":
+            switch e.category {
+            case "cleaning": return "bubbles.and.sparkles"
+            case "consumption": return "cup.and.saucer"
+            default: return "bed.double"
+            }
+        case "cleaning_start": return "play.fill"
+        case "cleaning_done": return "checkmark.circle.fill"
+        case "status_todo": return "arrow.uturn.backward"
+        case "checkin": return "bell.fill"
+        case "checkout": return "door.left.hand.open"
+        default: return "clock"
+        }
+    }
+}
