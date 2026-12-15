@@ -1,0 +1,421 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07E41A46006099C47F843C7F /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E563317DF29F804EB12C301 /* TeamView.swift */; };
+		07F61FE0B79A005CB5418997 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7938A24E98F2F238DDCEA9 /* API.swift */; };
+		1F12D3328A9C9C909F5DCEC8 /* HotelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA311B9101A12FD00E30961C /* HotelStore.swift */; };
+		2C87D55909ACE142FC8FDDA0 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23504F61257BA4D10DC4B9E7 /* MoreView.swift */; };
+		36CABB83054B327EBD2C338E /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCB14F3CA09E0D48E93F5 /* L10n.swift */; };
+		396ABF4A8D5E3F88377511C9 /* RequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47A8485B37078AFFA2642A2 /* RequestsView.swift */; };
+		3DDA126DCF99804085228982 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CCA72B8EFFABB65321FD57B /* Models.swift */; };
+		42D885A0F87F6724123D250E /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20D45F4256CB2F822891F70 /* QRScannerView.swift */; };
+		4CED83EEFE9AA0E1667BF492 /* RoomDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E76DC651F02F727E393C225 /* RoomDetailView.swift */; };
+		51C07BFADC25E56E1069C9B1 /* HotelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3EE746EE41B4112553A667 /* HotelView.swift */; };
+		5500B43EBE80800929E20C68 /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995D0A2DFC2075CBFCCD0BDC /* Live.swift */; };
+		6D4C55FE0DA925B4618A73A7 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAD5C9A0A48085C1A326ECF /* ChatView.swift */; };
+		6E720EDD2F2613C90FE6F659 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 94964A6C04D56D986DEF5DE5 /* Assets.xcassets */; };
+		6FB216642F587527FC095022 /* RoomsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBAB7C11E15DC35057E388A /* RoomsMapView.swift */; };
+		76D37CC7B16BB11986790D3D /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2CCCAECFFF6F6D8BD863A5A /* Session.swift */; };
+		7C03400AF6187E5E69E9DEEE /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36818DE55BDB4EAF0DB6E6A /* StatsView.swift */; };
+		9568587844436E1B39B01011 /* BookingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CC6BF7FCCFCAF99137471A /* BookingsView.swift */; };
+		B01209CF2842F7EE6546F844 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B17DC6534E0315C35539C5C /* Format.swift */; };
+		B58D2C4A75EF3A49D95F1FAF /* HotelsOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */; };
+		C3738B40819151C7CD950AF4 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */; };
+		C77157F043337B0F03608A7A /* RoomsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D409173EC574AD3CDD7C68A /* RoomsTab.swift */; };
+		F3D7D91A164236927BFF0971 /* HotelOpsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C681F4615EC26FCB569AE274 /* HotelOpsApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0B17DC6534E0315C35539C5C /* Format.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
+		23504F61257BA4D10DC4B9E7 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		24CC6BF7FCCFCAF99137471A /* BookingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingsView.swift; sourceTree = "<group>"; };
+		2D409173EC574AD3CDD7C68A /* RoomsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomsTab.swift; sourceTree = "<group>"; };
+		3A73E84E48D4D115041CAC8F /* HotelOps.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HotelOps.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E3EE746EE41B4112553A667 /* HotelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelView.swift; sourceTree = "<group>"; };
+		4E563317DF29F804EB12C301 /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
+		5CCA72B8EFFABB65321FD57B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		7E76DC651F02F727E393C225 /* RoomDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomDetailView.swift; sourceTree = "<group>"; };
+		87320F0045C4A8506C62164B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		94964A6C04D56D986DEF5DE5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		995D0A2DFC2075CBFCCD0BDC /* Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live.swift; sourceTree = "<group>"; };
+		9BBAB7C11E15DC35057E388A /* RoomsMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomsMapView.swift; sourceTree = "<group>"; };
+		9DAD5C9A0A48085C1A326ECF /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		A20D45F4256CB2F822891F70 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		AA311B9101A12FD00E30961C /* HotelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelStore.swift; sourceTree = "<group>"; };
+		B36818DE55BDB4EAF0DB6E6A /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		C2CCCAECFFF6F6D8BD863A5A /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		C681F4615EC26FCB569AE274 /* HotelOpsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelOpsApp.swift; sourceTree = "<group>"; };
+		C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelsOverviewView.swift; sourceTree = "<group>"; };
+		CCCCCB14F3CA09E0D48E93F5 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		DA7938A24E98F2F238DDCEA9 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		F47A8485B37078AFFA2642A2 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		20139305DDF978869BE640E9 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3A73E84E48D4D115041CAC8F /* HotelOps.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		49723C730FC443E872EF59A8 /* HotelOps */ = {
+			isa = PBXGroup;
+			children = (
+				94964A6C04D56D986DEF5DE5 /* Assets.xcassets */,
+				C681F4615EC26FCB569AE274 /* HotelOpsApp.swift */,
+				87320F0045C4A8506C62164B /* Info.plist */,
+				A1897818747A5D4DA541D008 /* Core */,
+				B2A66A36D360BF60ED44DF59 /* Views */,
+			);
+			path = HotelOps;
+			sourceTree = "<group>";
+		};
+		78BBB1B54F93FA05D46E32D3 = {
+			isa = PBXGroup;
+			children = (
+				49723C730FC443E872EF59A8 /* HotelOps */,
+				20139305DDF978869BE640E9 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1897818747A5D4DA541D008 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				DA7938A24E98F2F238DDCEA9 /* API.swift */,
+				0B17DC6534E0315C35539C5C /* Format.swift */,
+				AA311B9101A12FD00E30961C /* HotelStore.swift */,
+				CCCCCB14F3CA09E0D48E93F5 /* L10n.swift */,
+				995D0A2DFC2075CBFCCD0BDC /* Live.swift */,
+				5CCA72B8EFFABB65321FD57B /* Models.swift */,
+				C2CCCAECFFF6F6D8BD863A5A /* Session.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B2A66A36D360BF60ED44DF59 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				24CC6BF7FCCFCAF99137471A /* BookingsView.swift */,
+				9DAD5C9A0A48085C1A326ECF /* ChatView.swift */,
+				C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */,
+				3E3EE746EE41B4112553A667 /* HotelView.swift */,
+				EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */,
+				23504F61257BA4D10DC4B9E7 /* MoreView.swift */,
+				A20D45F4256CB2F822891F70 /* QRScannerView.swift */,
+				F47A8485B37078AFFA2642A2 /* RequestsView.swift */,
+				7E76DC651F02F727E393C225 /* RoomDetailView.swift */,
+				9BBAB7C11E15DC35057E388A /* RoomsMapView.swift */,
+				2D409173EC574AD3CDD7C68A /* RoomsTab.swift */,
+				B36818DE55BDB4EAF0DB6E6A /* StatsView.swift */,
+				4E563317DF29F804EB12C301 /* TeamView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7980D6B26AF2CC5375CF1F58 /* HotelOps */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 803027E6CF99DBCB4FC46043 /* Build configuration list for PBXNativeTarget "HotelOps" */;
+			buildPhases = (
+				0CF621102636926091B6892D /* Sources */,
+				55F081EBFAF342C1F2D1903B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HotelOps;
+			packageProductDependencies = (
+			);
+			productName = HotelOps;
+			productReference = 3A73E84E48D4D115041CAC8F /* HotelOps.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A45BE8E9B41AB5500D9BC59F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					7980D6B26AF2CC5375CF1F58 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F594A94C5DAA01521444FBCC /* Build configuration list for PBXProject "HotelOps" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 78BBB1B54F93FA05D46E32D3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 20139305DDF978869BE640E9 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7980D6B26AF2CC5375CF1F58 /* HotelOps */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		55F081EBFAF342C1F2D1903B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E720EDD2F2613C90FE6F659 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0CF621102636926091B6892D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07F61FE0B79A005CB5418997 /* API.swift in Sources */,
+				9568587844436E1B39B01011 /* BookingsView.swift in Sources */,
+				6D4C55FE0DA925B4618A73A7 /* ChatView.swift in Sources */,
+				B01209CF2842F7EE6546F844 /* Format.swift in Sources */,
+				F3D7D91A164236927BFF0971 /* HotelOpsApp.swift in Sources */,
+				1F12D3328A9C9C909F5DCEC8 /* HotelStore.swift in Sources */,
+				51C07BFADC25E56E1069C9B1 /* HotelView.swift in Sources */,
+				B58D2C4A75EF3A49D95F1FAF /* HotelsOverviewView.swift in Sources */,
+				36CABB83054B327EBD2C338E /* L10n.swift in Sources */,
+				5500B43EBE80800929E20C68 /* Live.swift in Sources */,
+				C3738B40819151C7CD950AF4 /* LoginView.swift in Sources */,
+				3DDA126DCF99804085228982 /* Models.swift in Sources */,
+				2C87D55909ACE142FC8FDDA0 /* MoreView.swift in Sources */,
+				42D885A0F87F6724123D250E /* QRScannerView.swift in Sources */,
+				396ABF4A8D5E3F88377511C9 /* RequestsView.swift in Sources */,
+				4CED83EEFE9AA0E1667BF492 /* RoomDetailView.swift in Sources */,
+				6FB216642F587527FC095022 /* RoomsMapView.swift in Sources */,
+				C77157F043337B0F03608A7A /* RoomsTab.swift in Sources */,
+				76D37CC7B16BB11986790D3D /* Session.swift in Sources */,
+				7C03400AF6187E5E69E9DEEE /* StatsView.swift in Sources */,
+				07E41A46006099C47F843C7F /* TeamView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		D71A1BF9AB966621D59F0FAE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HotelOps/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hotel Ops";
+				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードを読み取るためにカメラを使います。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.simondepussay.HotelOps;
+				PRODUCT_NAME = "Hotel Ops";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		DCBC99989ADFA00C6D4691B8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DF5BF4DDED5A379BCF3EEFCB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F87F363525200F7EE4BD5B9C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HotelOps/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Hotel Ops";
+				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードを読み取るためにカメラを使います。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.simondepussay.HotelOps;
+				PRODUCT_NAME = "Hotel Ops";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		803027E6CF99DBCB4FC46043 /* Build configuration list for PBXNativeTarget "HotelOps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F87F363525200F7EE4BD5B9C /* Debug */,
+				D71A1BF9AB966621D59F0FAE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F594A94C5DAA01521444FBCC /* Build configuration list for PBXProject "HotelOps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DF5BF4DDED5A379BCF3EEFCB /* Debug */,
+				DCBC99989ADFA00C6D4691B8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A45BE8E9B41AB5500D9BC59F /* Project object */;
+}

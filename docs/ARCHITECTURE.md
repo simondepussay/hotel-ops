@@ -162,4 +162,4 @@ Pour le travail au quotidien :
 - carte simple de l'hôtel (troisième amélioration de la liste) ;
 - métiers du staff : réception, ménage, responsable, avec des droits différents (quatrième amélioration) ;
 - mini-jeu des paires pour faire patienter le client (cinquième amélioration).
-6. **App iPhone** : plus tard, avec la même API.
+6. **App iPhone** ✅ (staff et director, `ios/`) : SwiftUI, la même API sans aucun changement (le jeton passe déjà dans l'en-tête `x-hotel-token`). Vue d'ensemble des hôtels pour le director, ménage en deux gestes depuis la liste, chambre, chat traduit, demandes, réservations, statistiques, équipe. Le jeton est gardé dans le Keychain. Le temps réel suit `app/src/live.js` (Web PubSub, ou rafraîchissement toutes les 15 secondes). Le client reste sur le web. Détails : [ios/README.md](../ios/README.md).
