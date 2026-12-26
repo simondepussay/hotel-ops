@@ -84,6 +84,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre, lieux des alentours (`places`, JSON) |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
 | `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
+| `surveys` | hotelId | stayId | enquête de fin de séjour : 3 notes de 1 à 5 (`overall`, `clean`, `staff`), commentaire traduit dans `tr`, chambre, langue (pas de nom) |
 | `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
 | `pushsubs` | hotelId | empreinte de l'adresse push | un abonnement push par navigateur du staff : employé, adresse, clés, langue des notifications |
 | `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
@@ -130,6 +131,15 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
   - **やり直し** → la chambre revient à « 未清掃 », avec la raison obligatoire (`redoNote`), affichée en rouge jusqu'au ménage suivant. L'employé qui avait fait le ménage reçoit une notification push.
 - Le ménage ne peut pas contrôler (pas de droit `front`) : il voit « 点検を待っています ».
 - Chaque contrôle est dans l'historique de la chambre (`inspect_ok`, `inspect_redo` avec la raison). Remettre la chambre à faire, commencer un ménage ou faire le départ du client efface l'état du contrôle.
+
+## Enquête de fin de séjour
+
+- Réglage de l'hôtel `survey`, activé par le director dans « 設定 » (désactivé par défaut ; activé dans la démo).
+- Le client répond **pendant son séjour** (`GET/PUT r/{code}/survey`, jeton client), puisque le départ coupe son accès. Une carte « ご滞在のご感想 » est sur l'accueil ; **le jour du départ** (d'après l'import des arrivées), elle passe en haut et en évidence tant qu'il n'a pas répondu.
+- 3 questions en étoiles : séjour (obligatoire), propreté, accueil, plus un commentaire libre (500 caractères). Questions écrites à l'avance dans les 8 langues ; seul le commentaire est traduit (japonais, anglais, français), et seulement s'il change.
+- **Une réponse par séjour** (clé = `stayId`) : le client peut la corriger jusqu'au départ. Les réponses restent après le départ, sans nom de client.
+- Une note « séjour » de 2 ou moins envoie une notification push au responsable et au director (droit `manage`), une fois par séjour ; elle ouvre directement les résultats (`?tab=stats&stats=survey`).
+- Résultats dans 統計 → **アンケート** (droit `manage`, `GET hotels/{id}/surveys?days=`) : nombre de réponses, moyennes des 3 notes, répartition des étoiles, langues, et les commentaires traduits (avec l'original). Export CSV (`surveys-export`). Le responsable peut supprimer une réponse (commentaire déplacé ou donnée personnelle).
 
 ## Arrivées prévues (import CSV)
 

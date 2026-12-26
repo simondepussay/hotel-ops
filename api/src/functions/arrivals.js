@@ -165,6 +165,13 @@ export async function arrivalToday(hotelId, roomId) {
   return all.find((a) => a.roomId === roomId && a.arrival === today) || null;
 }
 
+// Le client de cette chambre part-il aujourd'hui ? (pour mettre l'enquête en avant), d'après l'import.
+export async function departsToday(hotelId, roomId) {
+  const today = local().date;
+  const all = await list('arrivals', hotelId, { limit: 5000 });
+  return all.some((a) => a.roomId === roomId && a.departure === today);
+}
+
 // Import : `dryRun` renvoie l'aperçu sans rien enregistrer. Sinon, les arrivées des dates présentes
 // dans le fichier remplacent celles déjà importées pour ces dates (un nouvel export corrige l'ancien).
 route('arrivals-import', ['POST'], 'hotels/{hotelId}/arrivals/import', async ({ request, context, params, body }) => {

@@ -56,6 +56,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   if (body.name !== undefined) patch.name = str(body.name, 80);
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
   if (body.inspection !== undefined) patch.inspection = !!body.inspection;
+  if (body.survey !== undefined) patch.survey = !!body.survey;
   // Un champ vide efface le numéro ; un numéro mal formé est refusé plutôt qu'enregistré en silence.
   if (body.phone !== undefined) {
     patch.phone = cleanPhone(body.phone);

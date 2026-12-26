@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { HOTELS, SHOWCASE } from './hotels.mjs';
-import { REQUESTS, THREADS, COMMENTS } from './phrases.mjs';
+import { REQUESTS, THREADS, COMMENTS, SURVEY_COMMENTS } from './phrases.mjs';
 
 const args = new Set(process.argv.slice(2));
 
@@ -167,7 +167,7 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -536,9 +536,40 @@ async function seedHotel(H, staffHash) {
     }
   }
   await save('arrivals', arrivals);
+
+  // Enquête de fin de séjour : environ un client sur trois répond, sur 45 jours. Notes surtout bonnes,
+  // propreté et accueil proches de la note du séjour ; un commentaire une fois sur deux.
+  const surveys = [];
+  const near = (n) => Math.max(1, Math.min(5, n + R.pick([-1, 0, 0, 0, 1])));
+  for (let d = 45; d >= 1; d--) {
+    const n = Math.round(rooms.length * (0.04 + R.int(0, 6) / 100));
+    for (let i = 0; i < n; i++) {
+      const room = R.pick(rooms);
+      const lang = R.weighted(GUEST_LANG_WEIGHTS);
+      // Le commentaire négatif est plus rare que les autres.
+      const c = R.chance(0.5) ? SURVEY_COMMENTS[R.weighted([[0, 3], [1, 3], [2, 3], [3, 3], [4, 2], [5, 1]])] : null;
+      const overall = c ? c.overall : R.weighted([[5, 45], [4, 35], [3, 13], [2, 5], [1, 2]]);
+      const at = iso(jst(d, R.int(7, 10), R.int(0, 59)));
+      surveys.push({
+        partitionKey: H.id,
+        rowKey: `s_demo_${d}_${i}_${R.salt()}`,
+        roomId: room.rowKey,
+        roomNumber: room.number,
+        overall,
+        clean: near(overall),
+        ...(R.chance(0.9) ? { staff: near(overall) } : {}),
+        comment: c ? c.text[lang] : '',
+        lang,
+        tr: JSON.stringify(c ? trOf(c.text, lang, STAFF_LANGS) : {}),
+        firstAt: at,
+        at,
+      });
+    }
+  }
+  await save('surveys', surveys);
   await save('bookings', bookings);
   await save('hotels', [
-    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
+    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, survey: true, phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
   ]);
 
   return {
