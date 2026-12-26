@@ -19,6 +19,7 @@ import { drawRequestStats } from './hotel-reqstats.js';
 import { drawSurveyStats } from './hotel-survey.js';
 import { crowdPanel, crowdSettings } from './crowd.js';
 import { thumb, loadPhoto } from '../photos.js';
+import { glossarySettings } from './glossary.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -967,6 +968,7 @@ export async function hotelPage(hotelId) {
       inspection,
       survey,
       crowdSettings(data, hotelId, drawSettings),
+      glossarySettings(data, hotelId),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(

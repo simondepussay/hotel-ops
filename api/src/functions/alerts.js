@@ -9,7 +9,7 @@ import { merge } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, publicAlert } from '../lib/model.js';
 import { hotelGroup, guestsGroup, publish } from '../lib/realtime.js';
-import { translate } from '../lib/translate.js';
+import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
 
@@ -36,7 +36,7 @@ route('alert-send', ['PUT'], 'hotels/{hotelId}/alert', async ({ request, context
   if (!ALERT_KINDS.includes(kind)) throw new HttpError(400, 'bad_request');
   const text = str(body.text, 400);
   if (kind === 'other' && !text) throw new HttpError(400, 'alert_text_needed');
-  const { from, tr } = text ? await translate(text, GUEST_LANGS, { log: context.log }) : { from: null, tr: {} };
+  const { from, tr } = text ? await translate(text, GUEST_LANGS, { log: context.log, glossary: glossaryOf(hotel) }) : { from: null, tr: {} };
   const alert = {
     id: Date.now().toString(36),
     kind,

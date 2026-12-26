@@ -10,7 +10,7 @@ import { list, merge } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { publish, hotelGroup } from '../lib/realtime.js';
-import { translate } from '../lib/translate.js';
+import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 
 export const PLACES = ['front', 'bath', 'restaurant', 'elevator', 'stairs', 'toilet', 'exit', 'exitTo', 'shop', 'vending', 'other'];
@@ -63,7 +63,7 @@ export function cleanPlan(plan, roomIds) {
  * Un nom déjà traduit dans l'ancienne carte reprend sa traduction : l'enregistrement automatique
  * renvoie la carte à chaque changement, et on ne veut pas rappeler Translator à chaque fois.
  */
-export async function translateLabels(json, oldJson, log) {
+export async function translateLabels(json, oldJson, log, glossary) {
   const plan = JSON.parse(json);
   const old = oldJson ? JSON.parse(oldJson) : { floors: [] };
   const known = new Map(old.floors.flatMap((f) => f.cells).filter((c) => c.label && c.tr).map((c) => [c.label, c.tr]));
@@ -73,7 +73,7 @@ export async function translateLabels(json, oldJson, log) {
       // Un nom court en kanji (« 別館 ») est souvent pris pour du chinois. L'app vise des hôtels japonais :
       // un nom écrit en kana ou en kanji (sans hangeul) est donc traité comme du japonais.
       const from = /[\u3040-\u30ff\u4e00-\u9fff]/.test(c.label) && !/[\uac00-\ud7af]/.test(c.label) ? 'ja' : undefined;
-      known.set(c.label, (await translate(c.label, GUEST_LANGS, { from, log })).tr);
+      known.set(c.label, (await translate(c.label, GUEST_LANGS, { from, log, glossary })).tr);
     }
     c.tr = known.get(c.label);
   }
@@ -88,7 +88,7 @@ route('map-save', ['PUT'], 'hotels/{hotelId}/map', async ({ request, context, pa
   const hotel = await loadHotel(params.hotelId, user);
   requireRight(user, 'manage');
   const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
-  const plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
+  const plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log, glossaryOf(hotel));
   await merge('hotels', { partitionKey: 'hotel', rowKey: hotel.rowKey, plan });
   await publish(hotelGroup(hotel.rowKey), { type: 'room' }, context.log);
   return { plan: JSON.parse(plan) };

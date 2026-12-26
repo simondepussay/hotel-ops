@@ -12,6 +12,7 @@
 //   Table Storage n'accepte que le premier (l'autre reçoit 409). Pas de double réservation possible.
 //
 // On ne réserve que pour aujourd'hui et demain (heure du Japon) : l'app accompagne le séjour en cours.
+import { glossaryOf } from '../lib/translate.js';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
@@ -158,7 +159,7 @@ route('facilities-create', ['POST'], 'hotels/{hotelId}/facilities', async ({ req
   const existing = await list('facilities', hotel.rowKey);
   if (existing.length >= MAX_FACILITIES) throw new HttpError(400, 'too_many_facilities');
   const fields = readFacility(body);
-  const { lang, tr } = await translateInfo(fields.name, fields.text, context.log);
+  const { lang, tr } = await translateInfo(fields.name, fields.text, context.log, glossaryOf(hotel));
   const item = {
     partitionKey: hotel.rowKey,
     rowKey: newId('f'),
@@ -183,7 +184,7 @@ route('facilities-update', ['PATCH'], 'hotels/{hotelId}/facilities/{id}', async 
   const fields = readFacility(body, current);
   const patch = { partitionKey: hotel.rowKey, rowKey: current.rowKey, ...fields, updatedAt: new Date().toISOString() };
   if (fields.name !== current.name || fields.text !== (current.text || '')) {
-    const { lang, tr } = await translateInfo(fields.name, fields.text, context.log);
+    const { lang, tr } = await translateInfo(fields.name, fields.text, context.log, glossaryOf(hotel));
     patch.lang = lang || '';
     patch.tr = JSON.stringify(tr);
   }

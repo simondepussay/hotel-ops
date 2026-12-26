@@ -812,3 +812,19 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .g-photo-pick:focus-within, .photo-pick:focus-within { outline: 3px solid var(--blue-300, #9dbfe8); outline-offset: 2px; }
 .chat-send-row { display: flex; gap: 8px; align-items: stretch; }
 .chat-send-row .btn-big { flex: 1; }
+
+/* Dictionnaire de noms propres (réglages) */
+.glossary-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.glossary-row, .glossary-head { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 8px; align-items: center; }
+.glossary-row input { min-width: 0; }
+.glossary-head { font-size: 13px; color: var(--muted); font-weight: 600; }
+.glossary-head::after { content: ''; }
+.glossary-row .btn-icon { background: transparent; border: 0; color: var(--muted); cursor: pointer; }
+.glossary-test { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--neutral); }
+.glossary-test-row { display: flex; gap: 8px; }
+.glossary-test-row input { flex: 1; min-width: 0; }
+.glossary-result dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.glossary-result dt { font-weight: 600; color: var(--muted); font-size: 13px; }
+.glossary-result dd { margin: 0; }
+@media (max-width: 480px) { .glossary-row, .glossary-head { grid-template-columns: 1fr 1fr 36px; gap: 6px; } }
+.glossary-test-row .btn-small { background: #fff; border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 6px; }

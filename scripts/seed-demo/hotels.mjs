@@ -33,6 +33,13 @@ const ASAKUSA = {
   id: 'hdemo-asakusa',
   slug: 'asakusa',
   name: 'ホテル みなと桜 浅草',
+  // Dictionnaire de noms propres pour la traduction (réglage du director)
+  glossary: [
+    { term: 'みなと桜', latin: 'Minato Sakura' },
+    { term: '浅草寺', latin: 'Sensō-ji' },
+    { term: '仲見世', latin: 'Nakamise' },
+    { term: '人形焼', latin: 'ningyo-yaki' },
+  ],
   timingMode: true,
   phone: '03-0000-1234', // numéro fictif (0000 n'existe pas)
   extension: '9',
@@ -110,6 +117,12 @@ const TSUKIMIAN = {
   id: 'hdemo-tsukimian',
   slug: 'tsukimian',
   name: '湯けむりの宿 月見庵',
+  glossary: [
+    { term: '月見庵', latin: 'Tsukimian' },
+    { term: '湯けむり橋', latin: 'Yukemuri Bridge' },
+    { term: '貸切風呂「月」', latin: 'Tsuki private bath' },
+    { term: '月見の足湯', latin: 'Tsukimi Foot Bath' },
+  ],
   timingMode: false,
   phone: '0460-00-0000', // numéro fictif
   extension: '0',
@@ -186,6 +199,12 @@ const KOMOREBI = {
   id: 'hdemo-komorebi',
   slug: 'komorebi',
   name: 'ゲストハウス こもれび 京都東山',
+  glossary: [
+    { term: 'こもれび', latin: 'Komorebi' },
+    { term: '二年坂', latin: 'Ninenzaka' },
+    { term: '三年坂', latin: 'Sannenzaka' },
+    { term: '八坂神社', latin: 'Yasaka Shrine' },
+  ],
   timingMode: false,
   phone: '075-000-0000', // numéro fictif ; pas de téléphone dans les chambres
   rooms: [...komorebi1F.map((number) => ({ number, floor: '1' })), ...komorebi2F.map((number) => ({ number, floor: '2' }))],
