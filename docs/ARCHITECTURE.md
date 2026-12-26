@@ -150,6 +150,15 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
 - Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
 
+## Catalogue « sur la note » (room service, boutique)
+
+- Le director liste les produits (jusqu'à 40) dans 設定 : nom, description, prix en yens TTC, icône ; masquer sans supprimer. Table `products` (pk hotelId). Nom et description traduits à l'enregistrement, avec le dictionnaire de l'hôtel (`translateInfo`).
+- Client : carte « Commander en chambre » sur l'accueil (si au moins un produit visible), quantités de 1 à 10, remarque facultative traduite pour le staff. **Pas de paiement en ligne** : la commande est ajoutée à la note de la chambre et réglée au départ.
+- `POST r/{code}/orders` crée une demande `kind: 'order'` avec ses lignes (`items` : id, nom, prix, quantité) et son `total`, **figés à la commande** (un changement de prix ne touche pas les commandes passées). Même alerte, même notification push, même « 対応済み » que les autres demandes. Produit masqué ou supprimé : `product_unavailable`.
+- La réception (droit `front`) peut annuler une commande (`status: 'cancelled'`) : elle sort de la note.
+- `GET r/{code}/bill` : note du séjour en cours (commandes non annulées, total), pour le client du séjour et pour le staff. Page de la chambre : carte « お部屋付けの明細 » à côté du bouton de départ, rappel du montant dans la confirmation de départ.
+- Tableau de bord des demandes : carte des ventes (montant, nombre de commandes, produits les plus commandés) ; l'export CSV ajoute le détail et le montant.
+
 ## Langues des clients
 
 - 11 langues : japonais, anglais, chinois simplifié (`zh`) et traditionnel (`zh-Hant`), coréen, français, espagnol, allemand, **thaï (`th`), vietnamien (`vi`), indonésien (`id`)** — les trois dernières pour les clients d'Asie du Sud-Est, en forte hausse. Liste dans `api/src/functions/guest.js` (`GUEST_LANGS`) et `app/src/i18n/guest.js`.

@@ -1,6 +1,7 @@
 // Tableau de bord des demandes des clients (onglet 統計 → リクエスト) :
 // combien, quand, de quel type, en quelle langue, et en combien de temps le staff y répond.
 // Plus l'export CSV de la période (pour Excel, rapport au propriétaire…).
+import { yen } from './shop.js';
 import { h, fill } from '../dom.js';
 import { icon } from '../icons.js';
 import { t, errText, lang } from '../i18n/staff.js';
@@ -148,6 +149,16 @@ export async function drawRequestStats(body, { hotelId, days, header, isCurrent 
               h('h2', null, t('rqByRoom')),
               rows(st.byRoom, { label: (x) => `${t('room')} ${x.number}` }),
             ),
+            // Ventes du catalogue (« sur la note ») : nombre de commandes, montant, produits les plus commandés.
+            st.orders?.count
+              ? h(
+                  'section',
+                  { class: 'card stack' },
+                  h('h2', null, t('ordersStats')),
+                  h('p', { class: 'orders-sum' }, h('strong', null, yen(st.orders.total)), ` · ${t('ordersCount').replace('{n}', st.orders.count)}`),
+                  rows(st.orders.top.map((x) => ({ ...x, count: x.qty })), { label: (x) => h('span', { lang: 'ja' }, x.name) }),
+                )
+              : null,
           ),
         ],
   );

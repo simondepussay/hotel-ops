@@ -1943,6 +1943,636 @@
       "id": {
         "title": "Anda bisa berkunjung mulai pukul 6 pagi. Panggung pagi kosong."
       }
+    },
+    "浴衣（お持ち帰り用）\n---\nサイズはフロントにお伝えください。": {
+      "en": {
+        "title": "Yukata (for takeout)",
+        "text": "Please inform the front desk of the size."
+      },
+      "zh": {
+        "title": "浴衣（外卖用）",
+        "text": "请告知前台尺寸。"
+      },
+      "zh-Hant": {
+        "title": "浴衣（外帶用）",
+        "text": "請告知櫃檯尺寸。"
+      },
+      "ko": {
+        "title": "유카타 (테이크아웃용)",
+        "text": "사이즈를 프런트 데스크에 알려 주세요."
+      },
+      "fr": {
+        "title": "Yukata (pour emporter)",
+        "text": "Veuillez informer la réception de la taille."
+      },
+      "es": {
+        "title": "Yukata (para llevar)",
+        "text": "Por favor, informe a recepción del tamaño."
+      },
+      "de": {
+        "title": "Yukata (zum Mitnehmen)",
+        "text": "Bitte teilen Sie der Rezeption die Größe mit."
+      },
+      "th": {
+        "title": "ยูกาตะ (สําหรับซื้อกลับบ้าน)",
+        "text": "กรุณาแจ้งขนาดที่แผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "Yukata (mang về)",
+        "text": "Vui lòng thông báo cho quầy lễ tân về kích thước."
+      },
+      "id": {
+        "title": "Yukata (untuk makanan bawa pulang)",
+        "text": "Harap informasikan ukuran ke resepsionis."
+      }
+    },
+    "生ビール（中）\n---\nお部屋までお持ちします。": {
+      "en": {
+        "title": "Draft beer (medium)",
+        "text": "We will bring it to your room."
+      },
+      "zh": {
+        "title": "生啤（中等）",
+        "text": "我们会把它送到你的房间。"
+      },
+      "zh-Hant": {
+        "title": "生啤（中等）",
+        "text": "我們會把它送到你的房間。"
+      },
+      "ko": {
+        "title": "생맥주(미디엄)",
+        "text": "방으로 가져다 드리겠습니다."
+      },
+      "fr": {
+        "title": "Bière de pression (moyenne)",
+        "text": "Nous l’apporterons dans votre chambre."
+      },
+      "es": {
+        "title": "Cerveza de barril (media)",
+        "text": "Lo traeremos a tu habitación."
+      },
+      "de": {
+        "title": "Fassbier (mittel)",
+        "text": "Wir bringen es in dein Zimmer."
+      },
+      "th": {
+        "title": "เบียร์สด (ขนาดกลาง)",
+        "text": "เราจะนํามาให้ที่ห้องคุณ"
+      },
+      "vi": {
+        "title": "Bia tươi (vừa)",
+        "text": "Chúng tôi sẽ mang nó lên phòng bạn."
+      },
+      "id": {
+        "title": "Bir draft (sedang)",
+        "text": "Kami akan membawanya ke kamarmu."
+      }
+    },
+    "ほうじ茶ラテ\n---\n温かい・冷たいをお選びください。": {
+      "en": {
+        "title": "Hojicha Latte",
+        "text": "Please choose hot or cold."
+      },
+      "zh": {
+        "title": "焙茶拿铁",
+        "text": "请选择热水或冷水。"
+      },
+      "zh-Hant": {
+        "title": "焙茶拿鐵",
+        "text": "請選擇熱水或冷水。"
+      },
+      "ko": {
+        "title": "호지차 라떼",
+        "text": "뜨거운 건 차가운 거 아니면 차갑게 선택해 주세요."
+      },
+      "fr": {
+        "title": "Hojicha Latte",
+        "text": "Veuillez choisir chaud ou froid."
+      },
+      "es": {
+        "title": "Hojicha Latte",
+        "text": "Por favor, elige caliente o frío."
+      },
+      "de": {
+        "title": "Hojicha Latte",
+        "text": "Bitte wählen Sie heiß oder kalt."
+      },
+      "th": {
+        "title": "โฮจิฉะ ลาเต้",
+        "text": "กรุณาเลือกแบบร้อนหรือเย็น"
+      },
+      "vi": {
+        "title": "Hojicha Latte",
+        "text": "Vui lòng chọn nóng hoặc lạnh."
+      },
+      "id": {
+        "title": "Hojicha Latte",
+        "text": "Silakan pilih panas atau dingin."
+      }
+    },
+    "人形焼（5個入り）\n---\n仲見世の老舗の人形焼です。": {
+      "en": {
+        "title": "ningyo-yaki (5 pieces)",
+        "text": "This is ningyo-yaki from Nakamise's long-established shop."
+      },
+      "zh": {
+        "title": "人形焼（5件）",
+        "text": "这是仲見世中由来已久的人形焼。"
+      },
+      "zh-Hant": {
+        "title": "人形焼（5 件）",
+        "text": "這是仲見世中歷史悠久的人形焼。"
+      },
+      "ko": {
+        "title": "ningyo-yaki (5개)",
+        "text": "이 Nakamise에서 오래전부터 자리 잡은 ningyo-yaki입니다."
+      },
+      "fr": {
+        "title": "ningyo-yaki (5 pièces)",
+        "text": "C’est un ningyo-yaki de longue date à Nakamise."
+      },
+      "es": {
+        "title": "ningyo-yaki (5 piezas)",
+        "text": "Se trata de un ningyo-yaki de larga tradición en Nakamise."
+      },
+      "de": {
+        "title": "ningyo-yaki (5 Stück)",
+        "text": "Dies ist eine seit langem etablierte ningyo-yaki in Nakamise."
+      },
+      "th": {
+        "title": "ningyo-yaki (5 ชิ้น)",
+        "text": "นี่คือ ningyo-yaki ที่มีมายาวนานใน Nakamise"
+      },
+      "vi": {
+        "title": "ningyo-yaki (5 chiếc)",
+        "text": "Đây là một ningyo-yaki lâu đời ở Nakamise."
+      },
+      "id": {
+        "title": "ningyo-yaki (5 buah)",
+        "text": "Ini adalah ningyo-yaki yang sudah lama berdiri di Nakamise."
+      }
+    },
+    "手ぬぐい（桜柄）\n---\nおみやげに人気です。": {
+      "en": {
+        "title": "Tenugui (cherry blossom pattern)",
+        "text": "Popular as souvenirs."
+      },
+      "zh": {
+        "title": "Tenugui（樱花图案）",
+        "text": "作为纪念品很受欢迎。"
+      },
+      "zh-Hant": {
+        "title": "Tenugui（櫻花圖案）",
+        "text": "作為紀念品很受歡迎。"
+      },
+      "ko": {
+        "title": "Tenugui (벚꽃 무늬)",
+        "text": "기념품으로 인기가 많다."
+      },
+      "fr": {
+        "title": "Tenugui (motif en fleurs de cerisier)",
+        "text": "Populaires comme souvenirs."
+      },
+      "es": {
+        "title": "Tenugui (patrón de flor de cerezo)",
+        "text": "Populares como recuerdos."
+      },
+      "de": {
+        "title": "Tenugui (Kirschblütenmuster)",
+        "text": "Beliebt als Souvenirs."
+      },
+      "th": {
+        "title": "เทนูกุย (ลายดอกซากุระ)",
+        "text": "เป็นที่นิยมในฐานะของที่ระลึก"
+      },
+      "vi": {
+        "title": "Tenugui (họa tiết hoa anh đào)",
+        "text": "Được ưa chuộng làm quà lưu niệm."
+      },
+      "id": {
+        "title": "Tenugui (pola bunga sakura)",
+        "text": "Populer sebagai suvenir."
+      }
+    },
+    "ズボンプレッサー貸出\n---\n1泊につき。": {
+      "en": {
+        "title": "Trouser Press Rental",
+        "text": "Per night."
+      },
+      "zh": {
+        "title": "裤子压力机租赁",
+        "text": "每晚。"
+      },
+      "zh-Hant": {
+        "title": "褲子壓模租賃",
+        "text": "每晚。"
+      },
+      "ko": {
+        "title": "바지 프레스 렌탈",
+        "text": "하룻밤."
+      },
+      "fr": {
+        "title": "Location de presses à pantalons",
+        "text": "Par nuit."
+      },
+      "es": {
+        "title": "Alquiler de prensa de pantalones",
+        "text": "Por noche."
+      },
+      "de": {
+        "title": "Hosenpressenverleih",
+        "text": "Pro Nacht."
+      },
+      "th": {
+        "title": "บริการเช่าเครื่องกดกางเกง",
+        "text": "ต่อคืน"
+      },
+      "vi": {
+        "title": "Dịch vụ cho thuê máy ép quần",
+        "text": "Mỗi đêm."
+      },
+      "id": {
+        "title": "Sewa Mesin Cetak Celana",
+        "text": "Setiap malam."
+      }
+    },
+    "地ビール\n---\n箱根の地ビールです。": {
+      "en": {
+        "title": "Local beer",
+        "text": "This is a craft beer from Hakone."
+      },
+      "zh": {
+        "title": "本地啤酒",
+        "text": "这是箱根的精酿啤酒。"
+      },
+      "zh-Hant": {
+        "title": "在地啤酒",
+        "text": "這是箱根的精釀啤酒。"
+      },
+      "ko": {
+        "title": "현지 맥주",
+        "text": "이건 하코네산 수제 맥주예요."
+      },
+      "fr": {
+        "title": "Bière locale",
+        "text": "C’est une bière artisanale de Hakone."
+      },
+      "es": {
+        "title": "Cerveza local",
+        "text": "Esta es una cerveza artesanal de Hakone."
+      },
+      "de": {
+        "title": "Lokales Bier",
+        "text": "Das ist ein Craft-Bier von Hakone."
+      },
+      "th": {
+        "title": "เบียร์ท้องถิ่น",
+        "text": "นี่คือเบียร์คราฟต์จากฮาโกเนะ"
+      },
+      "vi": {
+        "title": "Bia địa phương",
+        "text": "Đây là một loại bia thủ công từ Hakone."
+      },
+      "id": {
+        "title": "Bir lokal",
+        "text": "Ini bir kerajinan dari Hakone."
+      }
+    },
+    "日本酒（一合）\n---\n冷酒・熱燗をお選びください。": {
+      "en": {
+        "title": "Sake (1 go)",
+        "text": "Please choose between cold sake and hot sake."
+      },
+      "zh": {
+        "title": "清酒（1次）",
+        "text": "请在冷清酒和热清酒之间选择。"
+      },
+      "zh-Hant": {
+        "title": "清酒（1次）",
+        "text": "請在冷清酒和熱清酒之間選擇。"
+      },
+      "ko": {
+        "title": "사케 (1회 시도)",
+        "text": "차가운 사케와 뜨거운 사케 중에서 선택해 주세요."
+      },
+      "fr": {
+        "title": "Sake (1 fois)",
+        "text": "Veuillez choisir entre du saké froid et du saké chaud."
+      },
+      "es": {
+        "title": "Sake (1 jugada)",
+        "text": "Por favor, elige entre sake frío y sake caliente."
+      },
+      "de": {
+        "title": "Sake (1 Gang)",
+        "text": "Bitte wählen Sie zwischen kaltem Sake und heißem Sake."
+      },
+      "th": {
+        "title": "สาเก (1 ครั้ง)",
+        "text": "กรุณาเลือกใช้ระหว่างสาเกเย็นและสาเกร้อน"
+      },
+      "vi": {
+        "title": "Sake (1 lần)",
+        "text": "Vui lòng chọn giữa rượu sake lạnh và rượu sake nóng."
+      },
+      "id": {
+        "title": "Sake (1 kali)",
+        "text": "Silakan pilih antara sake dingin dan sake panas."
+      }
+    },
+    "温泉まんじゅう（6個）\n---\n宿の売店で人気の品です。": {
+      "en": {
+        "title": "Onsen Manju (6 pieces)",
+        "text": "This is a popular item at the inn's shop."
+      },
+      "zh": {
+        "title": "温泉饅头（6件）",
+        "text": "这是旅馆商店里很受欢迎的商品。"
+      },
+      "zh-Hant": {
+        "title": "溫泉饅頭（6 件）",
+        "text": "這是旅館商店裡很受歡迎的商品。"
+      },
+      "ko": {
+        "title": "온천만주 (6개)",
+        "text": "이건 여관 가게에서 인기 있는 아이템이에요."
+      },
+      "fr": {
+        "title": "Onsen Manju (6 pièces)",
+        "text": "C’est un article populaire dans la boutique de l’auberge."
+      },
+      "es": {
+        "title": "Onsen Manju (6 piezas)",
+        "text": "Es un artículo popular en la tienda de la posada."
+      },
+      "de": {
+        "title": "Onsen Manju (6 Teile)",
+        "text": "Das ist ein beliebtes Produkt im Laden des Gasthauses."
+      },
+      "th": {
+        "title": "ออนเซ็นมันจู (6 ชิ้น)",
+        "text": "นี่เป็นสินค้ายอดนิยมที่ร้านของโรงแรม"
+      },
+      "vi": {
+        "title": "Onsen Manju (6 miếng)",
+        "text": "Đây là món đồ phổ biến ở cửa hàng của nhà trọ."
+      },
+      "id": {
+        "title": "Onsen Manju (6 buah)",
+        "text": "Ini adalah barang populer di toko penginapan."
+      }
+    },
+    "入浴剤セット\n---\n温泉の香りをご自宅で。": {
+      "en": {
+        "title": "Bath Additive Set",
+        "text": "Enjoy the scent of hot springs at home."
+      },
+      "zh": {
+        "title": "沐浴添加剂套装",
+        "text": "在家里享受温泉的香气吧。"
+      },
+      "zh-Hant": {
+        "title": "沐浴添加劑組",
+        "text": "在家享受溫泉的香氣吧。"
+      },
+      "ko": {
+        "title": "목욕 첨가제 세트",
+        "text": "집에서 온천 냄새를 즐기세요."
+      },
+      "fr": {
+        "title": "Ensemble d’additifs pour bain",
+        "text": "Profitez du parfum des sources chaudes chez vous."
+      },
+      "es": {
+        "title": "Juego de Aditivos para Baño",
+        "text": "Disfruta del aroma de las aguas termales en casa."
+      },
+      "de": {
+        "title": "Badzusatzsatz",
+        "text": "Genieße zu Hause den Duft heißer Quellen."
+      },
+      "th": {
+        "title": "ชุดสารเติมแต่งในอ่างอาบน้ํา",
+        "text": "เพลิดเพลินกับกลิ่นหอมของบ่อน้ําพุร้อนที่บ้าน"
+      },
+      "vi": {
+        "title": "Bộ phụ gia tắm",
+        "text": "Tận hưởng hương thơm của suối nước nóng tại nhà."
+      },
+      "id": {
+        "title": "Set Aditif Bak Mandi",
+        "text": "Nikmati aroma pemandian air panas di rumah."
+      }
+    },
+    "抹茶ラテ\n---\n宇治抹茶を使っています。": {
+      "en": {
+        "title": "Matcha Latte",
+        "text": "I use Uji matcha."
+      },
+      "zh": {
+        "title": "抹茶拿铁",
+        "text": "我用的是宇治抹茶。"
+      },
+      "zh-Hant": {
+        "title": "抹茶拿鐵",
+        "text": "我用的是宇治抹茶。"
+      },
+      "ko": {
+        "title": "말차 라떼",
+        "text": "저는 우지 말차를 사용해요."
+      },
+      "fr": {
+        "title": "Matcha Latte",
+        "text": "J’utilise le matcha Uji."
+      },
+      "es": {
+        "title": "Matcha Latte",
+        "text": "Yo uso matcha Uji."
+      },
+      "de": {
+        "title": "Matcha Latte",
+        "text": "Ich benutze Uji Matcha."
+      },
+      "th": {
+        "title": "มัทฉะลาเต้",
+        "text": "ฉันใช้มัทฉะอูจิ"
+      },
+      "vi": {
+        "title": "Matcha Latte",
+        "text": "Tôi dùng matcha Uji."
+      },
+      "id": {
+        "title": "Matcha Latte",
+        "text": "Saya menggunakan matcha Uji."
+      }
+    },
+    "クラフトビール（京都）\n---\n冷蔵庫にお入れします。": {
+      "en": {
+        "title": "Craft Beer (Kyoto)",
+        "text": "I will store it in the refrigerator."
+      },
+      "zh": {
+        "title": "精酿啤酒（京都）",
+        "text": "我会把它放冰箱里保存。"
+      },
+      "zh-Hant": {
+        "title": "精釀啤酒（京都）",
+        "text": "我會把它放進冰箱裡保存。"
+      },
+      "ko": {
+        "title": "크래프트 맥주 (교토)",
+        "text": "냉장고에 보관할게요."
+      },
+      "fr": {
+        "title": "Bière artisanale (Kyoto)",
+        "text": "Je vais le stocker au réfrigérateur."
+      },
+      "es": {
+        "title": "Cerveza artesanal (Kioto)",
+        "text": "Lo guardaré en la nevera."
+      },
+      "de": {
+        "title": "Craft Beer (Kyoto)",
+        "text": "Ich werde es im Kühlschrank aufbewahren."
+      },
+      "th": {
+        "title": "คราฟต์เบียร์ (เกียวโต)",
+        "text": "ฉันจะเก็บไว้ในตู้เย็น"
+      },
+      "vi": {
+        "title": "Bia thủ công (Kyoto)",
+        "text": "Tôi sẽ bảo quản nó trong tủ lạnh."
+      },
+      "id": {
+        "title": "Bir Kerajinan (Kyoto)",
+        "text": "Aku akan menyimpannya di kulkas."
+      }
+    },
+    "八ツ橋（10枚）\n---\n京都の定番おみやげです。": {
+      "en": {
+        "title": "Yatsuhashi (10 photos)",
+        "text": "A classic Kyoto souvenir."
+      },
+      "zh": {
+        "title": "八桥（10张照片）",
+        "text": "经典的京都纪念品。"
+      },
+      "zh-Hant": {
+        "title": "八橋（10 張照片）",
+        "text": "經典的京都紀念品。"
+      },
+      "ko": {
+        "title": "야츠하시 (사진 10장)",
+        "text": "고전적인 교토 기념품이야."
+      },
+      "fr": {
+        "title": "Yatsuhashi (10 photos)",
+        "text": "Un souvenir classique de Kyoto."
+      },
+      "es": {
+        "title": "Yatsuhashi (10 fotos)",
+        "text": "Un clásico recuerdo de Kioto."
+      },
+      "de": {
+        "title": "Yatsuhashi (10 Fotos)",
+        "text": "Ein klassisches Kyoto-Souvenir."
+      },
+      "th": {
+        "title": "ยัตสึฮาชิ (10 รูปภาพ)",
+        "text": "ของที่ระลึกคลาสสิกจากเกียวโต"
+      },
+      "vi": {
+        "title": "Yatsuhashi (10 ảnh)",
+        "text": "Một món quà lưu niệm kinh điển của Kyoto."
+      },
+      "id": {
+        "title": "Yatsuhashi (10 foto)",
+        "text": "Sebuah suvenir klasik Kyoto."
+      }
+    },
+    "洗濯洗剤（1回分）\n---\nコインランドリー用です。": {
+      "en": {
+        "title": "Laundry detergent (single use)",
+        "text": "For coin laundries."
+      },
+      "zh": {
+        "title": "洗衣液（一次性使用）",
+        "text": "用于投币洗衣店。"
+      },
+      "zh-Hant": {
+        "title": "洗衣精（一次性使用）",
+        "text": "為了投幣洗衣店。"
+      },
+      "ko": {
+        "title": "세탁 세제(일회용)",
+        "text": "동전 세탁용이야."
+      },
+      "fr": {
+        "title": "Détergent à lessive (usage unique)",
+        "text": "Pour les blanchisseries."
+      },
+      "es": {
+        "title": "Detergente para la ropa (de un solo uso)",
+        "text": "Para lavanderías de monedas."
+      },
+      "de": {
+        "title": "Waschmittel (Einmalverwendung)",
+        "text": "Für Münzwäschereien."
+      },
+      "th": {
+        "title": "ผงซักฟอก (ใช้ครั้งเดียว)",
+        "text": "สําหรับซักหยอดเหรียญ"
+      },
+      "vi": {
+        "title": "Nước giặt (dùng một lần)",
+        "text": "Dành cho tiệm giặt đồng xu."
+      },
+      "id": {
+        "title": "Deterjen cuci (sekali pakai)",
+        "text": "Untuk laundry koin."
+      }
+    },
+    "販売用の浴衣\n---\n館内でお使いの浴衣をお買い求めいただけます。サイズはフロントにお伝えください。": {
+      "en": {
+        "title": "Yukata for sale",
+        "text": "You can purchase yukata for use inside the facility. Please inform the front desk of the size."
+      },
+      "zh": {
+        "title": "浴衣出售",
+        "text": "你可以购买浴衣，用于馆内使用。 请告知前台尺寸。"
+      },
+      "zh-Hant": {
+        "title": "浴衣出售",
+        "text": "你可以購買浴衣供館內使用。 請告知櫃檯尺寸。"
+      },
+      "ko": {
+        "title": "유카타 판매",
+        "text": "시설 내에서 사용할 유카타를 구매할 수 있습니다. 사이즈를 프런트 데스크에 알려 주세요."
+      },
+      "fr": {
+        "title": "Yukata à vendre",
+        "text": "Vous pouvez acheter du yukata pour l’utiliser à l’intérieur de l’établissement. Veuillez informer la réception de la taille."
+      },
+      "es": {
+        "title": "Yukata en venta",
+        "text": "Puedes comprar yukata para usarlos dentro de la instalación. Por favor, informe a recepción del tamaño."
+      },
+      "de": {
+        "title": "Yukata zum Verkauf",
+        "text": "Du kannst Yukata kaufen, um sie innerhalb der Anlage zu verwenden. Bitte teilen Sie der Rezeption die Größe mit."
+      },
+      "th": {
+        "title": "ยูกาตะขาย",
+        "text": "คุณสามารถซื้อยูกาตะมาใช้ภายในสถานที่ได้ กรุณาแจ้งขนาดที่แผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "Yukata đang bán",
+        "text": "Bạn có thể mua yukata để sử dụng trong cơ sở. Vui lòng thông báo cho quầy lễ tân về kích thước."
+      },
+      "id": {
+        "title": "Yukata dijual",
+        "text": "Anda bisa membeli yukata untuk digunakan di dalam fasilitas. Harap informasikan ukuran ke resepsionis."
+      }
     }
   },
   "labels": {

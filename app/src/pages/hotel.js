@@ -20,6 +20,8 @@ import { drawSurveyStats } from './hotel-survey.js';
 import { crowdPanel, crowdSettings } from './crowd.js';
 import { thumb, loadPhoto } from '../photos.js';
 import { glossarySettings } from './glossary.js';
+import { catalogSettings } from './catalog.js';
+import { orderLines, yen } from './shop.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -486,7 +488,7 @@ export async function hotelPage(hotelId) {
       return;
     }
     const open = requests.filter((r) => r.status === 'open');
-    const done = requests.filter((r) => r.status === 'done').slice(0, 20);
+    const done = requests.filter((r) => r.status !== 'open').slice(0, 20);
     const item = (r) =>
       h(
         'li',
@@ -496,6 +498,9 @@ export async function hotelPage(hotelId) {
           { class: 'request-main' },
           h('strong', { class: 'request-room' }, `${t('room')} ${r.roomNumber}`),
           h('span', { class: 'request-kind' }, icon(KIND_ICONS[r.kind] || 'chat', 18), kindLabel(r.kind, lang)),
+          // Commande du catalogue : lignes et total, à apporter puis à encaisser au départ (note de la chambre).
+          r.items ? orderLines(r.items, 'order-lines') : null,
+          r.items ? h('strong', { class: 'order-total' }, `${t('orderTotal')} ${yen(r.total)}${r.status === 'cancelled' ? ` · ${t('orderCancelled')}` : ''}`) : null,
           r.text ? requestText(r) : null,
           r.hasPhoto ? thumb(() => loadPhoto(`hotels/${hotelId}/requests/${r.id}/photo`, { 'x-hotel-token': session.token || '' }), { alt: kindLabel(r.kind, lang), cls: 'request-photo' }) : null,
           h('small', null, ago(r.at), r.doneBy ? ` · ${r.doneBy}` : ''),
@@ -512,6 +517,21 @@ export async function hotelPage(hotelId) {
                 },
                 icon('wrench', 16),
                 t('repairFromRequestBtn'),
+              )
+            : null,
+          r.kind === 'order' && r.status !== 'cancelled' && can(data.me, 'front')
+            ? h(
+                'button',
+                {
+                  class: 'btn-small btn-neutral',
+                  onClick: async () => {
+                    if (!confirm(t('orderCancelConfirm'))) return;
+                    await api(`hotels/${hotelId}/requests/${r.id}`, { method: 'PATCH', body: { status: 'cancelled' } });
+                    drawRequests();
+                  },
+                },
+                icon('close', 16),
+                t('orderCancel'),
               )
             : null,
         ),
@@ -969,6 +989,7 @@ export async function hotelPage(hotelId) {
       survey,
       crowdSettings(data, hotelId, drawSettings),
       glossarySettings(data, hotelId),
+      catalogSettings(hotelId),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(

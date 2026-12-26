@@ -13,7 +13,7 @@ const KINDS = ['towels', 'cleaning', 'amenities', 'problem', 'other'];
 const MAX_FAILS = 5;
 const LOCK_MS = 10 * 60 * 1000;
 
-function publicRequest(r) {
+export function publicRequest(r) {
   return {
     id: r.rowKey,
     roomId: r.roomId,
@@ -21,6 +21,9 @@ function publicRequest(r) {
     kind: r.kind,
     text: r.text,
     hasPhoto: !!r.photo,
+    // Commande du catalogue : lignes (nom, prix, quantité, figés à la commande) et total en yens.
+    items: r.items ? JSON.parse(r.items) : null,
+    total: r.total ?? null,
     lang: r.lang,
     tr: r.tr ? JSON.parse(r.tr) : {},
     status: r.status,
@@ -138,12 +141,14 @@ route('hotel-requests-update', ['PATCH'], 'hotels/{hotelId}/requests/{id}', asyn
   requireRight(user, 'requests');
   const req = await get('requests', hotel.rowKey, params.id);
   if (!req) throw new HttpError(404, 'not_found');
-  const status = body.status === 'done' ? 'done' : 'open';
+  // Une commande peut aussi être annulée (erreur, produit épuisé) : elle sort alors de la note du séjour.
+  const status = body.status === 'done' ? 'done' : body.status === 'cancelled' && req.kind === 'order' ? 'cancelled' : 'open';
+  if (status === 'cancelled') requireRight(user, 'front');
   await merge('requests', {
     partitionKey: hotel.rowKey,
     rowKey: req.rowKey,
     status,
-    doneBy: status === 'done' ? user.name || user.sub : '',
+    doneBy: status !== 'open' ? user.name || user.sub : '',
     doneAt: status === 'done' ? new Date().toISOString() : '', // pour le temps de réponse (tableau de bord)
   });
   await publish(hotelGroup(hotel.rowKey), { type: 'request' }, context.log);
