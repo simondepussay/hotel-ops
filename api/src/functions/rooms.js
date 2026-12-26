@@ -1,3 +1,4 @@
+import { deletePrefix, stayPhotoPrefix } from '../lib/photos.js';
 import { randomInt } from 'node:crypto';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, merge, insert, list, remove, newId, recentKey } from '../lib/db.js';
@@ -254,6 +255,11 @@ route('room-checkout', ['POST'], 'r/{code}/checkout', async ({ request, context,
   // Vie privée (APPI) : le chat du séjour est effacé au départ du client.
   if (room.stayId) {
     for (const m of await list('messages', room.stayId)) await remove('messages', m.partitionKey, m.rowKey);
+    // Photos du séjour (chat et demandes) effacées aussi ; les demandes restent pour les statistiques.
+    await deletePrefix(stayPhotoPrefix(room.partitionKey, room.stayId)).catch((e) => context.log?.(`photos: ${e.message}`));
+    for (const r of await list('requests', room.partitionKey, { limit: 500 })) {
+      if (r.stayId === room.stayId && r.photo) await merge('requests', { partitionKey: r.partitionKey, rowKey: r.rowKey, photo: '' });
+    }
     // Les créneaux réservés pendant le séjour redeviennent libres.
     await cancelStayBookings(room.partitionKey, room.stayId);
     await publish(hotelGroup(room.partitionKey), { type: 'booking' }, context.log);

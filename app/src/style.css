@@ -255,7 +255,7 @@ button:active { transform: scale(0.98); }
 .g-info { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--blue-700); }
 .g-info p { color: var(--blue-950); }
 
-.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day):not(.g-game-card):not(.g-star) {
+.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day):not(.g-game-card):not(.g-star):not(.chat-photo):not(.g-request-photo):not(.photo-remove) {
   font: inherit; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--blue-300); background: var(--white); color: var(--blue-800); cursor: pointer;
 }
 .g-primary {
@@ -794,3 +794,21 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .repair-oos-check small { color: var(--muted); font-weight: 400; }
 .request-repair { margin-top: 6px; align-self: flex-start; }
 .room-oos-warn { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: 0.78rem; font-weight: 700; }
+
+/* Photos dans le chat et les demandes */
+.chat-photo, .request-photo, .g-request-photo, .photo-thumb { display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--neutral, #eef0f3); color: var(--muted); overflow: hidden; cursor: zoom-in; }
+.chat-photo { width: 200px; max-width: 100%; aspect-ratio: 4 / 3; margin-bottom: 4px; }
+.chat-photo img, .request-photo img, .g-request-photo img, .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chat-bubble.with-photo { padding: 6px; }
+.chat-bubble.with-photo .chat-text { padding: 2px 6px 0; }
+.request-photo { width: 120px; height: 90px; margin: 6px 0; }
+.g-request-photo { width: 72px; height: 54px; margin-top: 6px; }
+.photo-preview { position: relative; align-self: flex-start; }
+.photo-preview img { display: block; max-width: 160px; max-height: 120px; border-radius: 10px; }
+.photo-remove { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; }
+.photo-pick, .g-photo-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.guest-mode .g-photo-pick { flex-direction: row; align-self: flex-start; align-items: center; padding: 10px 18px; border: 1px solid var(--blue-300, #9dbfe8); border-radius: 999px; background: #fff; color: var(--blue-800, #163a6b); font-weight: 600; font-size: 15px; margin: 0; }
+.g-actions .g-photo-pick { align-self: center; margin-right: auto; }
+.g-photo-pick:focus-within, .photo-pick:focus-within { outline: 3px solid var(--blue-300, #9dbfe8); outline-offset: 2px; }
+.chat-send-row { display: flex; gap: 8px; align-items: stretch; }
+.chat-send-row .btn-big { flex: 1; }

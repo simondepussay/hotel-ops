@@ -8,7 +8,7 @@ import { get, insert, merge, list, remove, recentKey } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel } from '../lib/model.js';
 import { publish, hotelGroup } from '../lib/realtime.js';
-import { savePhoto, readPhoto, deletePhoto } from '../lib/photos.js';
+import { savePhoto, readPhoto, deletePhoto, copyPhoto } from '../lib/photos.js';
 import { pushToHotel, pushText } from '../lib/push.js';
 
 export const REPAIR_STATUSES = ['open', 'doing', 'done'];
@@ -74,12 +74,16 @@ route('repairs-create', ['POST'], 'hotels/{hotelId}/repairs', async ({ request, 
   }
   // Depuis une demande « 不具合 » d'un client : elle doit exister dans cet hôtel.
   let requestId = '';
+  let requestPhoto = '';
   if (body.requestId) {
     const req = await get('requests', hotel.rowKey, String(body.requestId));
     if (!req) throw new HttpError(404, 'not_found');
     requestId = req.rowKey;
+    requestPhoto = req.photo || '';
   }
   const rowKey = recentKey();
+  const photoName = `${hotel.rowKey}/repairs/${rowKey}`;
+  // Sans nouvelle photo, celle du client est reprise : la panne la garde après son départ.
   const at = new Date().toISOString();
   const by = user.name || user.sub;
   const item = {
@@ -89,7 +93,7 @@ route('repairs-create', ['POST'], 'hotels/{hotelId}/repairs', async ({ request, 
     roomId: room?.rowKey || '',
     roomNumber: room?.number || '',
     place: str(body.place, 80),
-    photo: body.photo ? await savePhoto(`${hotel.rowKey}/repairs/${rowKey}`, body.photo) : '',
+    photo: body.photo ? await savePhoto(photoName, body.photo) : requestPhoto ? await copyPhoto(requestPhoto, photoName).catch(() => '') : '',
     status: 'open',
     outOfService: !!room && !!body.outOfService,
     reportedAt: at,

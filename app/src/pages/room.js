@@ -2,7 +2,7 @@
 import { h, fill, mount } from '../dom.js';
 import { t, errText, ago, dateTime, lang as staffLang } from '../i18n/staff.js';
 import { gt, guestLang, setGuestLang, GUEST_LANGS, langShort, trIn, alertTexts } from '../i18n/guest.js';
-import { api, guestToken } from '../api.js';
+import { api, guestToken, session } from '../api.js';
 import { topBar, loading, formatDuration, errorBox, showError } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
@@ -15,6 +15,7 @@ import { setPushHotel } from '../push.js';
 import { store } from '../dom.js';
 import { planCard } from './arrivals.js';
 import { fillGuestCrowd } from './crowd.js';
+import { photoPicker, loadPhoto, thumb } from '../photos.js';
 
 export async function roomPage(code) {
   mount(loading());
@@ -68,6 +69,7 @@ function staffRoom(code, data) {
               guest: t('guestLabel'),
             },
             time: dateTime,
+            photo: (m) => loadPhoto(`r/${code}/messages/${m.id}/photo`, { 'x-hotel-token': session.token || '' }),
           })
         : loading(),
     );
@@ -79,19 +81,21 @@ function staffRoom(code, data) {
     if (!room.occupied) return null;
     const text = h('textarea', { rows: 2, placeholder: t('chatPlaceholder'), maxlength: 1000 });
     const send = h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('send'), t('send'));
+    const pick = photoPicker({ label: t('chatPhoto'), cls: 'btn-small btn-neutral photo-pick' });
     return h(
       'form',
       {
         class: 'card stack chat-card',
         onSubmit: async (e) => {
           e.preventDefault();
-          if (!text.value.trim()) return;
+          if (!text.value.trim() && !pick.get()) return;
           send.disabled = true;
           try {
-            const { message } = await api(`r/${code}/messages`, { method: 'POST', body: { text: text.value } });
+            const { message } = await api(`r/${code}/messages`, { method: 'POST', body: { text: text.value, photo: pick.get() } });
             // Le temps réel a peut-être déjà rechargé le fil pendant l'envoi : pas de doublon.
             if (!(messages || []).some((m) => m.id === message.id)) messages = [...(messages || []), message];
             text.value = '';
+            pick.clear();
             renderThread();
           } finally {
             send.disabled = false;
@@ -105,8 +109,9 @@ function staffRoom(code, data) {
         langLabel,
       ),
       threadBox,
+      pick.preview,
       text,
-      send,
+      h('div', { class: 'chat-send-row' }, pick.button, send),
     );
   }
 
@@ -718,6 +723,7 @@ function guestRoom(code, data) {
     fillGuestCrowd(crowdSlot, crowd);
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
+    const reqPhoto = photoPicker({ label: gt('addPhoto'), changeLabel: gt('changePhoto'), cls: 'g-photo-pick' });
     fill(
       container,
       hero(gt('welcome'), gt('whatNeed')),
@@ -839,11 +845,12 @@ function guestRoom(code, data) {
               class: 'g-card g-stack',
               onSubmit: async (e) => {
                 e.preventDefault();
+                e.target.querySelector('button[type=submit]').disabled = true;
                 try {
                   await api(`r/${code}/requests`, {
                     method: 'POST',
                     guest: token,
-                    body: { kind: selected, text: text.value, lang: guestLang() },
+                    body: { kind: selected, text: text.value, lang: guestLang(), photo: reqPhoto.get() },
                   });
                   selected = null;
                   notice = gt('sent');
@@ -855,6 +862,9 @@ function guestRoom(code, data) {
             },
             h('h2', { class: 'g-with-icon' }, icon(KIND_ICONS[selected], 22), gt(selected)),
             text,
+            // Une photo aide surtout pour un problème (ce qui est cassé, où) : proposée pour toutes les demandes.
+            reqPhoto.preview,
+            reqPhoto.button,
             h(
               'div',
               { class: 'g-actions' },
@@ -883,7 +893,13 @@ function guestRoom(code, data) {
                 'li',
                 { class: 'g-card ' + r.status },
                 h('span', { class: 'g-kind-icon small' }, icon(KIND_ICONS[r.kind] || 'chat', 20)),
-                h('div', { class: 'g-request-main' }, h('strong', null, gt(r.kind)), r.text ? h('p', null, r.text) : null),
+                h(
+                  'div',
+                  { class: 'g-request-main' },
+                  h('strong', null, gt(r.kind)),
+                  r.text ? h('p', null, r.text) : null,
+                  r.hasPhoto ? thumb(() => loadPhoto(`r/${code}/requests/${r.id}/photo`, { 'x-guest-token': token || '' }), { alt: gt('photo'), cls: 'g-request-photo', size: 22 }) : null,
+                ),
                 h(
                   'span',
                   { class: 'g-pill ' + r.status },
@@ -914,8 +930,10 @@ function guestRoom(code, data) {
           empty: gt('noMessages'),
           staff: gt('staff'),
           guest: gt('you'),
+          photo: gt('photo'),
         },
         time,
+        photo: (m) => loadPhoto(`r/${code}/messages/${m.id}/photo`, { 'x-guest-token': token || '' }),
       }),
     );
     markSeen();
@@ -925,6 +943,8 @@ function guestRoom(code, data) {
   async function chatView(container) {
     const text = h('textarea', { rows: 2, placeholder: gt('chatPlaceholder'), maxlength: 1000, 'aria-label': gt('chatPlaceholder') });
     const send = h('button', { class: 'g-primary', type: 'submit' }, icon('send', 18), gt('send'));
+    const err = h('p', { class: 'g-error', role: 'alert', hidden: true });
+    const pick = photoPicker({ label: gt('addPhoto'), changeLabel: gt('changePhoto'), cls: 'g-photo-pick', onError: () => ((err.textContent = gt('error')), (err.hidden = false)) });
     fill(threadBox, loading());
     fill(
       container,
@@ -947,28 +967,34 @@ function guestRoom(code, data) {
           class: 'g-card g-stack g-chat',
           onSubmit: async (e) => {
             e.preventDefault();
-            if (!text.value.trim()) return;
+            if (!text.value.trim() && !pick.get()) return;
             send.disabled = true;
+            err.hidden = true;
             try {
               const { message } = await api(`r/${code}/messages`, {
                 method: 'POST',
                 guest: token,
-                body: { text: text.value, lang: guestLang() },
+                body: { text: text.value, lang: guestLang(), photo: pick.get() },
               });
               // Le temps réel a peut-être déjà rechargé le fil pendant l'envoi : pas de doublon.
               if (!messages.some((m) => m.id === message.id)) messages = [...messages, message];
               text.value = '';
+              pick.clear();
               renderThread();
             } catch (ex) {
               if (ex.code === 'stay_expired') return stayEnded();
+              err.textContent = gt('error');
+              err.hidden = false;
             } finally {
               send.disabled = false;
             }
           },
         },
         threadBox,
+        pick.preview,
         text,
-        h('div', { class: 'g-actions' }, send),
+        err,
+        h('div', { class: 'g-actions' }, pick.button, send),
       ),
     );
     if (await fetchMessages()) renderThread();

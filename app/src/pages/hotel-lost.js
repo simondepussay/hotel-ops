@@ -8,44 +8,13 @@ import { t, errText, dateTime } from '../i18n/staff.js';
 import { api, session } from '../api.js';
 import { errorBox, showError, loading } from './common.js';
 import { can } from '../rights.js';
+import { shrink, lightbox, loadPhoto } from '../photos.js';
 
 const CLOSE_STATUSES = ['returned', 'police', 'disposed'];
 const STATUS_ICONS = { returned: 'check', police: 'badge', disposed: 'trash' };
-const photoUrls = new Map(); // id → adresse blob: déjà chargée (gardée pendant la session)
-
-// Réduit la photo avant l'envoi (1280 px de côté au plus, JPEG) : ≈ 150–250 Ko au lieu de plusieurs Mo.
-export async function shrink(file) {
-  const img = await createImageBitmap(file).catch(() => null);
-  if (!img) throw Object.assign(new Error('bad_photo'), { code: 'bad_photo' });
-  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', 0.75);
-}
-
 // `kind` : 'lost' (objets trouvés) ou 'repairs' (pannes), même principe.
-export async function photoUrl(hotelId, id, kind = 'lost') {
-  if (!photoUrls.has(id)) {
-    const res = await fetch(`/api/hotels/${hotelId}/${kind}/${id}/photo`, { headers: { 'x-hotel-token': session.token || '' } });
-    if (!res.ok) throw new Error('photo');
-    photoUrls.set(id, URL.createObjectURL(await res.blob()));
-  }
-  return photoUrls.get(id);
-}
-
-// Photo en grand, par-dessus la page. Appui n'importe où ou Échap pour fermer.
-export function lightbox(src, alt) {
-  const close = () => {
-    el.remove();
-    document.removeEventListener('keydown', onKey);
-  };
-  const onKey = (e) => e.key === 'Escape' && close();
-  const el = h('div', { class: 'lightbox', role: 'dialog', 'aria-label': alt, onClick: close }, h('img', { src, alt }));
-  document.addEventListener('keydown', onKey);
-  document.body.append(el);
-}
+export const photoUrl = (hotelId, id, kind = 'lost') => loadPhoto(`hotels/${hotelId}/${kind}/${id}/photo`, { 'x-hotel-token': session.token || '' });
+export { shrink, lightbox };
 
 /**
  * Dessine l'onglet dans `body`. `rooms()` donne les chambres de l'hôtel (pour le choix de la chambre).

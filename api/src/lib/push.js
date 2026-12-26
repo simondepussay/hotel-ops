@@ -20,9 +20,9 @@ export const subKey = (endpoint) => createHash('sha256').update(endpoint).digest
 
 // Textes des notifications, dans la langue choisie par l'employé dans l'app.
 const TEXT = {
-  ja: { room: (n) => `${n}号室`, request: '新しいリクエスト', message: '新しいメッセージ', alert: '緊急アナウンス', redo: '点検：やり直し', repair: '修理：新しい報告', repaired: '修理済', survey: (n) => `アンケート：評価 ${n}/5`, kinds: { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', other: 'メッセージ' } },
-  en: { room: (n) => `Room ${n}`, request: 'New request', message: 'New message', alert: 'Emergency announcement', redo: 'Inspection: redo', repair: 'Repair: new report', repaired: 'Repaired', survey: (n) => `Survey: rated ${n}/5`, kinds: { towels: 'Towels', cleaning: 'Cleaning', amenities: 'Amenities', problem: 'Problem', other: 'Message' } },
-  fr: { room: (n) => `Chambre ${n}`, request: 'Nouvelle demande', message: 'Nouveau message', alert: 'Annonce d’urgence', redo: 'Contrôle : à refaire', repair: 'Panne : nouveau signalement', repaired: 'Réparé', survey: (n) => `Enquête : note ${n}/5`, kinds: { towels: 'Serviettes', cleaning: 'Ménage', amenities: 'Produits', problem: 'Problème', other: 'Message' } },
+  ja: { room: (n) => `${n}号室`, request: '新しいリクエスト', message: '新しいメッセージ', alert: '緊急アナウンス', redo: '点検：やり直し', repair: '修理：新しい報告', photo: '写真が届きました', repaired: '修理済', survey: (n) => `アンケート：評価 ${n}/5`, kinds: { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', other: 'メッセージ' } },
+  en: { room: (n) => `Room ${n}`, request: 'New request', message: 'New message', alert: 'Emergency announcement', redo: 'Inspection: redo', repair: 'Repair: new report', photo: 'Photo received', repaired: 'Repaired', survey: (n) => `Survey: rated ${n}/5`, kinds: { towels: 'Towels', cleaning: 'Cleaning', amenities: 'Amenities', problem: 'Problem', other: 'Message' } },
+  fr: { room: (n) => `Chambre ${n}`, request: 'Nouvelle demande', message: 'Nouveau message', alert: 'Annonce d’urgence', redo: 'Contrôle : à refaire', repair: 'Panne : nouveau signalement', photo: 'Photo reçue', repaired: 'Réparé', survey: (n) => `Enquête : note ${n}/5`, kinds: { towels: 'Serviettes', cleaning: 'Ménage', amenities: 'Produits', problem: 'Problème', other: 'Message' } },
 };
 export const pushText = (lang) => TEXT[lang] || TEXT.ja;
 

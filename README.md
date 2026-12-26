@@ -20,6 +20,8 @@ Le staff indique d'un bouton l'**affluence** des lieux partagés (大浴場, sau
 
 Les **pannes** se signalent avec une photo (onglet 修理) et se suivent jusqu'à la réparation (未対応, 対応中, 修理済), avec des notes. Une panne peut rendre la chambre **hors service** : elle est signalée dans la liste des chambres, avec un avertissement si une arrivée y est prévue. Une demande « 不具合 » d'un client devient une panne d'un bouton.
 
+Le client peut **joindre une photo** à un message ou à une demande (ce qui est cassé, ce qu'il cherche), et la réception peut en envoyer une dans le chat. Les photos d'un séjour sont effacées au départ du client.
+
 Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
 
 En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
