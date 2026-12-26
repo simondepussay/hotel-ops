@@ -14,7 +14,7 @@ const STATUS_ICONS = { returned: 'check', police: 'badge', disposed: 'trash' };
 const photoUrls = new Map(); // id → adresse blob: déjà chargée (gardée pendant la session)
 
 // Réduit la photo avant l'envoi (1280 px de côté au plus, JPEG) : ≈ 150–250 Ko au lieu de plusieurs Mo.
-async function shrink(file) {
+export async function shrink(file) {
   const img = await createImageBitmap(file).catch(() => null);
   if (!img) throw Object.assign(new Error('bad_photo'), { code: 'bad_photo' });
   const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
@@ -25,9 +25,10 @@ async function shrink(file) {
   return canvas.toDataURL('image/jpeg', 0.75);
 }
 
-async function photoUrl(hotelId, id) {
+// `kind` : 'lost' (objets trouvés) ou 'repairs' (pannes), même principe.
+export async function photoUrl(hotelId, id, kind = 'lost') {
   if (!photoUrls.has(id)) {
-    const res = await fetch(`/api/hotels/${hotelId}/lost/${id}/photo`, { headers: { 'x-hotel-token': session.token || '' } });
+    const res = await fetch(`/api/hotels/${hotelId}/${kind}/${id}/photo`, { headers: { 'x-hotel-token': session.token || '' } });
     if (!res.ok) throw new Error('photo');
     photoUrls.set(id, URL.createObjectURL(await res.blob()));
   }
@@ -35,7 +36,7 @@ async function photoUrl(hotelId, id) {
 }
 
 // Photo en grand, par-dessus la page. Appui n'importe où ou Échap pour fermer.
-function lightbox(src, alt) {
+export function lightbox(src, alt) {
   const close = () => {
     el.remove();
     document.removeEventListener('keydown', onKey);

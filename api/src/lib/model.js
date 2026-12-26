@@ -69,6 +69,7 @@ export function publicRoom(r, user) {
     status: r.status || 'todo',
     inspection: r.status === 'done' ? r.inspection || '' : '',
     redoNote: r.status !== 'done' ? r.redoNote || '' : '',
+    outOfService: !!r.outOfService, // panne en cours qui rend la chambre inutilisable (functions/repairs.js)
     lastCleanedAt: r.lastCleanedAt || null,
     lastCleanedBy: r.lastCleanedBy || null,
     cleaningStartedAt: r.cleaningStartedAt || null,

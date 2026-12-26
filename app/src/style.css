@@ -772,3 +772,25 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .crowd-panel summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; font-size: 1.05rem; }
 .crowd-panel[open] .crowd-summary { display: none; }
 .crowd-summary { color: var(--muted); font-size: 0.85rem; }
+
+/* Pannes (修理) */
+.plan-chip.oos { color: var(--danger); }
+.room-tile.oos { outline: 3px solid var(--danger); outline-offset: -3px; }
+.room-oos { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.8rem; font-weight: 700; }
+.repair-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.repair-card.oos { border: 2px solid var(--danger); background: #fdeaea; color: #8f1d1d; }
+.repair-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.repair-status, .repair-oos, .repair-guest { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.repair-status.open { background: #fdeaea; color: #8f1d1d; }
+.repair-status.doing { background: #fff4d6; color: #7a5400; }
+.repair-status.done { background: #e6f4ec; color: #1f5e3a; }
+.repair-oos { background: var(--danger); color: #fff; }
+.repair-guest { background: #e8f0fc; color: #1d4f99; }
+.repair-notes { list-style: none; margin: 4px 0 0; padding: 0 0 0 10px; border-left: 3px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.repair-notes p { margin: 0; }
+.repair-notes small { color: var(--muted); }
+.repair-oos-check { display: flex; align-items: flex-start; gap: 10px; }
+.repair-oos-check span { display: flex; flex-direction: column; }
+.repair-oos-check small { color: var(--muted); font-weight: 400; }
+.request-repair { margin-top: 6px; align-self: flex-start; }
+.room-oos-warn { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: 0.78rem; font-weight: 700; }

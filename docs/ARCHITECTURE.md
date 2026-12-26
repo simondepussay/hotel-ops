@@ -85,6 +85,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
 | `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
 | `surveys` | hotelId | stayId | enquête de fin de séjour : 3 notes de 1 à 5 (`overall`, `clean`, `staff`), commentaire traduit dans `tr`, chambre, langue (pas de nom) |
+| `repairs` | hotelId | horodatage inversé | pannes : texte, chambre ou lieu, photo (Blob), état `open`/`doing`/`done`, `outOfService`, historique des étapes avec notes (`history`) |
 | `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
 | `pushsubs` | hotelId | empreinte de l'adresse push | un abonnement push par navigateur du staff : employé, adresse, clés, langue des notifications |
 | `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
@@ -148,6 +149,16 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Rangé sur l'hôtel (`crowd`, JSON : lieu, état, heure, auteur). Tout le staff (droit `clean`) le change depuis le panneau repliable « 混雑状況 » de l'onglet 客室 (`PUT hotels/{id}/crowd/{lieu}`).
 - Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
 - Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
+
+## Pannes (修理)
+
+- Onglet « 修理 » pour tout le staff (droit `clean`) : signaler une panne avec photo, description, chambre ou lieu (`POST hotels/{id}/repairs`). Les photos sont privées, comme les objets trouvés (`repairs/{id}/photo`).
+- Suivi par la réception, le responsable ou le director (droit `front`, `PATCH`) : **未対応 → 対応中 → 修理済** (ou rouvrir), avec une note facultative à chaque étape (artisan appelé, pièce commandée…), gardée dans l'historique de la panne.
+- **Chambre hors service** (`outOfService`) : choisie au signalement ou plus tard. La chambre reste 使用不可 tant qu'au moins une panne non réparée le demande (recalculé à chaque changement). Elle est entourée de rouge dans l'onglet 客室, avec un filtre « 使用不可 », et un avertissement si une arrivée est prévue dedans (changer le client de chambre).
+- Une demande « 不具合 » d'un client devient une panne d'un bouton dans l'onglet リクエスト (texte repris dans la langue de l'employé, chambre choisie).
+- Page de la chambre : bandeau « 使用不可 » et lien vers la panne, ou bouton « このお部屋の不具合を報告 » (`?tab=repairs&room=`).
+- Notifications push : nouvelle panne → réception et responsable (sauf celui qui signale) ; réparée → celui qui l'avait signalée.
+- Le responsable peut supprimer une fiche (et sa photo).
 
 ## Arrivées prévues (import CSV)
 

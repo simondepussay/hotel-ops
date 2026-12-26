@@ -13,6 +13,7 @@ import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
 import { drawLost } from './hotel-lost.js';
+import { drawRepairs } from './hotel-repairs.js';
 import { planBadges, importPanel } from './arrivals.js';
 import { drawRequestStats } from './hotel-reqstats.js';
 import { drawSurveyStats } from './hotel-survey.js';
@@ -31,6 +32,10 @@ export async function hotelPage(hotelId) {
   let conn = null; // connexion temps réel, ouverte après le premier chargement
   let reloadBookings = null; // recharge l'onglet Réservations quand il est affiché
   let reloadLost = null; // recharge l'onglet Objets trouvés quand il est affiché
+  let reloadRepairs = null; // recharge l'onglet Pannes quand il est affiché
+  // Panne à signaler en ouvrant l'onglet 修理 : depuis une chambre (?room=) ou une demande « 不具合 ».
+  const roomParam = new URLSearchParams(location.search).get('room');
+  let repairStart = roomParam ? { roomId: roomParam } : null;
   let alertFormOpen = false; // formulaire d'annonce d'urgence ouvert
   const alertSlot = h('div', { class: 'alert-slot' }); // annonce en cours, ou bouton pour en envoyer une
 
@@ -62,6 +67,7 @@ export async function hotelPage(hotelId) {
       ['info', t('tabInfo'), 'info', true],
       ['bookings', t('tabBookings'), 'clock', can(me, 'front')],
       ['lost', t('tabLost'), 'box', can(me, 'clean')],
+      ['repairs', t('tabRepairs'), 'wrench', can(me, 'clean')],
       ['map', t('tabMap'), 'map', can(me, 'manage')],
       ['stats', t('tabStats'), 'chart', can(me, 'manage')],
       ['team', t('tabTeam'), 'users', isDirector],
@@ -85,6 +91,7 @@ export async function hotelPage(hotelId) {
     clearInterval(timer);
     reloadBookings = null;
     reloadLost = null;
+    reloadRepairs = null;
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
     else if (tab === 'info') drawInfo(body, { hotelId, canEdit: can(me, 'manage'), isCurrent: () => tab === 'info' });
@@ -92,6 +99,11 @@ export async function hotelPage(hotelId) {
       reloadBookings = drawBookings(body, { hotelId, canEdit: can(me, 'manage'), rooms: () => data.rooms, isCurrent: () => tab === 'bookings' });
       // Sans temps réel (en local), le planning se rafraîchit toutes les 20 secondes.
       timer = setInterval(() => !conn?.connected && reloadBookings?.(), 20000);
+    }
+    else if (tab === 'repairs') {
+      reloadRepairs = drawRepairs(body, { hotelId, me, rooms: () => data.rooms, isCurrent: () => tab === 'repairs', start: repairStart });
+      repairStart = null;
+      timer = setInterval(() => !conn?.connected && reloadRepairs?.(), 30000);
     }
     else if (tab === 'lost') {
       reloadLost = drawLost(body, { hotelId, me, rooms: () => data.rooms, isCurrent: () => tab === 'lost' });
@@ -282,10 +294,11 @@ export async function hotelPage(hotelId) {
   }
 
   function drawRooms() {
-    const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0, inspect: 0 };
+    const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0, inspect: 0, oos: 0 };
     data.rooms.forEach((r) => {
       counts[r.status]++;
       if (r.inspection === 'pending') counts.inspect++;
+      if (r.outOfService) counts.oos++;
     });
     // Filtre « à contrôler » seulement quand le contrôle est activé (ou qu'il reste des chambres à contrôler).
     const withInspect = data.hotel.inspection || counts.inspect > 0;
@@ -295,11 +308,13 @@ export async function hotelPage(hotelId) {
     const departing = data.rooms.filter((r) => r.plan?.depart);
     const withPlan = arriving.length || departing.length;
     if ((filter === 'arrive' || filter === 'depart') && !withPlan) filter = 'all';
+    if (filter === 'oos' && !counts.oos) filter = 'all';
     const rooms = data.rooms.filter((r) =>
       filter === 'all' ? true
       : filter === 'inspect' ? r.inspection === 'pending'
       : filter === 'arrive' ? r.plan?.arrive
       : filter === 'depart' ? r.plan?.depart
+      : filter === 'oos' ? r.outOfService
       : r.status === filter,
     );
     const setFilter = (f) => {
@@ -309,7 +324,7 @@ export async function hotelPage(hotelId) {
     };
     const guests = arriving.reduce((n, r) => n + (r.plan.arrive.guests || 0), 0);
     const planBar =
-      withPlan || can(data.me, 'front')
+      withPlan || counts.oos || can(data.me, 'front')
         ? h(
             'div',
             { class: 'plan-bar' },
@@ -328,6 +343,14 @@ export async function hotelPage(hotelId) {
                   { class: 'plan-chip depart' + (filter === 'depart' ? ' active' : ''), 'aria-pressed': String(filter === 'depart'), onClick: () => setFilter('depart') },
                   icon('door', 16),
                   `${t('planDepartures')} ${departing.length}`,
+                )
+              : null,
+            counts.oos
+              ? h(
+                  'button',
+                  { class: 'plan-chip oos' + (filter === 'oos' ? ' active' : ''), 'aria-pressed': String(filter === 'oos'), onClick: () => setFilter('oos') },
+                  icon('wrench', 16),
+                  `${t('outOfService')} ${counts.oos}`,
                 )
               : null,
             can(data.me, 'front') && !importing
@@ -396,8 +419,11 @@ export async function hotelPage(hotelId) {
             const grid = h('div', { class: 'room-grid', hidden: many && !open }, list.map((r) =>
               h(
                 'a',
-                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') },
+                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (r.outOfService ? ' oos' : '') },
                 h('span', { class: 'room-number' }, r.number),
+                r.outOfService ? h('span', { class: 'room-oos' }, icon('wrench', 16), t('outOfService')) : null,
+                // Arrivée prévue dans une chambre hors service : il faut changer le client de chambre.
+                r.outOfService && r.plan?.arrive ? h('span', { class: 'room-oos-warn' }, icon('warning', 14), t('oosArrival')) : null,
                 h('span', { class: 'room-state' }, icon(r.status, 20), t(r.status)),
                 r.inspection === 'pending' ? h('span', { class: 'room-inspect' }, icon('clock', 16), t('inspectPending')) : null,
                 r.inspection === 'ok' ? h('span', { class: 'room-inspect ok' }, icon('check', 16), t('inspected')) : null,
@@ -470,6 +496,21 @@ export async function hotelPage(hotelId) {
           h('span', { class: 'request-kind' }, icon(KIND_ICONS[r.kind] || 'chat', 18), kindLabel(r.kind, lang)),
           r.text ? requestText(r) : null,
           h('small', null, ago(r.at), r.doneBy ? ` · ${r.doneBy}` : ''),
+          // Un « 不具合 » signalé par un client devient une panne suivie, d'un bouton.
+          r.kind === 'problem' && can(data.me, 'clean')
+            ? h(
+                'button',
+                {
+                  class: 'btn-small btn-neutral request-repair',
+                  onClick: () => {
+                    repairStart = { roomId: r.roomId, text: (r.lang !== lang ? r.tr?.[lang] : null) || r.text || '', requestId: r.id };
+                    setTab('repairs');
+                  },
+                },
+                icon('wrench', 16),
+                t('repairFromRequestBtn'),
+              )
+            : null,
         ),
         r.status === 'open'
           ? h(
@@ -1009,6 +1050,10 @@ export async function hotelPage(hotelId) {
     if (!data) return;
     if (ev.type === 'lost') {
       if (tab === 'lost') reloadLost?.();
+      return;
+    }
+    if (ev.type === 'repair') {
+      if (tab === 'repairs') reloadRepairs?.();
       return;
     }
     if (ev.type === 'alert') {
