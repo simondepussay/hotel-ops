@@ -218,6 +218,21 @@ function staffRoom(code, data) {
     return h('div', { class: 'card redo-card' }, h('strong', { class: 'with-icon' }, icon('undo', 20), t('inspectRedo')), h('p', null, room.redoNote));
   }
 
+  // Pannes : chambre hors service (使用不可), et un bouton pour signaler une panne de cette chambre.
+  function repairBlock() {
+    return h(
+      'div',
+      { class: 'card repair-card' + (room.outOfService ? ' oos' : '') },
+      room.outOfService ? h('strong', { class: 'with-icon' }, icon('wrench', 20), t('outOfServiceLong')) : null,
+      h(
+        'a',
+        { href: `/h/${hotel.id}?tab=repairs${room.outOfService ? '' : `&room=${room.id}`}`, 'data-link': true, class: 'btn-small btn-neutral with-icon' },
+        icon('wrench', 16),
+        room.outOfService ? t('repairSee') : t('repairReport'),
+      ),
+    );
+  }
+
   function stayBlock() {
     if (!front) {
       return room.occupied ? h('p', { class: 'card with-icon' }, icon('user', 20), t('roomOccupied')) : null;
@@ -357,11 +372,13 @@ function staffRoom(code, data) {
           h('small', null, `${t('lastCleaned')} : ${ago(room.lastCleanedAt)}${room.lastCleanedBy ? ` ${t('by')} ${room.lastCleanedBy}` : ''}`),
         ),
         redoBlock(),
+        room.outOfService ? repairBlock() : null, // hors service : tout en haut
         inspectBlock(),
         planCard(room.plan),
         statusActions(),
         stayBlock(),
         front ? chatBlock() : null,
+        room.outOfService ? null : repairBlock(),
         commentBlock(),
         historyBlock(),
       ),

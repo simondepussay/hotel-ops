@@ -167,7 +167,7 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -510,6 +510,38 @@ async function seedHotel(H, staffHash) {
   };
   const planJson = await cachedLabels(cleanPlan(plan, new Set(rooms.map((r) => r.rowKey))));
 
+  // Pannes : une chambre libre hors service (climatisation), une réparation en cours, quelques réparées.
+  const repairs = [];
+  const free = rooms.filter((r) => !r.stayId && r !== showRoom);
+  const someone = () => R.pick(staff).name;
+  const addRepair = (room, text, place, status, daysAgo, { oos = false, notes = [] } = {}) => {
+    const at = NOW - daysAgo * 864e5 - R.int(0, 300) * MIN;
+    const by = someone();
+    const history = [{ status: 'open', at: iso(at), by }];
+    notes.forEach(([st, note, h], i) => history.push({ status: st, at: iso(at + (i + 1) * h * 3600e3), by: someone(), note }));
+    repairs.push({
+      partitionKey: H.id,
+      rowKey: recentKey(at, R.salt()),
+      text,
+      roomId: room?.rowKey || '',
+      roomNumber: room?.number || '',
+      place,
+      photo: '',
+      status,
+      outOfService: !!room && oos,
+      reportedAt: iso(at),
+      reportedBy: by,
+      requestId: '',
+      history: JSON.stringify(history),
+    });
+    if (room && oos && status !== 'done') room.outOfService = true;
+  };
+  if (free.length) addRepair(free[0], 'エアコンが冷えない（異音あり）', '', 'doing', 1, { oos: true, notes: [['doing', '業者に連絡済。明日10時に点検予定', 2]] });
+  addRepair(R.pick(rooms), 'シャワーの水圧が弱い', '', 'open', 0);
+  addRepair(null, '廊下の電球が切れている', '3階廊下', 'open', 2);
+  addRepair(R.pick(rooms), 'テレビのリモコンが反応しない', '', 'done', 6, { notes: [['done', '電池交換で解決', 3]] });
+  addRepair(R.pick(rooms), '洗面台の排水が遅い', '', 'done', 12, { notes: [['doing', '業者手配', 4], ['done', 'パイプ清掃済', 26]] });
+
   await save('rooms', rooms);
   await save('events', events);
   await save('cleanings', cleanings);
@@ -567,6 +599,7 @@ async function seedHotel(H, staffHash) {
     }
   }
   await save('surveys', surveys);
+  await save('repairs', repairs);
 
   // Affluence déclarée par le staff (大浴場…) : quelques lieux mis à jour il y a peu, un autre trop ancien.
   const CROWD = {
