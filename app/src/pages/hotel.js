@@ -13,6 +13,7 @@ import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
 import { drawLost } from './hotel-lost.js';
+import { drawRequestStats } from './hotel-reqstats.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -462,7 +463,28 @@ export async function hotelPage(hotelId) {
 
   // --- Statistiques de ménage (director) ---
   let statsDays = 30;
+  let statsView = store('hotelops.statsView') === 'requests' ? 'requests' : 'cleaning'; // ménage ou demandes
+
+  // En-tête commun aux deux tableaux : ménage / demandes, puis la période.
+  function statsHeader() {
+    const seg = (cls, items, current, set) =>
+      h(
+        'div',
+        { class: 'segmented ' + cls },
+        items.map(([k, label]) =>
+          h('button', { class: k === current ? 'active' : '', 'aria-pressed': String(k === current), onClick: () => (set(k), drawStats()) }, label),
+        ),
+      );
+    return [
+      seg('stats-view', [['cleaning', t('statsCleaning')], ['requests', t('statsRequests')]], statsView, (k) => {
+        statsView = k;
+        store('hotelops.statsView', k);
+      }),
+      seg('period', [7, 30, 90].map((n) => [n, `${n}${t('daysSuffix')}`]), statsDays, (n) => (statsDays = n)),
+    ];
+  }
   async function drawStats() {
+    if (statsView === 'requests') return drawRequestStats(body, { hotelId, days: statsDays, header: statsHeader(), isCurrent: () => tab === 'stats' && statsView === 'requests' });
     fill(body, loading());
     let st;
     try {
@@ -480,24 +502,7 @@ export async function hotelPage(hotelId) {
     };
     fill(
       body,
-      h(
-        'div',
-        { class: 'segmented period' },
-        [7, 30, 90].map((n) =>
-          h(
-            'button',
-            {
-              class: n === statsDays ? 'active' : '',
-              'aria-pressed': String(n === statsDays),
-              onClick: () => {
-                statsDays = n;
-                drawStats();
-              },
-            },
-            `${n}${t('daysSuffix')}`,
-          ),
-        ),
-      ),
+      statsHeader(),
       h(
         'div',
         { class: 'stat-cards' },
