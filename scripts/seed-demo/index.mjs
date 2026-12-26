@@ -50,6 +50,7 @@ const warn = console.warn;
 console.warn = (...a) => (String(a[0]).includes('test mode') ? null : warn(...a));
 const requireApi = createRequire(new URL('../../api/package.json', import.meta.url));
 const { TableClient, odata } = requireApi('@azure/data-tables');
+const { BlobServiceClient } = requireApi('@azure/storage-blob');
 const { hashPassword } = await import('../../api/src/lib/auth.js');
 const { translationEnabled } = await import('../../api/src/lib/translate.js');
 const { local, bookableDays, toMin, toHHMM } = await import('../../api/src/lib/time.js');
@@ -166,7 +167,12 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
+  const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
+  if (await photos.exists()) {
+    for await (const b of photos.listBlobsFlat({ prefix: `${hotelId}/` })) await photos.deleteBlob(b.name);
+  }
   // Réservations : une partition par jour (`hotelId_AAAA-MM-JJ`), donc toutes celles qui commencent par `hotelId_`.
   await wipe('bookings', odata`PartitionKey ge ${hotelId + '_'} and PartitionKey lt ${hotelId + '`'}`);
   const h = await getOne('hotels', 'hotel', hotelId);

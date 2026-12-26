@@ -23,6 +23,8 @@ export function route(name, methods, path, handler) {
           ? await request.json().catch(() => ({}))
           : {};
         const result = await handler({ request, context, body, params: request.params });
+        // `raw` : réponse déjà prête (ex. une photo), renvoyée telle quelle.
+        if (result?.raw) return result.raw;
         return { status: 200, jsonBody: result ?? { ok: true } };
       } catch (e) {
         if (e instanceof HttpError) return { status: e.status, jsonBody: { error: e.code } };
