@@ -92,6 +92,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - La traduction se fait **une seule fois, à l'envoi**, et elle est enregistrée avec le message :
   - un message du client est traduit en japonais, anglais et français, les langues du staff ;
   - un message du staff est traduit dans la langue du client, et aussi en ja/en/fr pour les autres employés.
+- Le client a deux chinois : simplifié (`zh`, Chine continentale) et traditionnel (`zh-Hant`, Taïwan et Hong Kong). Translator les distingue aussi à la détection. Un texte traduit avant l'ajout du traditionnel n'a que le simplifié : le client en traditionnel voit alors le simplifié plutôt que l'original japonais, jusqu'au prochain enregistrement du texte.
 - Translator détecte la langue réellement écrite. Si un client a choisi l'anglais mais écrit en chinois, la traduction reste juste.
 - Chacun voit le message dans sa langue, avec un bouton « original ». Une erreur de traduction se repère toujours.
 - Si Translator ne répond pas, le message part quand même, sans traduction.
@@ -99,7 +100,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 ## Infos de l'hôtel
 
 - Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 8 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
-- Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 7 langues client. Une modification ne relance la traduction que si le titre ou le texte change.
+- Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 8 langues client (dont le chinois simplifié et le traditionnel). Une modification ne relance la traduction que si le titre ou le texte change.
 - Les « codes » ne sont pas traduits : un mot qui mélange chiffres et lettres ou signes (`abc12345`, `15:00`), ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié. Un nombre seul n'est pas protégé : sinon « 45分 » perdait son unité.
 - Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
 

@@ -4,9 +4,10 @@ const KEY = process.env.TRANSLATOR_KEY;
 const REGION = process.env.TRANSLATOR_REGION;
 const ENDPOINT = 'https://api.cognitive.microsofttranslator.com/translate?api-version=3.0';
 
-// Codes de l'app → codes de Translator (le chinois est en caractères simplifiés).
+// Codes de l'app → codes de Translator : « zh » est le chinois simplifié, « zh-Hant » le traditionnel
+// (Taïwan, Hong Kong), qui garde le même code des deux côtés.
 const TO_AZURE = { zh: 'zh-Hans' };
-const FROM_AZURE = { 'zh-Hans': 'zh', 'zh-Hant': 'zh' };
+const FROM_AZURE = { 'zh-Hans': 'zh' };
 
 // Langues que le staff peut lire : chaque message client est traduit dans ces trois langues.
 export const STAFF_LANGS = ['ja', 'en', 'fr'];
