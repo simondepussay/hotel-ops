@@ -34,6 +34,8 @@ const ASAKUSA = {
   slug: 'asakusa',
   name: 'ホテル みなと桜 浅草',
   timingMode: true,
+  phone: '03-0000-1234', // numéro fictif (0000 n'existe pas)
+  extension: '9',
   rooms: asakusaFloors.flatMap(({ floor, numbers }) => numbers.map((number) => ({ number, floor }))),
   cleanMinutes: [18, 32], // durée habituelle d'un ménage (min, max)
   plan: [
@@ -103,6 +105,8 @@ const TSUKIMIAN = {
   slug: 'tsukimian',
   name: '湯けむりの宿 月見庵',
   timingMode: false,
+  phone: '0460-00-0000', // numéro fictif
+  extension: '0',
   rooms: [
     ...ryokan1F.map((number) => ({ number, floor: '1' })),
     ...ryokan2F.map((number) => ({ number, floor: '2' })),
@@ -172,6 +176,7 @@ const KOMOREBI = {
   slug: 'komorebi',
   name: 'ゲストハウス こもれび 京都東山',
   timingMode: false,
+  phone: '075-000-0000', // numéro fictif ; pas de téléphone dans les chambres
   rooms: [...komorebi1F.map((number) => ({ number, floor: '1' })), ...komorebi2F.map((number) => ({ number, floor: '2' }))],
   cleanMinutes: [15, 28],
   plan: [

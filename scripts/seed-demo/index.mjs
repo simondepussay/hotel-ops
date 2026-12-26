@@ -492,7 +492,7 @@ async function seedHotel(H, staffHash) {
   await save('facilities', facilities);
   await save('bookings', bookings);
   await save('hotels', [
-    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
+    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
   ]);
 
   return {

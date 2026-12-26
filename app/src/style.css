@@ -350,6 +350,17 @@ button:active { transform: scale(0.98); }
   border: 1px solid var(--bordeaux); border-radius: 14px; background: var(--white); padding: 16px 18px; font: inherit; color: inherit;
 }
 .g-chat-open-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.g-call { display: flex; align-items: flex-start; gap: 14px; }
+.g-call-main { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.g-call-main strong { font-size: 17px; }
+.g-call-line { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--blue-800); }
+.g-call-ext { font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--blue-950); letter-spacing: .04em; }
+.g-call-btn {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none;
+  padding: 9px 18px; border-radius: 999px; border: 1px solid var(--bordeaux); color: var(--bordeaux); background: var(--white);
+  font-weight: 600; font-size: 17px; letter-spacing: .02em;
+}
+.g-call-btn:hover { background: var(--bordeaux-50); }
 .g-chat-open-main strong { font-size: 17px; }
 .g-chat-open-main small { color: var(--g-muted); font-size: 13px; }
 .g-badge { min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px; background: var(--bordeaux); color: #fff; font-weight: 700; display: inline-grid; place-items: center; }

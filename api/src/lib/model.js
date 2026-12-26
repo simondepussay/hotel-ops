@@ -16,7 +16,25 @@ export function publicHotel(h) {
     name: h.name,
     timingMode: !!h.timingMode,
     plan: h.plan ? JSON.parse(h.plan) : null,
+    phone: h.phone || '',
+    extension: h.extension || '',
   };
+}
+
+// Ce que le client voit de l'hôtel avant et après le code séjour : le nom et de quoi appeler la réception.
+export function guestHotel(h) {
+  return { name: h.name, phone: h.phone || '', extension: h.extension || '' };
+}
+
+// Numéro de la réception : chiffres, espaces, tirets, parenthèses, « + » au début.
+// Numéro interne (depuis le téléphone de la chambre) : chiffres, « * » ou « # ».
+export function cleanPhone(v) {
+  const s = String(v ?? '').trim().slice(0, 24);
+  return /^\+?[0-9][0-9\s\-()]*$/.test(s) ? s : '';
+}
+export function cleanExtension(v) {
+  const s = String(v ?? '').trim().slice(0, 8);
+  return /^[0-9*#]+$/.test(s) ? s : '';
 }
 
 // Statuts possibles d'une chambre : todo (à faire), cleaning (en cours), done (faite).

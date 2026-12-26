@@ -103,6 +103,12 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Les « codes » ne sont pas traduits : un mot qui mélange chiffres et lettres ou signes (`abc12345`, `15:00`), ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié. Un nombre seul n'est pas protégé : sinon « 45分 » perdait son unité.
 - Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
 
+### Appeler la réception
+
+- Deux champs de l'hôtel, modifiables par le director seulement (`PATCH hotels/{id}`) : `phone` (chiffres, espaces, tirets, parenthèses, « + » au début) et `extension`, le numéro interne depuis la chambre (chiffres, `*`, `#`). Un champ vide efface le numéro ; un numéro mal formé est refusé (`bad_phone`).
+- Contrairement aux infos, ces numéros sont visibles **avant** le code séjour (`GET r/{code}` les renvoie dans `hotel`) : un client qui n'a pas son code doit pouvoir joindre la réception, et ce numéro est public.
+- Le bouton du portable est un lien `tel:` (les séparateurs sont retirés). Le numéro interne est affiché en grand, parce que beaucoup de touristes ont une carte SIM sans appels.
+
 ## Réservation de créneaux
 
 - Le director crée les **installations réservables** (bain privé 貸切風呂, activité…) à partir de modèles déjà remplis : horaires, durée d'un créneau, places par créneau. Le nom et la description sont traduits à l'enregistrement, comme les infos de l'hôtel (20 installations au maximum).

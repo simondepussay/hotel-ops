@@ -469,6 +469,33 @@ function guestRoom(code, data) {
     );
   }
 
+  // « Appeler la réception » : le numéro interne pour le téléphone de la chambre, et un bouton tel: pour le portable.
+  // Les deux sont utiles : beaucoup de touristes ont une carte SIM sans appels.
+  function callCard() {
+    const { phone, extension } = data.hotel;
+    if (!phone && !extension) return null;
+    const tel = phone.replace(/(?!^\+)[^0-9]/g, '');
+    return h(
+      'div',
+      { class: 'g-card g-call' },
+      h('span', { class: 'g-kind-icon' }, icon('phone', 26)),
+      h(
+        'div',
+        { class: 'g-call-main' },
+        h('strong', null, gt('callDesk')),
+        extension ? h('p', { class: 'g-call-line' }, gt('callFromRoom'), h('span', { class: 'g-call-ext' }, extension)) : null,
+        phone
+          ? h(
+              'div',
+              { class: 'g-call-line' },
+              h('span', null, gt('callFromMobile')),
+              h('a', { class: 'g-call-btn', href: `tel:${tel}`, 'aria-label': `${gt('callDesk')} ${phone}` }, icon('phone', 18), phone),
+            )
+          : null,
+      ),
+    );
+  }
+
   function pinForm() {
     if (!data.room.occupied) {
       return h('div', { class: 'g-card g-info' }, icon('bell', 28), h('p', null, gt('noStay')));
@@ -746,6 +773,7 @@ function guestRoom(code, data) {
             ),
           )
         : null,
+      callCard(),
     );
   }
 
@@ -1195,6 +1223,7 @@ function guestRoom(code, data) {
           hero(gt('welcome'), null),
           notice ? h('p', { class: 'g-notice' }, notice) : null,
           pinForm(),
+          callCard(),
         ),
         footer(),
       );
