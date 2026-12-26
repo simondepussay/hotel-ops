@@ -1,4 +1,5 @@
 import { h, fill, mount, formData, store } from '../dom.js';
+import { pickTr } from '../chat.js';
 import { t, errText, ago, lang } from '../i18n/staff.js';
 import { kindLabel, alertTexts } from '../i18n/guest.js';
 import { icon } from '../icons.js';
@@ -511,7 +512,7 @@ export async function hotelPage(hotelId) {
                 {
                   class: 'btn-small btn-neutral request-repair',
                   onClick: () => {
-                    repairStart = { roomId: r.roomId, text: (r.lang !== lang ? r.tr?.[lang] : null) || r.text || '', requestId: r.id };
+                    repairStart = { roomId: r.roomId, text: pickTr(r.tr, r.lang, lang)?.[0] || r.text || '', requestId: r.id };
                     setTab('repairs');
                   },
                 },
@@ -574,7 +575,7 @@ export async function hotelPage(hotelId) {
 
   // Texte libre d'une demande, traduit dans la langue du staff, avec le texte d'origine en dessous.
   function requestText(r) {
-    const translated = r.lang !== lang ? r.tr?.[lang] : null;
+    const translated = pickTr(r.tr, r.lang, lang)?.[0];
     return h(
       'p',
       { class: 'request-text' },
@@ -951,6 +952,35 @@ export async function hotelPage(hotelId) {
       ),
     );
 
+    // Langues du staff en plus (vietnamien, indonésien) : les messages des clients sont aussi traduits
+    // dans ces langues. Désactivé par défaut, car chaque langue augmente le coût de traduction.
+    const EXTRA_LANGS = [['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia']];
+    const staffLangs = h(
+      'div',
+      { class: 'card stack' },
+      h('h2', null, t('staffLangs')),
+      h('p', null, t('staffLangsHelp')),
+      ...EXTRA_LANGS.map(([code, name]) => {
+        const on = (data.hotel.staffLangs || []).includes(code);
+        return h(
+          'button',
+          {
+            class: 'btn-big ' + (on ? 'btn-success' : 'btn-neutral'),
+            'aria-pressed': String(on),
+            onClick: async () => {
+              const list = on ? data.hotel.staffLangs.filter((l) => l !== code) : [...(data.hotel.staffLangs || []), code];
+              const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { staffLangs: list } });
+              data.hotel = hotel;
+              drawSettings();
+            },
+          },
+          icon('globe'),
+          h('span', { lang: code }, name),
+          ` · ${on ? t('on') : t('off')}`,
+        );
+      }),
+    );
+
     // Téléphone de la réception : le client voit un bouton d'appel et le numéro interne.
     const phoneErr = errorBox();
     const phoneOk = h('p', { class: 'ok', hidden: true }, t('saved'));
@@ -989,6 +1019,7 @@ export async function hotelPage(hotelId) {
       survey,
       crowdSettings(data, hotelId, drawSettings),
       glossarySettings(data, hotelId),
+      staffLangs,
       catalogSettings(hotelId),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,

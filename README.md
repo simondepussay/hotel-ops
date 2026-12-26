@@ -22,6 +22,8 @@ Les **pannes** se signalent avec une photo (onglet 修理) et se suivent jusqu'�
 
 Le client peut **joindre une photo** à un message ou à une demande (ce qui est cassé, ce qu'il cherche), et la réception peut en envoyer une dans le chat. Les photos d'un séjour sont effacées au départ du client.
 
+L'interface du staff existe en **japonais, anglais, français, vietnamien et indonésien**, pour les employés étrangers. Le director active les langues en plus dans 設定 : les messages des clients sont alors aussi traduits dans ces langues.
+
 Un **catalogue « sur la note »** (boissons, snacks, souvenirs, services payants) permet au client de commander depuis sa chambre : la commande arrive comme une demande, et le montant s'ajoute à la note de la chambre, réglée au départ (pas de paiement en ligne). La réception voit la note sur la page de la chambre ; le tableau de bord montre les ventes.
 
 Un **dictionnaire de noms propres** (réglage du director) évite que la traduction automatique change le nom de l'hôtel, d'un bain ou d'un lieu (« 湯けむり橋 » devenait « steaming bridge ») : nom d'origine en japonais et en chinois, forme latine dans les autres langues. Un essai montre le résultat avant d'enregistrer.

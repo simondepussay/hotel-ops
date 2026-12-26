@@ -7,7 +7,7 @@ import { list, get, insert, merge, remove, newId, recentKey } from '../lib/db.js
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay, roomByCode } from '../lib/model.js';
 import { currentUser, canAccessHotel } from '../lib/auth.js';
-import { translate, STAFF_LANGS, glossaryOf } from '../lib/translate.js';
+import { translate, staffLangsOf, glossaryOf } from '../lib/translate.js';
 import { publish, hotelGroup, stayGroup, guestsGroup } from '../lib/realtime.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
 import { translateInfo } from './info.js';
@@ -132,7 +132,7 @@ route('guest-order', ['POST'], 'r/{code}/orders', async ({ request, context, par
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
   const text = str(body.text, 300);
   const lang = GUEST_LANGS.includes(body.lang) ? body.lang : '';
-  const { from, tr } = text ? await translate(text, STAFF_LANGS, { log: context.log, glossary: glossaryOf(hotel) }) : { from: null, tr: {} };
+  const { from, tr } = text ? await translate(text, staffLangsOf(hotel), { log: context.log, glossary: glossaryOf(hotel) }) : { from: null, tr: {} };
   const req = {
     partitionKey: hotel.rowKey,
     rowKey: recentKey(),

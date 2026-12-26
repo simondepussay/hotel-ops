@@ -22,12 +22,15 @@ export const subKey = (endpoint) => createHash('sha256').update(endpoint).digest
 const TEXT = {
   ja: { room: (n) => `${n}号室`, request: '新しいリクエスト', message: '新しいメッセージ', alert: '緊急アナウンス', redo: '点検：やり直し', repair: '修理：新しい報告', photo: '写真が届きました', repaired: '修理済', survey: (n) => `アンケート：評価 ${n}/5`, kinds: { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', order: 'ご注文', other: 'メッセージ' } },
   en: { room: (n) => `Room ${n}`, request: 'New request', message: 'New message', alert: 'Emergency announcement', redo: 'Inspection: redo', repair: 'Repair: new report', photo: 'Photo received', repaired: 'Repaired', survey: (n) => `Survey: rated ${n}/5`, kinds: { towels: 'Towels', cleaning: 'Cleaning', amenities: 'Amenities', problem: 'Problem', order: 'Order', other: 'Message' } },
+  vi: { room: (n) => `Phòng ${n}`, request: 'Yêu cầu mới', message: 'Tin nhắn mới', alert: 'Thông báo khẩn cấp', redo: 'Kiểm tra: làm lại', repair: 'Sửa chữa: báo cáo mới', photo: 'Đã nhận ảnh', repaired: 'Đã sửa xong', survey: (n) => `Khảo sát: ${n}/5 sao`, kinds: { towels: 'Khăn tắm', cleaning: 'Dọn phòng', amenities: 'Đồ dùng', problem: 'Sự cố', order: 'Đơn hàng', other: 'Tin nhắn' } },
+  id: { room: (n) => `Kamar ${n}`, request: 'Permintaan baru', message: 'Pesan baru', alert: 'Pengumuman darurat', redo: 'Inspeksi: ulangi', repair: 'Perbaikan: laporan baru', photo: 'Foto diterima', repaired: 'Sudah diperbaiki', survey: (n) => `Survei: nilai ${n}/5`, kinds: { towels: 'Handuk', cleaning: 'Pembersihan', amenities: 'Amenitas', problem: 'Masalah', order: 'Pesanan', other: 'Pesan' } },
   fr: { room: (n) => `Chambre ${n}`, request: 'Nouvelle demande', message: 'Nouveau message', alert: 'Annonce d’urgence', redo: 'Contrôle : à refaire', repair: 'Panne : nouveau signalement', photo: 'Photo reçue', repaired: 'Réparé', survey: (n) => `Enquête : note ${n}/5`, kinds: { towels: 'Serviettes', cleaning: 'Ménage', amenities: 'Produits', problem: 'Problème', order: 'Commande', other: 'Message' } },
 };
 export const pushText = (lang) => TEXT[lang] || TEXT.ja;
 
-// Texte d'un client dans la langue de l'employé : la traduction si elle existe, sinon l'original.
-export const inLang = (l, text, from, tr) => (from === l ? text : tr?.[l] || text);
+// Texte d'un client dans la langue de l'employé : la traduction si elle existe, sinon l'anglais
+// (langue vietnamienne ou indonésienne pas activée par l'hôtel), sinon l'original.
+export const inLang = (l, text, from, tr) => (from === l ? text : tr?.[l] || (from !== 'en' && tr?.en) || text);
 
 export async function saveSubscription(hotelId, user, sub, lang) {
   if (!sub?.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) return false;

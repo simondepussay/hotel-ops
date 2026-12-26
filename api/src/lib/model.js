@@ -1,3 +1,4 @@
+import { extraStaffLangs } from './translate.js';
 import { readCrowd, guestCrowd } from './crowd.js';
 // Fonctions partagées entre les routes : chargement et forme publique des objets.
 import { get } from './db.js';
@@ -19,6 +20,7 @@ export function publicHotel(h) {
     inspection: !!h.inspection,
     survey: !!h.survey,
     glossary: h.glossary ? JSON.parse(h.glossary) : [],
+    staffLangs: extraStaffLangs(h),
     crowd: readCrowd(h),
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',

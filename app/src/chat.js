@@ -6,6 +6,18 @@ import { icon } from './icons.js';
 import { thumb } from './photos.js';
 
 /**
+ * Traduction d'un texte pour une personne qui lit en `l` : [texte, langue], ou null (afficher l'original).
+ * Repli sur l'anglais quand la langue manque (vietnamien ou indonésien pas activés par l'hôtel,
+ * ancien message traduit avant leur ajout).
+ */
+export function pickTr(tr, from, l) {
+  if (!tr || from === l) return null;
+  if (tr[l]) return [tr[l], l];
+  if (from !== 'en' && tr.en) return [tr.en, 'en'];
+  return null;
+}
+
+/**
  * @param messages  liste renvoyée par l'API
  * @param me        'guest' ou 'staff' : mes messages sont à droite
  * @param viewLang  langue de la personne qui lit
@@ -20,8 +32,10 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
     { class: 'chat-thread' },
     messages.map((m) => {
       const mine = m.from === me;
-      const translated = !mine && m.lang !== viewLang ? m.tr?.[viewLang] : null;
-      const textEl = h('p', { class: 'chat-text', lang: translated ? viewLang : m.lang || null }, translated || m.text);
+      const picked = mine ? null : pickTr(m.tr, m.lang, viewLang);
+      const translated = picked?.[0];
+      const trLang = picked?.[1];
+      const textEl = h('p', { class: 'chat-text', lang: translated ? trLang : m.lang || null }, translated || m.text);
       let showingOriginal = false;
       const toggle = translated
         ? h(
@@ -32,7 +46,7 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
               onClick: () => {
                 showingOriginal = !showingOriginal;
                 textEl.textContent = showingOriginal ? m.text : translated;
-                textEl.lang = showingOriginal ? m.lang || '' : viewLang;
+                textEl.lang = showingOriginal ? m.lang || '' : trLang;
                 toggle.lastChild.textContent = showingOriginal ? labels.translation : labels.original;
               },
             },
