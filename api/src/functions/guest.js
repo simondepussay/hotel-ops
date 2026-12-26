@@ -5,7 +5,7 @@ import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, clientUrl, hotelGroup, stayGroup } from '../lib/realtime.js';
 
-export const GUEST_LANGS = ['ja', 'en', 'zh', 'ko', 'fr', 'es', 'de'];
+export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de'];
 
 const KINDS = ['towels', 'cleaning', 'amenities', 'problem', 'other'];
 const MAX_FAILS = 5;

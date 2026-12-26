@@ -49,13 +49,13 @@ export function mapGrid(floor, renderCell, { label, size = 48 } = {}) {
 // `tr(clé)` est la fonction de traduction de l'écran (staff ou client), `lang` sa langue :
 // le nom libre est montré traduit (traduction faite par l'API à l'enregistrement), sinon tel quel.
 export function placeName(cell, tr, lang) {
-  const label = (lang && cell.tr?.[lang]) || cell.label;
+  const label = (lang && (cell.tr?.[lang] ?? (lang === 'zh-Hant' ? cell.tr?.zh : null))) || cell.label;
   if (cell.t === 'exitTo') return tr('exitToFmt').replace('{x}', label || '…');
   return label || tr('place_' + cell.t);
 }
 
 // Contenu d'une case « lieu » : son icône, et son nom libre s'il en a un (traduit dans `lang` si possible).
 export function placeContent(cell, lang) {
-  const label = (lang && cell.tr?.[lang]) || cell.label;
+  const label = (lang && (cell.tr?.[lang] ?? (lang === 'zh-Hant' ? cell.tr?.zh : null))) || cell.label;
   return [icon(PLACE_ICONS[cell.t] || 'info', 20), label ? h('small', null, label) : null];
 }

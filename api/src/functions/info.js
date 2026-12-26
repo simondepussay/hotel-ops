@@ -1,6 +1,6 @@
 // Infos de l'hôtel pour les clients (petit-déjeuner, Wi-Fi, bain, départ…).
 // Le director les écrit dans sa langue. Elles sont traduites une seule fois, à l'enregistrement,
-// dans les 7 langues des clients : le client lit directement la version traduite.
+// dans les 8 langues des clients : le client lit directement la version traduite.
 // Table `hotelinfo` : une ligne par info, rangée dans le tiroir de l'hôtel (PartitionKey = hotelId).
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';

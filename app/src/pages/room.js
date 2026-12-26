@@ -1,7 +1,7 @@
 // Page ouverte par le QR de la chambre : vue staff si connecté à cet hôtel, sinon vue client.
 import { h, fill, mount } from '../dom.js';
 import { t, errText, ago, dateTime, lang as staffLang } from '../i18n/staff.js';
-import { gt, guestLang, setGuestLang, GUEST_LANGS } from '../i18n/guest.js';
+import { gt, guestLang, setGuestLang, GUEST_LANGS, langShort, trIn } from '../i18n/guest.js';
 import { api, guestToken } from '../api.js';
 import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
@@ -401,7 +401,7 @@ function guestRoom(code, data) {
           },
         },
         icon('globe', 20),
-        current ? h('span', { class: 'g-code' }, current.toUpperCase()) : null,
+        current ? h('span', { class: 'g-code' }, langShort(current)) : null,
       ),
       menuOpen
         ? h(
@@ -877,7 +877,7 @@ function guestRoom(code, data) {
         'ul',
         { class: 'g-info-list' },
         infoItems.map((it) => {
-          const tr = it.lang && it.lang !== gl ? it.tr?.[gl] : null;
+          const tr = it.lang && it.lang !== gl ? trIn(it.tr, gl) : null;
           const titleEl = h('h2', { lang: tr ? gl : it.lang || null }, tr?.title || it.title);
           const textEl = h('p', { lang: tr ? gl : it.lang || null }, tr ? tr.text : it.text);
           let original = false;
@@ -996,7 +996,7 @@ function guestRoom(code, data) {
   // Nom et description d'une installation dans la langue du client.
   function facilityText(f) {
     const gl = guestLang() || 'en';
-    const tr = f.lang && f.lang !== gl ? f.tr?.[gl] : null;
+    const tr = f.lang && f.lang !== gl ? trIn(f.tr, gl) : null;
     return { name: tr?.title || f.name, text: tr ? tr.text : f.text, lang: tr ? gl : f.lang || null };
   }
 

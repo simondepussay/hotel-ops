@@ -1,10 +1,11 @@
-// Textes de la vue client, en 7 langues.
+// Textes de la vue client, en 8 langues (chinois simplifié et traditionnel).
 import { store } from '../dom.js';
 
 export const GUEST_LANGS = {
   ja: '日本語',
   en: 'English',
-  zh: '中文',
+  zh: '简体中文',
+  'zh-Hant': '繁體中文',
   ko: '한국어',
   fr: 'Français',
   es: 'Español',
@@ -259,6 +260,89 @@ const dict = {
     noMessages: '还没有消息。',
     back: '返回',
     staff: '工作人员',
+    you: '您',
+  },
+  'zh-Hant': {
+    chooseLang: '請選擇語言',
+    welcome: '歡迎',
+    room: '房間',
+    enterPin: '請輸入入住時提供的4位數代碼',
+    join: '開始',
+    badPin: '代碼錯誤',
+    locked: '嘗試次數過多，請10分鐘後再試',
+    noStay: '此房間尚未啟用，請聯絡櫃檯',
+    stayExpired: '您的住宿已結束',
+    whatNeed: '請問需要什麼協助？',
+    towels: '毛巾',
+    cleaning: '打掃',
+    amenities: '盥洗用品',
+    problem: '故障',
+    other: '留言',
+    messagePlaceholder: '留言（選填）',
+    send: '傳送',
+    sent: '已傳送，工作人員會盡快處理',
+    myRequests: '我的需求',
+    statusOpen: '處理中',
+    statusDone: '已完成',
+    changeLang: '語言',
+    error: '發生錯誤，請再試一次',
+    cancel: '取消',
+    chat: '與工作人員聊天',
+    chatLead: '請用您的語言輸入，訊息會自動翻譯。',
+    hotelInfo: '飯店資訊',
+    hotelInfoLead: '早餐、Wi-Fi、浴場、退房等',
+    book: '預約設施',
+    bookLead: '預約包場浴池或活動的時段',
+    today: '今天',
+    tomorrow: '明天',
+    myBookings: '我的預約',
+    bookPick: '請選擇時段',
+    bookDo: '預約',
+    bookDone: '已預約',
+    bookCancel: '取消',
+    bookCancelConfirm: '要取消這個預約嗎？',
+    bookCancelled: '預約已取消',
+    slotFull: '已滿',
+    freeN: '剩餘{n}',
+    noSlots: '這一天已沒有可預約的時段',
+    alreadyBooked: '此設施每天只能預約一次',
+    slotTaken: '這個時段剛被預約了，請選擇其他時段',
+    slotPast: '這個時段已經開始了',
+    map: '館內地圖',
+    mapLead: '房間、浴場、電梯的位置',
+    yourRoom: '您的房間',
+    game: '配對遊戲',
+    gameLead: '等待時輕鬆一下',
+    callDesk: '致電櫃檯',
+    callFromRoom: '使用客房電話',
+    callFromMobile: '使用手機',
+    gameHow: '翻開兩張牌，找出相同的一對。',
+    gameMoves: '步數',
+    gamePairs: '配對',
+    gameBest: '最佳',
+    gameCard: '卡片',
+    gameWin: '完成！共 {n} 步。',
+    gameAgain: '再玩一次',
+    gameItems: '鑰匙|毛巾|茶|浴池|床|服務鈴|餐點|Wi-Fi',
+    floorN: '{n}樓',
+    place_front: '櫃檯',
+    place_bath: '浴場',
+    place_restaurant: '餐廳',
+    place_elevator: '電梯',
+    place_stairs: '樓梯',
+    place_toilet: '洗手間',
+    place_exit: '出口',
+    place_exitTo: '通往…的出口',
+    exitToFmt: '通往{x}的出口',
+    place_shop: '商店',
+    place_vending: '自動販賣機',
+    place_other: '其他',
+    chatPlaceholder: '輸入訊息…',
+    showOriginal: '查看原文',
+    showTranslation: '查看譯文',
+    noMessages: '還沒有訊息。',
+    back: '返回',
+    staff: '工作人員',
     you: '您',
   },
   ko: {
@@ -601,6 +685,17 @@ export function guestLang() {
 
 export function setGuestLang(l) {
   store('hotelops.lang.guest', l);
+}
+
+// Code court affiché sur le globe (« ZH-HANT » serait trop long).
+export function langShort(l) {
+  return { zh: '简', 'zh-Hant': '繁' }[l] || String(l).toUpperCase();
+}
+
+// Traduction stockée (`tr`) dans la langue `l`. Les textes traduits avant l'ajout du
+// chinois traditionnel n'ont que le simplifié : on le montre plutôt que l'original.
+export function trIn(tr, l) {
+  return tr?.[l] ?? (l === 'zh-Hant' ? tr?.zh : undefined);
 }
 
 export function gt(key) {
