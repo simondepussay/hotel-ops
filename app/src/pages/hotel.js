@@ -15,6 +15,7 @@ import { drawMap } from './hotel-map.js';
 import { drawLost } from './hotel-lost.js';
 import { planBadges, importPanel } from './arrivals.js';
 import { drawRequestStats } from './hotel-reqstats.js';
+import { drawSurveyStats } from './hotel-survey.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -518,7 +519,10 @@ export async function hotelPage(hotelId) {
 
   // --- Statistiques de ménage (director) ---
   let statsDays = 30;
-  let statsView = store('hotelops.statsView') === 'requests' ? 'requests' : 'cleaning'; // ménage ou demandes
+  // Ménage, demandes ou enquête. Une notification « note basse » ouvre directement l'enquête (?stats=survey).
+  const STATS_VIEWS = ['cleaning', 'requests', 'survey'];
+  const askedView = new URLSearchParams(location.search).get('stats');
+  let statsView = STATS_VIEWS.includes(askedView) ? askedView : STATS_VIEWS.includes(store('hotelops.statsView')) ? store('hotelops.statsView') : 'cleaning';
 
   // En-tête commun aux deux tableaux : ménage / demandes, puis la période.
   function statsHeader() {
@@ -531,7 +535,7 @@ export async function hotelPage(hotelId) {
         ),
       );
     return [
-      seg('stats-view', [['cleaning', t('statsCleaning')], ['requests', t('statsRequests')]], statsView, (k) => {
+      seg('stats-view', [['cleaning', t('statsCleaning')], ['requests', t('statsRequests')], ['survey', t('statsSurvey')]], statsView, (k) => {
         statsView = k;
         store('hotelops.statsView', k);
       }),
@@ -539,6 +543,7 @@ export async function hotelPage(hotelId) {
     ];
   }
   async function drawStats() {
+    if (statsView === 'survey') return drawSurveyStats(body, { hotelId, days: statsDays, header: statsHeader(), isCurrent: () => tab === 'stats' && statsView === 'survey' });
     if (statsView === 'requests') return drawRequestStats(body, { hotelId, days: statsDays, header: statsHeader(), isCurrent: () => tab === 'stats' && statsView === 'requests' });
     fill(body, loading());
     let st;
@@ -859,6 +864,27 @@ export async function hotelPage(hotelId) {
       ),
     );
 
+    // Enquête de fin de séjour : proposée au client pendant le séjour, résultats dans 統計.
+    const survey = h(
+      'div',
+      { class: 'card stack' },
+      h('h2', null, t('surveyMode')),
+      h('p', null, t('surveyHelp')),
+      h(
+        'button',
+        {
+          class: 'btn-big ' + (data.hotel.survey ? 'btn-success' : 'btn-neutral'),
+          onClick: async () => {
+            const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { survey: !data.hotel.survey } });
+            data.hotel = hotel;
+            drawSettings();
+          },
+        },
+        icon('star'),
+        data.hotel.survey ? t('on') : t('off'),
+      ),
+    );
+
     // Téléphone de la réception : le client voit un bouton d'appel et le numéro interne.
     const phoneErr = errorBox();
     const phoneOk = h('p', { class: 'ok', hidden: true }, t('saved'));
@@ -894,6 +920,7 @@ export async function hotelPage(hotelId) {
       phoneForm,
       timing,
       inspection,
+      survey,
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(

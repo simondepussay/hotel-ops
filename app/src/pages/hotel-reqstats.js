@@ -38,7 +38,7 @@ function bars(points, { label, axis }) {
 }
 
 // Barres horizontales avec libellé et nombre (types, langues, chambres).
-function rows(items, { label, extra }) {
+export function rows(items, { label, extra }) {
   const max = Math.max(1, ...items.map((x) => x.count));
   return h(
     'ul',
@@ -56,12 +56,13 @@ function rows(items, { label, extra }) {
   );
 }
 
-async function exportCsv(hotelId, days, msg) {
+// Télécharge le CSV renvoyé par `/api/hotels/{id}/{path}?days=` (demandes ou enquête).
+export async function exportCsv(hotelId, days, msg, path = 'requests-export') {
   msg.hidden = true;
   try {
-    const res = await fetch(`/api/hotels/${hotelId}/requests-export?days=${days}`, { headers: { 'x-hotel-token': session.token || '' } });
+    const res = await fetch(`/api/hotels/${hotelId}/${path}?days=${days}`, { headers: { 'x-hotel-token': session.token || '' } });
     if (!res.ok) throw Object.assign(new Error('server_error'), { code: (await res.json().catch(() => ({}))).error || 'server_error' });
-    const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '')?.[1] || 'requests.csv';
+    const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '')?.[1] || 'export.csv';
     const url = URL.createObjectURL(await res.blob());
     const a = h('a', { href: url, download: name });
     document.body.append(a);

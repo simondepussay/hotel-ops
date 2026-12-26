@@ -16,6 +16,7 @@ export function publicHotel(h) {
     name: h.name,
     timingMode: !!h.timingMode,
     inspection: !!h.inspection,
+    survey: !!h.survey,
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',
     extension: h.extension || '',

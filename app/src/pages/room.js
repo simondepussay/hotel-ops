@@ -404,7 +404,8 @@ function guestRoom(code, data) {
   let menuOpen = false;
   let selected = null;
   let notice = '';
-  let screen = 'home'; // 'home', 'chat', 'info', 'book', 'map' ou 'game'
+  let screen = 'home'; // 'home', 'chat', 'info', 'book', 'map', 'game' ou 'survey'
+  let survey = { enabled: false }; // enquête de fin de séjour : { enabled, answer, departToday }
   let stopGame = null; // annule un retournement de carte en attente quand on quitte le jeu
   let messages = [];
   let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
@@ -652,6 +653,14 @@ function guestRoom(code, data) {
     }
   }
 
+  async function fetchSurvey() {
+    try {
+      survey = await api(`r/${code}/survey`, { guest: token });
+    } catch {
+      /* on garde l'état précédent */
+    }
+  }
+
   async function fetchBookings() {
     try {
       ({ facilities, days: bkDays } = await api(`r/${code}/bookings`, { guest: token }));
@@ -678,14 +687,17 @@ function guestRoom(code, data) {
     } catch (e) {
       if (e.code === 'stay_expired') return stayEnded();
     }
-    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings(), fetchMap()]);
+    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings(), fetchMap(), fetchSurvey()]);
     if (!token || screen !== 'home') return;
+    // Le jour du départ (import des arrivées), l'enquête passe en haut tant qu'elle n'a pas de réponse.
+    const surveyFirst = survey.enabled && survey.departToday && !survey.answer;
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
     fill(
       container,
       hero(gt('welcome'), gt('whatNeed')),
       notice ? h('p', { class: 'g-notice', role: 'status' }, icon('check', 18), notice) : null,
+      surveyFirst ? surveyCard(container, true) : null,
       h(
         'button',
         {
@@ -773,6 +785,7 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
+      survey.enabled && !surveyFirst ? surveyCard(container, false) : null,
       h(
         'div',
         { class: 'g-kinds' },
@@ -960,6 +973,121 @@ function guestRoom(code, data) {
           h('a', { class: 'g-place-map', href: url, target: '_blank', rel: 'noopener' }, icon('map', 16), gt('openMap')),
         );
       }),
+    );
+  }
+
+  // Carte d'accueil de l'enquête. `first` : le jour du départ, en haut et mise en avant.
+  function surveyCard(container, first) {
+    const a = survey.answer;
+    return h(
+      'button',
+      {
+        class: 'g-card g-chat-open g-info-open' + (first ? ' g-survey-first' : ''),
+        onClick: () => {
+          screen = 'survey';
+          notice = '';
+          selected = null;
+          refresh(container);
+        },
+      },
+      h('span', { class: 'g-kind-icon' }, icon('star', 26)),
+      h(
+        'span',
+        { class: 'g-chat-open-main' },
+        h('strong', null, first ? gt('surveyDepart') : gt('survey')),
+        h('small', null, a ? `${'★'.repeat(a.overall)}${'☆'.repeat(5 - a.overall)} · ${gt('surveyThanks')}` : gt('surveyLead')),
+      ),
+      icon('next', 20),
+    );
+  }
+
+  // Enquête : 3 notes en étoiles (la première obligatoire) et un commentaire, traduit pour le staff.
+  function surveyView(container) {
+    const prev = survey.answer;
+    const val = { overall: prev?.overall || 0, clean: prev?.clean || 0, staff: prev?.staff || 0 };
+    const err = h('p', { class: 'g-error', role: 'alert', hidden: true });
+    const comment = h('textarea', { rows: 4, maxlength: 500, placeholder: gt('surveyCommentPh') }, prev?.comment || '');
+    const starRow = (key, label) => {
+      const row = h('div', { class: 'g-stars', role: 'radiogroup', 'aria-label': label });
+      const paint = () =>
+        fill(
+          row,
+          [1, 2, 3, 4, 5].map((n) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                role: 'radio',
+                class: 'g-star' + (n <= val[key] ? ' on' : ''),
+                'aria-checked': String(n === val[key]),
+                'aria-label': gt('stars').replace('{n}', n),
+                onClick: () => {
+                  val[key] = n;
+                  err.hidden = true;
+                  paint();
+                },
+              },
+              '★',
+            ),
+          ),
+        );
+      paint();
+      return h('fieldset', { class: 'g-survey-q' }, h('legend', null, label), row);
+    };
+    fill(
+      container,
+      h(
+        'button',
+        {
+          class: 'g-back',
+          onClick: () => {
+            screen = 'home';
+            refresh(container);
+          },
+        },
+        icon('back', 18),
+        gt('back'),
+      ),
+      hero(gt('survey'), gt('surveyLead')),
+      h(
+        'form',
+        {
+          class: 'g-card g-stack g-survey',
+          onSubmit: async (e) => {
+            e.preventDefault();
+            if (!val.overall) {
+              err.textContent = gt('surveyNeedOverall');
+              err.hidden = false;
+              return;
+            }
+            const btn = e.target.querySelector('button[type=submit]');
+            btn.disabled = true;
+            try {
+              const res = await api(`r/${code}/survey`, {
+                method: 'PUT',
+                guest: token,
+                body: { overall: val.overall, clean: val.clean || null, staff: val.staff || null, comment: comment.value.trim(), lang: guestLang() },
+              });
+              survey = { ...survey, answer: res.answer };
+              notice = gt('surveyThanks');
+              screen = 'home';
+              await refresh(container);
+              window.scrollTo(0, 0); // le message de remerciement est en haut
+            } catch (ex) {
+              if (ex.code === 'stay_expired') return stayEnded();
+              err.textContent = gt('error');
+              err.hidden = false;
+              btn.disabled = false;
+            }
+          },
+        },
+        starRow('overall', gt('qOverall')),
+        starRow('clean', gt('qClean')),
+        starRow('staff', gt('qStaff')),
+        h('label', { class: 'g-survey-q' }, gt('surveyComment'), comment),
+        err,
+        h('button', { class: 'g-primary', type: 'submit' }, prev ? gt('surveyEdit') : gt('surveySend'), icon('arrow', 18)),
+      ),
     );
   }
 
@@ -1309,6 +1437,8 @@ function guestRoom(code, data) {
     if (screen === 'map') return quiet ? undefined : mapView(container);
     if (screen === 'book') return quiet && (bkPending || menuOpen) ? undefined : bookView(container);
     if (screen === 'info') return quiet ? undefined : infoView(container);
+    // Pendant l'enquête, un rafraîchissement effacerait les étoiles déjà choisies.
+    if (screen === 'survey') return quiet ? undefined : surveyView(container);
     if (screen === 'chat') {
       if (!quiet) return chatView(container);
       if (await fetchMessages()) renderThread();

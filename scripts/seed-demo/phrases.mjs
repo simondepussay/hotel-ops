@@ -215,3 +215,79 @@ export const COMMENTS = {
   consumption: ['冷蔵庫：ビール2本、お茶1本', 'ミネラルウォーター2本使用', 'ミニバー：おつまみ1つ'],
   room: ['窓の網戸が外れかけています。', 'テレビのリモコンの電池を交換しました。', '加湿器を貸し出し中。', '電球が1つ切れています。設備担当に連絡済み。'],
 };
+
+// Commentaires de l'enquête de fin de séjour, avec la note « séjour » qui va avec.
+export const SURVEY_COMMENTS = [
+  {
+    overall: 5,
+    text: p(
+      'スタッフの皆さんがとても親切でした。また来たいです。',
+      'The staff were so kind. We would love to come back.',
+      '工作人员非常亲切，我们还想再来。',
+      '직원분들이 정말 친절했어요. 꼭 다시 오고 싶어요.',
+      'Le personnel était très gentil. Nous reviendrons avec plaisir.',
+      'El personal fue muy amable. Nos encantaría volver.',
+      'Das Personal war sehr freundlich. Wir kommen gerne wieder.',
+    ),
+  },
+  {
+    overall: 5,
+    text: p(
+      'チャットで質問するとすぐに返事が来て、とても助かりました。',
+      'The chat was really helpful: we always got a quick answer.',
+      '聊天功能很有帮助，问题总能很快得到回复。',
+      '채팅으로 물어보면 바로 답이 와서 정말 편했어요.',
+      'Le chat nous a beaucoup aidés : la réponse arrivait toujours vite.',
+      'El chat nos ayudó mucho: siempre respondían rápido.',
+      'Der Chat war sehr hilfreich, die Antworten kamen immer schnell.',
+    ),
+  },
+  {
+    overall: 4,
+    text: p(
+      'お部屋はきれいでしたが、少し狭く感じました。',
+      'The room was clean, but a little small.',
+      '房间很干净，但是有点小。',
+      '객실은 깨끗했지만 조금 좁았어요.',
+      'La chambre était propre, mais un peu petite.',
+      'La habitación estaba limpia, pero era algo pequeña.',
+      'Das Zimmer war sauber, aber etwas klein.',
+    ),
+  },
+  {
+    overall: 4,
+    text: p(
+      '周辺のおすすめスポットの案内が役に立ちました。',
+      'The list of places nearby was very useful.',
+      '周边景点的介绍很有用。',
+      '주변 관광지 안내가 도움이 됐어요.',
+      'La liste des lieux à visiter autour était très utile.',
+      'La lista de lugares cercanos fue muy útil.',
+      'Die Liste der Sehenswürdigkeiten in der Nähe war sehr nützlich.',
+    ),
+  },
+  {
+    overall: 3,
+    text: p(
+      '朝食の時間がもう少し長いとうれしいです。',
+      'It would be nice if breakfast lasted a bit longer.',
+      '如果早餐时间能再长一点就好了。',
+      '아침 식사 시간이 조금 더 길면 좋겠어요.',
+      'Ce serait bien que le petit-déjeuner dure un peu plus longtemps.',
+      'Sería bueno que el desayuno durara un poco más.',
+      'Es wäre schön, wenn das Frühstück etwas länger ginge.',
+    ),
+  },
+  {
+    overall: 2,
+    text: p(
+      '夜、隣の部屋の音がうるさくてよく眠れませんでした。',
+      'The room next door was noisy at night and we could not sleep well.',
+      '晚上隔壁房间很吵，没睡好。',
+      '밤에 옆방 소리가 시끄러워서 잘 못 잤어요.',
+      'La chambre voisine était bruyante la nuit, nous avons mal dormi.',
+      'La habitación de al lado hacía ruido por la noche y no dormimos bien.',
+      'Das Nachbarzimmer war nachts laut, wir haben schlecht geschlafen.',
+    ),
+  },
+];

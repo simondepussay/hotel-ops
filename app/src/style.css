@@ -255,7 +255,7 @@ button:active { transform: scale(0.98); }
 .g-info { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--blue-700); }
 .g-info p { color: var(--blue-950); }
 
-.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day):not(.g-game-card) {
+.guest-mode .g-shell button:not(.g-kind):not(.g-primary):not(.g-chat-open):not(.g-back):not(.chat-toggle):not(.g-slot):not(.g-day):not(.g-game-card):not(.g-star) {
   font: inherit; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--blue-300); background: var(--white); color: var(--blue-800); cursor: pointer;
 }
 .g-primary {
@@ -682,7 +682,7 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .import-errors ul { margin: 6px 0 0; padding-left: 20px; }
 .plan-badge.arrive.urgent { background: #b3261e; color: #fff; }
 /* Tableau de bord des demandes */
-.segmented.stats-view { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.segmented.stats-view { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .segmented.stats-view button.active { border-color: var(--primary); background: #eaf1fc; }
 .stat-cards.three { grid-template-columns: repeat(3, 1fr); }
 .stat.warn .stat-value { color: #b3261e; }
@@ -714,3 +714,29 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .g-place-orig { font-size: 0.9rem; opacity: 0.8; }
 .g-place p { margin: 0; }
 .g-place-map { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; }
+
+/* Enquête de fin de séjour — client */
+.g-survey-first { border: 2px solid var(--bordeaux, #8a1c2b) !important; background: var(--bordeaux-50, #fbeff1); }
+.g-survey { gap: 18px; }
+.g-survey-q { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
+.g-survey-q legend { padding: 0; margin-bottom: 8px; }
+.g-survey-q textarea { font-weight: 400; }
+.g-stars { display: flex; gap: 6px; }
+.g-star { width: 48px; height: 48px; font-size: 30px; line-height: 1; border-radius: 12px; border: 1px solid var(--line, #d8dee6); background: #fff; color: #c9cfd8; cursor: pointer; }
+.g-star.on { color: #e0a100; border-color: #e0a100; background: #fff8e1; }
+.g-star:focus-visible { outline: 3px solid var(--blue-300, #8ab4e8); outline-offset: 2px; }
+
+/* Enquête de fin de séjour — résultats (統計 → アンケート) */
+.stat-cards.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 520px) { .stat-cards.four { grid-template-columns: 1fr 1fr; } }
+.sv-stars { color: #e0a100; letter-spacing: 1px; }
+.sv-answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sv-answer { display: flex; flex-direction: column; gap: 6px; }
+.sv-answer.low { border-left: 4px solid var(--danger); }
+.sv-answer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.sv-answer-head small, .sv-sub { color: var(--muted); }
+.sv-comment p { margin: 0; white-space: pre-wrap; }
+.sv-delete { align-self: flex-end; }
+.notice-info { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.sv-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sv-list-head h2 { margin: 0; }
