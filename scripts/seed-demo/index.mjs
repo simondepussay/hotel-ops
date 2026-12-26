@@ -347,10 +347,11 @@ async function seedHotel(H, staffHash) {
 
   // Demandes des clients : surtout traitées, les plus récentes encore ouvertes.
   const requests = [];
-  const addRequest = (room, tpl, ts, open) => {
-    const lang = room.guestLang || 'ja';
+  const addRequest = (room, tpl, ts, open, lang = room.guestLang || 'ja') => {
     const text = tpl.text ? tpl.text[lang] : '';
     const doneBy = open ? '' : R.pick(staff).name;
+    // Temps de réponse : souvent 5 à 20 min, parfois plus long (tableau de bord des demandes).
+    const respMin = R.chance(0.8) ? R.int(4, 20) : R.int(21, 75);
     requests.push({
       partitionKey: H.id,
       rowKey: recentKey(ts, R.salt()),
@@ -364,8 +365,20 @@ async function seedHotel(H, staffHash) {
       status: open ? 'open' : 'done',
       at: iso(ts),
       doneBy,
+      doneAt: open ? '' : iso(Math.min(ts + respMin * MIN, NOW)),
     });
   };
+  // 45 jours d'historique pour le tableau de bord : plus de demandes le soir (après l'arrivée) et le matin.
+  const HOUR_WEIGHTS = [[7, 3], [8, 5], [9, 3], [10, 2], [11, 1], [13, 1], [15, 2], [16, 3], [17, 4], [18, 5], [19, 6], [20, 7], [21, 6], [22, 4], [23, 2]];
+  const KIND_WEIGHTS = [[0, 40], [1, 25], [2, 15], [3, 12], [4, 8]]; // index dans REQUESTS
+  for (let d = 45; d >= 1; d--) {
+    const n = Math.round(rooms.length * (0.05 + R.int(0, 6) / 100));
+    for (let i = 0; i < n; i++) {
+      const room = R.pick(rooms);
+      const tpl = REQUESTS[Math.min(R.weighted(KIND_WEIGHTS), REQUESTS.length - 1)];
+      addRequest({ ...room, stayId: '' }, tpl, jst(d, R.weighted(HOUR_WEIGHTS), R.int(0, 59)), false, R.weighted(GUEST_LANG_WEIGHTS));
+    }
+  }
   for (const room of occupied) {
     if (room === showRoom) continue;
     if (!R.chance(0.35)) continue;

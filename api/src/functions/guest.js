@@ -24,6 +24,7 @@ function publicRequest(r) {
     status: r.status,
     at: r.at,
     doneBy: r.doneBy || null,
+    doneAt: r.doneAt || null,
   };
 }
 
@@ -114,6 +115,7 @@ route('hotel-requests-update', ['PATCH'], 'hotels/{hotelId}/requests/{id}', asyn
     rowKey: req.rowKey,
     status,
     doneBy: status === 'done' ? user.name || user.sub : '',
+    doneAt: status === 'done' ? new Date().toISOString() : '', // pour le temps de réponse (tableau de bord)
   });
   await publish(hotelGroup(hotel.rowKey), { type: 'request' }, context.log);
   await publish(stayGroup(req.stayId), { type: 'request' }, context.log);
