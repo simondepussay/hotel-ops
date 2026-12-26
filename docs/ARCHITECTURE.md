@@ -150,6 +150,14 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
 - Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
 
+## Photos dans le chat et les demandes
+
+- Le client peut joindre une photo à un message du chat ou à une demande (surtout « 不具合 ») ; la réception peut en envoyer une dans le chat. Un message peut être une photo seule.
+- La photo est réduite dans le navigateur (1280 px, JPEG) avant l'envoi, comme pour les objets trouvés (`app/src/photos.js`, commun à tous les écrans).
+- Rangement : Blob `photos`, sous `{hotelId}/stay/{stayId}/` (`msg-…` pour le chat, `req-…` pour une demande). Les photos ne sont jamais publiques : `r/{code}/messages/{id}/photo` (client du séjour ou réception), `r/{code}/requests/{id}/photo` (client du séjour), `hotels/{id}/requests/{id}/photo` (staff avec le droit `requests`).
+- **Au départ (check-out), toutes les photos du séjour sont effacées**, comme le chat (APPI) ; les demandes restent pour les statistiques, sans photo.
+- Une demande « 不具合 » transformée en panne : sa photo est **copiée** dans la panne, qui la garde après le départ du client.
+
 ## Pannes (修理)
 
 - Onglet « 修理 » pour tout le staff (droit `clean`) : signaler une panne avec photo, description, chambre ou lieu (`POST hotels/{id}/repairs`). Les photos sont privées, comme les objets trouvés (`repairs/{id}/photo`).

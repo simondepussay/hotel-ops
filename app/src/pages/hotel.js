@@ -18,6 +18,7 @@ import { planBadges, importPanel } from './arrivals.js';
 import { drawRequestStats } from './hotel-reqstats.js';
 import { drawSurveyStats } from './hotel-survey.js';
 import { crowdPanel, crowdSettings } from './crowd.js';
+import { thumb, loadPhoto } from '../photos.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -495,6 +496,7 @@ export async function hotelPage(hotelId) {
           h('strong', { class: 'request-room' }, `${t('room')} ${r.roomNumber}`),
           h('span', { class: 'request-kind' }, icon(KIND_ICONS[r.kind] || 'chat', 18), kindLabel(r.kind, lang)),
           r.text ? requestText(r) : null,
+          r.hasPhoto ? thumb(() => loadPhoto(`hotels/${hotelId}/requests/${r.id}/photo`, { 'x-hotel-token': session.token || '' }), { alt: kindLabel(r.kind, lang), cls: 'request-photo' }) : null,
           h('small', null, ago(r.at), r.doneBy ? ` · ${r.doneBy}` : ''),
           // Un « 不具合 » signalé par un client devient une panne suivie, d'un bouton.
           r.kind === 'problem' && can(data.me, 'clean')

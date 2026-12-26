@@ -3,6 +3,7 @@
 // avec un bouton pour voir le texte d'origine.
 import { h } from './dom.js';
 import { icon } from './icons.js';
+import { thumb } from './photos.js';
 
 /**
  * @param messages  liste renvoyée par l'API
@@ -10,8 +11,9 @@ import { icon } from './icons.js';
  * @param viewLang  langue de la personne qui lit
  * @param labels    { original, translation, empty, staff, guest }
  * @param time      fonction qui formate l'heure
+ * @param photo     (m) => Promise<adresse blob:> pour un message avec photo
  */
-export function chatThread(messages, { me, viewLang, labels, time }) {
+export function chatThread(messages, { me, viewLang, labels, time, photo }) {
   if (!messages.length) return h('p', { class: 'chat-empty' }, labels.empty);
   return h(
     'ol',
@@ -42,7 +44,13 @@ export function chatThread(messages, { me, viewLang, labels, time }) {
       return h(
         'li',
         { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') },
-        h('div', { class: 'chat-bubble' }, textEl, toggle),
+        h(
+          'div',
+          { class: 'chat-bubble' + (m.hasPhoto ? ' with-photo' : '') },
+          m.hasPhoto && photo ? thumb(() => photo(m), { alt: labels.photo || '', cls: 'chat-photo', size: 32 }) : null,
+          m.text ? textEl : null,
+          m.text ? toggle : null,
+        ),
         h('small', { class: 'chat-meta' }, mine ? time(m.at) : `${who} · ${time(m.at)}`),
       );
     }),

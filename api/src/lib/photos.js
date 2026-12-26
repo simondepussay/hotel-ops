@@ -55,3 +55,26 @@ export async function deletePhoto(name) {
   const c = await container();
   await c.getBlockBlobClient(name).deleteIfExists();
 }
+
+/** Efface toutes les photos dont le nom commence par `prefix` (ex. celles d'un séjour, au départ). */
+export async function deletePrefix(prefix) {
+  if (!prefix) return 0;
+  const c = await container();
+  let n = 0;
+  for await (const b of c.listBlobsFlat({ prefix })) {
+    await c.getBlockBlobClient(b.name).deleteIfExists();
+    n++;
+  }
+  return n;
+}
+
+/** Copie une photo sous un autre nom (ex. la photo d'une demande reprise dans une panne). */
+export async function copyPhoto(from, to) {
+  const { buf, type } = await readPhoto(from);
+  const c = await container();
+  await c.getBlockBlobClient(to).uploadData(buf, { blobHTTPHeaders: { blobContentType: type } });
+  return to;
+}
+
+// Photos d'un séjour (chat et demandes du client) : effacées au départ, comme le chat (APPI).
+export const stayPhotoPrefix = (hotelId, stayId) => `${hotelId}/stay/${stayId}/`;

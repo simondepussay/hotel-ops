@@ -5,6 +5,7 @@ import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, clientUrl, hotelGroup, stayGroup, guestsGroup } from '../lib/realtime.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
+import { savePhoto, readPhoto, stayPhotoPrefix } from '../lib/photos.js';
 
 export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de'];
 
@@ -19,6 +20,7 @@ function publicRequest(r) {
     roomNumber: r.roomNumber,
     kind: r.kind,
     text: r.text,
+    hasPhoto: !!r.photo,
     lang: r.lang,
     tr: r.tr ? JSON.parse(r.tr) : {},
     status: r.status,
@@ -50,6 +52,30 @@ route('guest-join', ['POST'], 'r/{code}/join', async ({ params, body }) => {
   return { token };
 });
 
+async function sendPhoto(photo) {
+  if (!photo) throw new HttpError(404, 'not_found');
+  const { buf, type } = await readPhoto(photo);
+  return { raw: { status: 200, body: buf, headers: { 'content-type': type, 'cache-control': 'private, max-age=86400' } } };
+}
+
+// Photo d'une demande : pour le client du séjour…
+route('guest-request-photo', ['GET'], 'r/{code}/requests/{id}/photo', async ({ request, params }) => {
+  const { hotel, stayId } = await guestStay(request, params.code);
+  const r = await get('requests', hotel.rowKey, params.id);
+  if (!r || r.stayId !== stayId) throw new HttpError(404, 'not_found');
+  return sendPhoto(r.photo);
+});
+
+// … et pour le staff qui voit les demandes.
+route('hotel-request-photo', ['GET'], 'hotels/{hotelId}/requests/{id}/photo', async ({ request, params }) => {
+  const user = await requireUser(request);
+  const hotel = await loadHotel(params.hotelId, user);
+  requireRight(user, 'requests');
+  const r = await get('requests', hotel.rowKey, params.id);
+  if (!r) throw new HttpError(404, 'not_found');
+  return sendPhoto(r.photo);
+});
+
 // Demandes du séjour en cours (vue client).
 route('guest-requests-list', ['GET'], 'r/{code}/requests', async ({ request, params }) => {
   const { hotel, stayId } = await guestStay(request, params.code);
@@ -65,9 +91,12 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
   const lang = GUEST_LANGS.includes(body.lang) ? body.lang : '';
   // Le texte libre est traduit pour le staff (japonais, anglais, français).
   const { from, tr } = await translate(text, STAFF_LANGS, { log: context.log });
+  const rowKey = recentKey();
   const req = {
     partitionKey: hotel.rowKey,
-    rowKey: recentKey(),
+    rowKey,
+    // Photo facultative (surtout pour un « 不具合 ») : rangée avec le séjour, effacée au départ.
+    photo: body.photo ? await savePhoto(`${stayPhotoPrefix(hotel.rowKey, stayId)}req-${rowKey}`, body.photo) : '',
     roomId: room.rowKey,
     roomNumber: room.number,
     stayId,
@@ -85,7 +114,7 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
     'requests',
     (l) => ({
       title: `${pushText(l).room(room.number)} · ${pushText(l).kinds[kind]}`,
-      body: text ? inLang(l, text, from, tr) : pushText(l).request,
+      body: text ? inLang(l, text, from, tr) : req.photo ? pushText(l).photo : pushText(l).request,
       url: `/r/${String(params.code).toUpperCase()}`,
       tag: `request-${req.rowKey}`,
     }),

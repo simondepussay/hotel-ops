@@ -2,13 +2,14 @@
 // Chaque message est traduit à l'envoi : celui du client dans les langues du staff (ja, en, fr),
 // celui du staff dans la langue du client. Les deux côtés voient aussi le texte d'origine.
 import { route, need, str, HttpError } from '../lib/http.js';
-import { list, merge, insert, timeKey } from '../lib/db.js';
+import { list, merge, insert, get, timeKey } from '../lib/db.js';
 import { currentUser, canAccessHotel, requireRight } from '../lib/auth.js';
 import { roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { GUEST_LANGS } from './guest.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
+import { savePhoto, readPhoto, stayPhotoPrefix } from '../lib/photos.js';
 
 // Le même chemin sert au client (jeton séjour) et au staff (jeton de compte).
 async function chatAccess(request, code) {
@@ -32,6 +33,7 @@ function publicMessage(m) {
     from: m.from,
     byName: m.byName || null,
     text: m.text,
+    hasPhoto: !!m.photo,
     lang: m.lang || null,
     tr: m.tr ? JSON.parse(m.tr) : {},
     at: m.at,
@@ -51,18 +53,21 @@ route('chat-list', ['GET'], 'r/{code}/messages', async ({ request, context, para
 
 route('chat-send', ['POST'], 'r/{code}/messages', async ({ request, context, params, body }) => {
   const { who, user, room, hotel, stayId } = await chatAccess(request, params.code);
-  const text = str(need(body.text), 1000);
-  if (!text) throw new HttpError(400, 'bad_request');
+  // Un message peut être une photo seule (ce qui est cassé, ce qu'on cherche…), un texte, ou les deux.
+  const text = str(body.text, 1000);
+  if (!text && !body.photo) throw new HttpError(400, 'bad_request');
 
   const declared = GUEST_LANGS.includes(body.lang) ? body.lang : null;
   const guestLang = (who === 'guest' ? declared : null) || room.guestLang || 'en';
   // Translator détecte la langue réellement écrite ; on traduit vers les langues de l'autre côté.
   const targets = who === 'guest' ? STAFF_LANGS : [guestLang, ...STAFF_LANGS];
-  const { from, tr } = await translate(text, targets, { log: context.log });
+  const { from, tr } = text ? await translate(text, targets, { log: context.log }) : { from: null, tr: {} };
 
+  const rowKey = timeKey();
   const msg = {
     partitionKey: stayId,
-    rowKey: timeKey(),
+    rowKey,
+    photo: body.photo ? await savePhoto(`${stayPhotoPrefix(hotel.rowKey, stayId)}msg-${rowKey}`, body.photo) : '',
     from: who,
     byName: who === 'staff' ? user.name || user.sub : '',
     text,
@@ -91,7 +96,7 @@ route('chat-send', ['POST'], 'r/{code}/messages', async ({ request, context, par
       'front', // le chat n'est visible qu'avec le droit « front »
       (l) => ({
         title: `${pushText(l).room(room.number)} · ${pushText(l).message}`,
-        body: inLang(l, text, msg.lang, tr).slice(0, 180),
+        body: text ? inLang(l, text, msg.lang, tr).slice(0, 180) : pushText(l).photo,
         url: `/r/${String(params.code).toUpperCase()}`,
         tag: `chat-${room.rowKey}`, // un seul bandeau par chambre : le dernier message remplace le précédent
       }),
@@ -99,4 +104,13 @@ route('chat-send', ['POST'], 'r/{code}/messages', async ({ request, context, par
     );
   }
   return { message: publicMessage(msg) };
+});
+
+// Photo d'un message, pour le client du séjour ou le staff de la réception.
+route('chat-photo', ['GET'], 'r/{code}/messages/{id}/photo', async ({ request, params }) => {
+  const { stayId } = await chatAccess(request, params.code);
+  const msg = await get('messages', stayId, params.id);
+  if (!msg?.photo) throw new HttpError(404, 'not_found');
+  const { buf, type } = await readPhoto(msg.photo);
+  return { raw: { status: 200, body: buf, headers: { 'content-type': type, 'cache-control': 'private, max-age=86400' } } };
 });
