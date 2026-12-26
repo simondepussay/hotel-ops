@@ -6,7 +6,7 @@ import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
-import { translate } from '../lib/translate.js';
+import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 
 export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin'];
@@ -32,11 +32,11 @@ function readPlaces(raw) {
 }
 
 // Traduit la phrase de chaque lieu (une requête par lieu, en parallèle). tr = { en: { text }, … }.
-async function translatePlaces(places, log) {
+async function translatePlaces(places, log, glossary) {
   return Promise.all(
     places.map(async (p) => {
       if (!p.text) return { ...p, lang: null, tr: {} };
-      const x = await translate(protectCodes(p.text), GUEST_LANGS, { log });
+      const x = await translate(protectCodes(p.text), GUEST_LANGS, { log, glossary });
       const tr = {};
       for (const l of GUEST_LANGS) if (l !== x.from && x.tr[l]) tr[l] = { text: x.tr[l] };
       return { ...p, lang: x.from || null, tr };
@@ -75,10 +75,10 @@ function protectCodes(text) {
 
 // Traduit le titre et le texte dans les langues des clients.
 // Renvoie { lang, tr } avec tr = { en: { title, text }, fr: { … }, … }.
-export async function translateInfo(title, text, log) {
+export async function translateInfo(title, text, log, glossary) {
   const [t, x] = await Promise.all([
-    translate(protectCodes(title), GUEST_LANGS, { log }),
-    text ? translate(protectCodes(text), GUEST_LANGS, { log }) : { from: null, tr: {} },
+    translate(protectCodes(title), GUEST_LANGS, { log, glossary }),
+    text ? translate(protectCodes(text), GUEST_LANGS, { log, glossary }) : { from: null, tr: {} },
   ]);
   // La langue du texte est la plus fiable (un titre court comme « Wi-Fi » se détecte mal).
   const lang = x.from || t.from || null;
@@ -114,7 +114,7 @@ route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, contex
   const existing = await list('hotelinfo', hotel.rowKey);
   if (existing.length >= MAX_ITEMS) throw new HttpError(400, 'too_many_items');
   const { places, ...fields } = readFields(body);
-  const [{ lang, tr }, placesTr] = await Promise.all([translateInfo(fields.title, fields.text, context.log), translatePlaces(places || [], context.log)]);
+  const [{ lang, tr }, placesTr] = await Promise.all([translateInfo(fields.title, fields.text, context.log, glossaryOf(hotel)), translatePlaces(places || [], context.log, glossaryOf(hotel))]);
   const item = {
     partitionKey: hotel.rowKey,
     rowKey: newId('i'),
@@ -142,11 +142,11 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
     // Lieux : on garde les traductions si les noms et les phrases n'ont pas changé (minutes ou lien seulement).
     const old = current.places ? JSON.parse(current.places) : [];
     patch.places = JSON.stringify(
-      samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log),
+      samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log, glossaryOf(hotel)),
     );
   }
   if (fields.title !== current.title || fields.text !== (current.text || '')) {
-    const { lang, tr } = await translateInfo(fields.title, fields.text, context.log);
+    const { lang, tr } = await translateInfo(fields.title, fields.text, context.log, glossaryOf(hotel));
     patch.lang = lang || '';
     patch.tr = JSON.stringify(tr);
   }

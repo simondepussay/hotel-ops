@@ -150,6 +150,17 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
 - Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
 
+## Dictionnaire de noms propres (traduction)
+
+- Réglage du director (設定) : jusqu'à 40 noms à ne pas traduire mot à mot (nom de l'hôtel, d'un bain, d'un plat, d'un lieu proche), avec une forme en alphabet latin facultative. Stocké dans `hotels.glossary` (JSON `[{ term, latin? }]`).
+- `lib/translate.js` balise ces noms pour Translator (dictionnaire dynamique `<mstrans:dictionary>`) dans **toutes** les traductions de l'hôtel : chat, demandes, annonces, enquête, infos, lieux des alentours, installations, carte.
+  - japonais, chinois simplifié et traditionnel : le nom d'origine est gardé ;
+  - autres langues : la forme latine (ou le nom d'origine s'il n'y en a pas) ;
+  - la forme latine écrite par un client redevient le nom d'origine pour le staff.
+- Quand les formes diffèrent selon la langue, Translator est appelé deux fois (langues en kanji, autres langues), seulement si le texte contient un nom du dictionnaire.
+- `POST hotels/{id}/glossary-test` (director) : essai d'une phrase avec le dictionnaire en cours d'édition (anglais, chinois traditionnel, coréen).
+- Vaut pour les textes traduits ensuite : les traductions déjà enregistrées ne sont pas refaites.
+
 ## Photos dans le chat et les demandes
 
 - Le client peut joindre une photo à un message du chat ou à une demande (surtout « 不具合 ») ; la réception peut en envoyer une dans le chat. Un message peut être une photo seule.

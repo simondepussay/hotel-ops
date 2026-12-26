@@ -1,3 +1,4 @@
+import { glossaryOf, cleanGlossary, translate, GLOSSARY_MAX } from '../lib/translate.js';
 import { setPlaces } from '../lib/crowd.js';
 import { announceCrowd } from './crowd.js';
 import { route, need, str, HttpError } from '../lib/http.js';
@@ -59,6 +60,8 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
   if (body.inspection !== undefined) patch.inspection = !!body.inspection;
   if (body.survey !== undefined) patch.survey = !!body.survey;
+  // Noms propres de l'hôtel pour la traduction (voir lib/translate.js). Valent pour les textes traduits ensuite.
+  if (body.glossary !== undefined) patch.glossary = JSON.stringify(cleanGlossary(body.glossary));
   if (body.crowdPlaces !== undefined) patch.crowd = JSON.stringify(setPlaces(hotel, body.crowdPlaces));
   // Un champ vide efface le numéro ; un numéro mal formé est refusé plutôt qu'enregistré en silence.
   if (body.phone !== undefined) {
@@ -72,7 +75,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   // La carte passe par le même contrôle que PUT hotels/{id}/map (functions/map.js).
   if (body.plan !== undefined) {
     const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));
-    patch.plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
+    patch.plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log, glossaryOf(hotel));
   }
   await merge('hotels', patch);
   if (patch.crowd !== undefined) await announceCrowd(hotel.rowKey, context.log);
@@ -135,4 +138,16 @@ route('staff-update', ['PATCH'], 'hotels/{hotelId}/staff/{username}', async ({ r
   }
   await merge('users', patch);
   return { ok: true, job: patch.job || jobOf(target) };
+});
+
+// Essai du dictionnaire : le director écrit une phrase et voit ce que reçoivent un client anglais
+// et un client taïwanais, avec le dictionnaire en cours d'édition (pas encore enregistré).
+route('glossary-test', ['POST'], 'hotels/{hotelId}/glossary-test', async ({ request, context, params, body }) => {
+  const user = await requireUser(request, 'director');
+  await loadHotel(params.hotelId, user);
+  const text = str(need(body.text), 300);
+  if (!text) throw new HttpError(400, 'bad_request');
+  const glossary = cleanGlossary(body.glossary);
+  const { from, tr } = await translate(text, ['en', 'zh-Hant', 'ko'], { log: context.log, glossary });
+  return { from, tr, max: GLOSSARY_MAX };
 });

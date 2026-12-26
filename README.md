@@ -22,6 +22,8 @@ Les **pannes** se signalent avec une photo (onglet 修理) et se suivent jusqu'�
 
 Le client peut **joindre une photo** à un message ou à une demande (ce qui est cassé, ce qu'il cherche), et la réception peut en envoyer une dans le chat. Les photos d'un séjour sont effacées au départ du client.
 
+Un **dictionnaire de noms propres** (réglage du director) évite que la traduction automatique change le nom de l'hôtel, d'un bain ou d'un lieu (« 湯けむり橋 » devenait « steaming bridge ») : nom d'origine en japonais et en chinois, forme latine dans les autres langues. Un essai montre le résultat avant d'enregistrer.
+
 Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
 
 En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.

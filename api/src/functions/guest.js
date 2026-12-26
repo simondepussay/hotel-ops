@@ -2,7 +2,7 @@ import { route, need, str, HttpError } from '../lib/http.js';
 import { list, merge, insert, get, recentKey } from '../lib/db.js';
 import { makeToken, requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
-import { translate, STAFF_LANGS } from '../lib/translate.js';
+import { translate, STAFF_LANGS, glossaryOf } from '../lib/translate.js';
 import { publish, clientUrl, hotelGroup, stayGroup, guestsGroup } from '../lib/realtime.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
 import { savePhoto, readPhoto, stayPhotoPrefix } from '../lib/photos.js';
@@ -90,7 +90,7 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
   if (kind === 'other') need(text);
   const lang = GUEST_LANGS.includes(body.lang) ? body.lang : '';
   // Le texte libre est traduit pour le staff (japonais, anglais, français).
-  const { from, tr } = await translate(text, STAFF_LANGS, { log: context.log });
+  const { from, tr } = await translate(text, STAFF_LANGS, { log: context.log, glossary: glossaryOf(hotel) });
   const rowKey = recentKey();
   const req = {
     partitionKey: hotel.rowKey,
