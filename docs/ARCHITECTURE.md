@@ -18,7 +18,7 @@ Chaque compte staff a un **métier** (`job`), choisi par le director à la créa
 |---|---|:-:|:-:|:-:|
 | `clean` | changer l'état du ménage, commenter une chambre | ✓ | ✓ | ✓ |
 | `requests` | voir et traiter les demandes des clients | ✓ | ✓ | ✓ |
-| `front` | arrivée / départ, code séjour, chat, réservations | ✓ | | ✓ |
+| `front` | arrivée / départ, code séjour, chat, réservations, annonces d'urgence | ✓ | | ✓ |
 | `manage` | modifier infos, installations et carte, voir les statistiques | | | ✓ |
 
 - Le director a tous les droits. Créer des chambres, gérer l'équipe et les réglages de l'hôtel restent réservés au director.
@@ -110,6 +110,16 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Contrairement aux infos, ces numéros sont visibles **avant** le code séjour (`GET r/{code}` les renvoie dans `hotel`) : un client qui n'a pas son code doit pouvoir joindre la réception, et ce numéro est public.
 - Le bouton du portable est un lien `tel:` (les séparateurs sont retirés). Le numéro interne est affiché en grand, parce que beaucoup de touristes ont une carte SIM sans appels.
 
+## Annonces d'urgence
+
+- La réception (droit `front`) envoie une annonce à **tous les clients de l'hôtel** : séisme, incendie, évacuation, coupure d'électricité ou d'eau, ou « autre ». Bouton en haut de l'onglet « 客室 », puis confirmation.
+- Le **titre et la consigne type** de chaque sorte sont écrits à l'avance dans les 8 langues (`alertT_*`, `alertB_*` dans `app/src/i18n/guest.js`). L'annonce reste donc lisible même si Translator ne répond pas. Seul le message ajouté par le staff (point de rassemblement, durée…) est traduit, une fois, à l'envoi. Pour « autre », ce message est obligatoire (`alert_text_needed`).
+- **Une seule annonce à la fois**, rangée sur l'hôtel (champ `alert`, JSON). `PUT hotels/{id}/alert` la crée ou la remplace, `DELETE hotels/{id}/alert` la termine. Le ménage voit l'annonce, mais ne peut ni l'envoyer ni la terminer.
+- Le client la voit **en haut de chaque écran, même avant le code séjour** (`GET r/{code}` la renvoie dans `hotel.alert`, sans le nom de l'employé) : en cas d'incendie, un client sans code doit être prévenu aussi. Une nouvelle annonce fait vibrer le téléphone.
+- Le staff voit un bandeau rouge sur tous les onglets tant qu'elle est en cours, avec « 終了する ».
+- Temps réel : signal `alert` aux groupes `hotel.<id>` et `guests.<id>`. Sans Web PubSub, ou sur l'écran d'avant le code (pas de connexion), la page client relit l'annonce toutes les 20 secondes.
+- Limite assumée : seuls les clients qui ont la page ouverte (ou qui la rouvrent) la voient. Ce n'est pas une alarme incendie, ni une notification push.
+
 ## Réservation de créneaux
 
 - Le director crée les **installations réservables** (bain privé 貸切風呂, activité…) à partir de modèles déjà remplis : horaires, durée d'un créneau, places par créneau. Le nom et la description sont traduits à l'enregistrement, comme les infos de l'hôtel (20 installations au maximum).
@@ -138,10 +148,11 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 ## Temps réel
 
-- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
-- Deux types de groupes :
+- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `alert`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
+- Trois types de groupes :
   - `hotel.<id>` pour le staff de l'hôtel ;
-  - `stay.<id>` pour le client d'un séjour.
+  - `stay.<id>` pour le client d'un séjour ;
+  - `guests.<id>` pour tous les clients connectés de l'hôtel (annonces d'urgence).
 - Le jeton WebSocket donné au navigateur n'a **aucun droit** d'envoi ni de changement de groupe : il écoute seulement.
 - Il expire après 2 h. La page se reconnecte alors toute seule, et aussi au retour sur l'onglet.
 - Si Web PubSub n'est pas configuré, les pages se rafraîchissent toutes les 15 à 20 secondes.

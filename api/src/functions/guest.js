@@ -3,7 +3,7 @@ import { list, merge, insert, get, recentKey } from '../lib/db.js';
 import { makeToken, requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
-import { publish, clientUrl, hotelGroup, stayGroup } from '../lib/realtime.js';
+import { publish, clientUrl, hotelGroup, stayGroup, guestsGroup } from '../lib/realtime.js';
 
 export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de'];
 
@@ -110,8 +110,8 @@ route('hotel-requests-update', ['PATCH'], 'hotels/{hotelId}/requests/{id}', asyn
 
 // Adresses WebSocket (Web PubSub). `url` vaut null si le temps réel n'est pas configuré.
 route('guest-live', ['GET'], 'r/{code}/live', async ({ request, params }) => {
-  const { stayId } = await guestStay(request, params.code);
-  return { url: await clientUrl(`guest-${stayId}`, [stayGroup(stayId)]) };
+  const { stayId, hotel } = await guestStay(request, params.code);
+  return { url: await clientUrl(`guest-${stayId}`, [stayGroup(stayId), guestsGroup(hotel.rowKey)]) };
 });
 
 route('hotel-live', ['GET'], 'hotels/{hotelId}/live', async ({ request, params }) => {

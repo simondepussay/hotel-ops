@@ -583,3 +583,36 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .g-game-card:focus-visible { outline: 3px solid var(--bordeaux); outline-offset: 2px; }
 .g-game-win { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .g-game-card { transition: none; } .g-game-card.shown { transform: none; } }
+
+/* Annonce d'urgence (staff) : bandeau rouge sur tous les onglets, formulaire d'envoi */
+.alert-slot { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+.alert-slot:empty { display: none; }
+.alert-live { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--danger); color: #fff; }
+.alert-live > svg { flex: none; margin-top: 2px; }
+.alert-live-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.alert-live-main strong { font-size: 1.2rem; }
+.alert-live-main p { margin: 4px 0; }
+.alert-live-main small { color: inherit; opacity: 0.9; }
+.alert-live-main .error { color: #fff; }
+.alert-end { flex: none; background: #fff; color: var(--danger); }
+.alert-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px; border: 2px solid var(--danger); border-radius: 999px; background: none; color: var(--danger); font-weight: 700; }
+.alert-form { margin-top: 12px; border: 2px solid var(--danger); display: flex; flex-direction: column; gap: 10px; }
+.alert-form h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--danger); font-size: 1.15rem; }
+.alert-lead { margin: 0; color: var(--muted, #666); font-size: 0.95rem; }
+.alert-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.alert-kind { padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); font-weight: 700; }
+.alert-kind[aria-pressed='true'] { border-color: var(--danger); background: var(--danger); color: #fff; }
+.alert-preview { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #7a1d14; }
+.alert-preview:empty { display: none; }
+.alert-actions { display: flex; gap: 10px; }
+.alert-actions .btn-big { min-height: 52px; }
+.alert-actions .btn-big:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Annonce d'urgence (client) : en haut de chaque écran, avant même le code séjour */
+.g-alert { display: flex; gap: 12px; margin: 12px auto 0; max-width: 560px; width: calc(100% - 32px); padding: 16px; border-radius: 16px; background: #b42318; color: #fff; box-shadow: 0 6px 20px rgba(180, 35, 24, 0.35); position: relative; z-index: 2; }
+.g-alert > svg { flex: none; margin-top: 2px; }
+.g-alert-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.g-alert-main small { color: inherit; font-weight: 700; letter-spacing: 0.04em; opacity: 0.9; }
+.g-alert-main strong { font-size: 1.3rem; line-height: 1.25; }
+.g-alert-main p { margin: 0; line-height: 1.5; }
+.g-alert-extra { padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.35); font-weight: 600; }

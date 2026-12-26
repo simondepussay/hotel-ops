@@ -1,6 +1,6 @@
 import { h, fill, mount, formData, store } from '../dom.js';
 import { t, errText, ago, lang } from '../i18n/staff.js';
-import { kindLabel } from '../i18n/guest.js';
+import { kindLabel, alertTexts } from '../i18n/guest.js';
 import { icon } from '../icons.js';
 import { KIND_ICONS } from './room.js';
 import { api, session } from '../api.js';
@@ -23,6 +23,8 @@ export async function hotelPage(hotelId) {
   let timer = null;
   let conn = null; // connexion temps réel, ouverte après le premier chargement
   let reloadBookings = null; // recharge l'onglet Réservations quand il est affiché
+  let alertFormOpen = false; // formulaire d'annonce d'urgence ouvert
+  const alertSlot = h('div', { class: 'alert-slot' }); // annonce en cours, ou bouton pour en envoyer une
 
   const body = h('section', { class: 'page' });
 
@@ -67,8 +69,10 @@ export async function hotelPage(hotelId) {
           h('button', { class: 'tab' + (tab === k ? ' active' : ''), onClick: () => setTab(k) }, icon(ic, 20), h('span', null, label)),
         ),
       ),
+      alertSlot,
       body,
     );
+    renderAlert();
     clearInterval(timer);
     reloadBookings = null;
     if (tab === 'rooms') drawRooms();
@@ -89,6 +93,117 @@ export async function hotelPage(hotelId) {
     } else if (tab === 'stats') drawStats();
     else if (tab === 'team') drawTeam();
     else drawSettings();
+  }
+
+  // --- Annonce d'urgence : bandeau rouge sur tous les onglets tant qu'elle est en cours ;
+  // sinon, pour la réception, un bouton en haut de l'onglet Chambres. ---
+  const KINDS = ['earthquake', 'fire', 'evacuate', 'outage', 'other'];
+  const clock = (iso) => new Date(iso).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+
+  function renderAlert() {
+    fill(alertSlot, alertPanel());
+  }
+
+  function alertPanel() {
+    const a = data.hotel.alert;
+    const canSend = can(data.me, 'front');
+    if (a) {
+      const x = alertTexts(a, lang);
+      const msg = h('p', { class: 'error', hidden: true });
+      return h(
+        'div',
+        { class: 'alert-live', role: 'alert' },
+        icon('warning', 24),
+        h(
+          'div',
+          { class: 'alert-live-main' },
+          h('small', null, t('alertActive')),
+          h('strong', null, x.title),
+          x.extra ? h('p', { lang: x.extraLang }, x.extra) : null,
+          h('small', null, `${a.by} · ${clock(a.at)}`),
+          msg,
+        ),
+        canSend
+          ? h(
+              'button',
+              {
+                class: 'btn-small alert-end',
+                onClick: async () => {
+                  if (!confirm(t('alertEndConfirm'))) return;
+                  try {
+                    await api(`hotels/${hotelId}/alert`, { method: 'DELETE' });
+                    data.hotel.alert = null;
+                    renderAlert();
+                  } catch (e) {
+                    showError(msg, errText(e));
+                  }
+                },
+              },
+              t('alertEnd'),
+            )
+          : null,
+      );
+    }
+    if (!canSend || tab !== 'rooms') return null;
+    if (!alertFormOpen) {
+      return h('button', { class: 'alert-open', onClick: () => ((alertFormOpen = true), renderAlert()) }, icon('warning', 18), t('alertSend'));
+    }
+    let kind = null;
+    const msg = h('p', { class: 'error', hidden: true });
+    const text = h('textarea', { name: 'text', rows: 2, maxlength: 400, placeholder: t('alertExtra') });
+    const preview = h('p', { class: 'alert-preview' });
+    const send = h('button', { class: 'btn-big btn-danger', type: 'submit', disabled: true }, icon('warning', 18), t('alertDo'));
+    const kindNames = t('alertKinds').split('|');
+    const chips = KINDS.map((k, i) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'alert-kind',
+          'aria-pressed': 'false',
+          onClick: (e) => {
+            kind = k;
+            chips.forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget)));
+            // Aperçu de la consigne type, dans la langue du staff (le client la lit dans la sienne).
+            preview.textContent = alertTexts({ kind: k }, lang).body;
+            send.disabled = false;
+          },
+        },
+        kindNames[i],
+      ),
+    );
+    return h(
+      'form',
+      {
+        class: 'card alert-form',
+        onSubmit: async (e) => {
+          e.preventDefault();
+          if (!kind || !confirm(t('alertConfirm'))) return;
+          send.disabled = true;
+          try {
+            const res = await api(`hotels/${hotelId}/alert`, { method: 'PUT', body: { kind, text: text.value } });
+            data.hotel.alert = res.alert;
+            alertFormOpen = false;
+            renderAlert();
+          } catch (err) {
+            send.disabled = false;
+            showError(msg, errText(err));
+          }
+        },
+      },
+      h('h2', null, icon('warning', 20), t('alertSend')),
+      h('p', { class: 'alert-lead' }, t('alertSendLead')),
+      h('div', { class: 'alert-kinds' }, chips),
+      preview,
+      text,
+      msg,
+      h(
+        'div',
+        { class: 'alert-actions' },
+        h('button', { class: 'btn-big btn-neutral', type: 'button', onClick: () => ((alertFormOpen = false), renderAlert()) }, t('cancel')),
+        send,
+      ),
+    );
   }
 
   // --- Chambres : grandes tuiles colorées selon l'état, groupées par étage (repliables) ---
@@ -248,6 +363,7 @@ export async function hotelPage(hotelId) {
   async function refreshRooms() {
     try {
       data = await api(`hotels/${hotelId}`);
+      renderAlert();
       if (tab === 'rooms') drawRooms();
     } catch {
       /* on réessaiera au prochain tour */
@@ -760,6 +876,10 @@ export async function hotelPage(hotelId) {
   let pending = null;
   conn = live(`hotels/${hotelId}/live`, (ev) => {
     if (!data) return;
+    if (ev.type === 'alert') {
+      api(`hotels/${hotelId}`).then((d) => ((data = d), renderAlert())).catch(() => {});
+      return;
+    }
     staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code, { chat: can(data.me, 'front') });
     clearTimeout(pending); // plusieurs signaux d'affilée : un seul rechargement
     pending = setTimeout(async () => {

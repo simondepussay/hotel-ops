@@ -8,6 +8,8 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 
 Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels.
 
+En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
+
 Dans les réglages, le director indique le **téléphone de la réception** et le **numéro interne** depuis la chambre. Le client voit une carte « Appeler la réception », avant et après le code séjour : le numéro interne pour le téléphone de la chambre, et un bouton qui appelle depuis son portable. Les deux sont utiles, car beaucoup de touristes ont une carte SIM sans appels.
 
 Le client peut aussi **réserver un créneau** (bain privé, activité) pour aujourd'hui ou demain. Le director crée les installations à partir de modèles, et le staff voit le planning, réserve pour une chambre qui appelle la réception, ou annule. Deux clients ne peuvent jamais prendre la même place.

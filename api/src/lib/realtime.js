@@ -8,6 +8,8 @@ const service = conn ? new WebPubSubServiceClient(conn, 'hotelops') : null;
 
 export const hotelGroup = (hotelId) => `hotel.${hotelId}`;
 export const stayGroup = (stayId) => `stay.${stayId}`;
+// Tous les clients connectés d'un hôtel : pour les annonces d'urgence.
+export const guestsGroup = (hotelId) => `guests.${hotelId}`;
 
 // Adresse WebSocket pour un navigateur. Le jeton ne donne aucun droit d'envoi ni de changer de
 // groupe : le navigateur reçoit seulement les messages des groupes donnés ici.

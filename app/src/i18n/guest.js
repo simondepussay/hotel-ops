@@ -95,6 +95,16 @@ const dict = {
     back: '戻る',
     staff: 'スタッフ',
     you: 'あなた',
+    alertHeading: '緊急のお知らせ',
+    alertT_earthquake: '地震',
+    alertB_earthquake: '地震が発生しました。頭を守り、揺れが収まるまで落ち着いて待ってください。エレベーターは使わないでください。スタッフの案内に従ってください。',
+    alertT_fire: '火災',
+    alertB_fire: '火災が発生しました。エレベーターを使わず、非常口と階段から避難してください。煙を吸わないよう、姿勢を低くしてください。',
+    alertT_evacuate: '避難してください',
+    alertB_evacuate: 'エレベーターは使わず、階段で建物の外の集合場所へ向かってください。スタッフの案内に従ってください。',
+    alertT_outage: '停電・断水',
+    alertB_outage: '停電または断水が発生しています。お部屋でお待ちください。復旧したらお知らせします。',
+    alertT_other: 'お知らせ',
   },
   en: {
     chooseLang: 'Choose your language',
@@ -178,6 +188,16 @@ const dict = {
     back: 'Back',
     staff: 'Staff',
     you: 'You',
+    alertHeading: 'Emergency notice',
+    alertT_earthquake: 'Earthquake',
+    alertB_earthquake: 'An earthquake has occurred. Protect your head and stay calm until the shaking stops. Do not use the elevators. Follow the staff’s instructions.',
+    alertT_fire: 'Fire',
+    alertB_fire: 'A fire has broken out. Do not use the elevators. Evacuate by the emergency exits and stairs. Stay low to avoid the smoke.',
+    alertT_evacuate: 'Evacuate now',
+    alertB_evacuate: 'Do not use the elevators: take the stairs to the assembly point outside the building. Follow the staff’s instructions.',
+    alertT_outage: 'Power or water outage',
+    alertB_outage: 'There is a power or water outage. Please wait in your room. We will let you know when it is restored.',
+    alertT_other: 'Notice',
   },
   zh: {
     chooseLang: '请选择语言',
@@ -261,6 +281,16 @@ const dict = {
     back: '返回',
     staff: '工作人员',
     you: '您',
+    alertHeading: '紧急通知',
+    alertT_earthquake: '地震',
+    alertB_earthquake: '发生地震。请保护头部，保持冷静，等待摇晃停止。请勿使用电梯。请听从工作人员的指示。',
+    alertT_fire: '火灾',
+    alertB_fire: '发生火灾。请勿使用电梯，请从紧急出口和楼梯疏散。请压低身体，避免吸入烟雾。',
+    alertT_evacuate: '请立即疏散',
+    alertB_evacuate: '请勿使用电梯，请走楼梯前往建筑物外的集合地点。请听从工作人员的指示。',
+    alertT_outage: '停电或停水',
+    alertB_outage: '目前发生停电或停水。请在房间内等候，恢复后我们会通知您。',
+    alertT_other: '通知',
   },
   'zh-Hant': {
     chooseLang: '請選擇語言',
@@ -344,6 +374,16 @@ const dict = {
     back: '返回',
     staff: '工作人員',
     you: '您',
+    alertHeading: '緊急通知',
+    alertT_earthquake: '地震',
+    alertB_earthquake: '發生地震。請保護頭部，保持冷靜，等待搖晃停止。請勿使用電梯。請聽從工作人員的指示。',
+    alertT_fire: '火災',
+    alertB_fire: '發生火災。請勿使用電梯，請從緊急出口和樓梯疏散。請壓低身體，避免吸入煙霧。',
+    alertT_evacuate: '請立即疏散',
+    alertB_evacuate: '請勿使用電梯，請走樓梯前往建築物外的集合地點。請聽從工作人員的指示。',
+    alertT_outage: '停電或停水',
+    alertB_outage: '目前發生停電或停水。請在房間內等候，恢復後我們會通知您。',
+    alertT_other: '通知',
   },
   ko: {
     chooseLang: '언어를 선택하세요',
@@ -427,6 +467,16 @@ const dict = {
     back: '뒤로',
     staff: '직원',
     you: '나',
+    alertHeading: '긴급 안내',
+    alertT_earthquake: '지진',
+    alertB_earthquake: '지진이 발생했습니다. 머리를 보호하고 흔들림이 멈출 때까지 침착하게 기다려 주세요. 엘리베이터를 사용하지 마세요. 직원의 안내에 따라 주세요.',
+    alertT_fire: '화재',
+    alertB_fire: '화재가 발생했습니다. 엘리베이터를 사용하지 말고 비상구와 계단으로 대피해 주세요. 연기를 마시지 않도록 자세를 낮추세요.',
+    alertT_evacuate: '지금 대피해 주세요',
+    alertB_evacuate: '엘리베이터를 사용하지 말고 계단으로 건물 밖 집합 장소로 이동해 주세요. 직원의 안내에 따라 주세요.',
+    alertT_outage: '정전 또는 단수',
+    alertB_outage: '정전 또는 단수가 발생했습니다. 객실에서 기다려 주세요. 복구되면 알려 드리겠습니다.',
+    alertT_other: '안내',
   },
   fr: {
     chooseLang: 'Choisissez votre langue',
@@ -510,6 +560,16 @@ const dict = {
     back: 'Retour',
     staff: 'Personnel',
     you: 'Vous',
+    alertHeading: 'Annonce d’urgence',
+    alertT_earthquake: 'Séisme',
+    alertB_earthquake: 'Un séisme a eu lieu. Protégez votre tête et restez calme jusqu’à la fin des secousses. N’utilisez pas les ascenseurs. Suivez les consignes du personnel.',
+    alertT_fire: 'Incendie',
+    alertB_fire: 'Un incendie s’est déclaré. N’utilisez pas les ascenseurs. Évacuez par les sorties de secours et les escaliers. Restez bas pour éviter la fumée.',
+    alertT_evacuate: 'Évacuez maintenant',
+    alertB_evacuate: 'N’utilisez pas les ascenseurs : prenez les escaliers jusqu’au point de rassemblement à l’extérieur. Suivez les consignes du personnel.',
+    alertT_outage: 'Coupure d’électricité ou d’eau',
+    alertB_outage: 'Il y a une coupure d’électricité ou d’eau. Restez dans votre chambre. Nous vous préviendrons quand elle sera rétablie.',
+    alertT_other: 'Information',
   },
   es: {
     chooseLang: 'Elija su idioma',
@@ -593,6 +653,16 @@ const dict = {
     back: 'Volver',
     staff: 'Personal',
     you: 'Usted',
+    alertHeading: 'Aviso de emergencia',
+    alertT_earthquake: 'Terremoto',
+    alertB_earthquake: 'Se ha producido un terremoto. Protéjase la cabeza y mantenga la calma hasta que pare el temblor. No use los ascensores. Siga las indicaciones del personal.',
+    alertT_fire: 'Incendio',
+    alertB_fire: 'Se ha declarado un incendio. No use los ascensores. Evacúe por las salidas de emergencia y las escaleras. Agáchese para evitar el humo.',
+    alertT_evacuate: 'Evacúe ahora',
+    alertB_evacuate: 'No use los ascensores: baje por las escaleras hasta el punto de encuentro fuera del edificio. Siga las indicaciones del personal.',
+    alertT_outage: 'Corte de luz o de agua',
+    alertB_outage: 'Hay un corte de luz o de agua. Espere en su habitación. Le avisaremos cuando se restablezca.',
+    alertT_other: 'Aviso',
   },
   de: {
     chooseLang: 'Sprache wählen',
@@ -676,6 +746,16 @@ const dict = {
     back: 'Zurück',
     staff: 'Personal',
     you: 'Sie',
+    alertHeading: 'Notfallhinweis',
+    alertT_earthquake: 'Erdbeben',
+    alertB_earthquake: 'Es gab ein Erdbeben. Schützen Sie Ihren Kopf und bleiben Sie ruhig, bis das Beben aufhört. Benutzen Sie nicht die Aufzüge. Folgen Sie den Anweisungen des Personals.',
+    alertT_fire: 'Feuer',
+    alertB_fire: 'Es ist ein Feuer ausgebrochen. Benutzen Sie nicht die Aufzüge. Verlassen Sie das Gebäude über die Notausgänge und Treppen. Bleiben Sie unten, um den Rauch zu meiden.',
+    alertT_evacuate: 'Jetzt evakuieren',
+    alertB_evacuate: 'Benutzen Sie nicht die Aufzüge: Gehen Sie über die Treppe zum Sammelplatz draußen. Folgen Sie den Anweisungen des Personals.',
+    alertT_outage: 'Strom- oder Wasserausfall',
+    alertB_outage: 'Es gibt einen Strom- oder Wasserausfall. Bitte warten Sie in Ihrem Zimmer. Wir informieren Sie, sobald alles wieder funktioniert.',
+    alertT_other: 'Hinweis',
   },
 };
 
@@ -696,6 +776,21 @@ export function langShort(l) {
 // chinois traditionnel n'ont que le simplifié : on le montre plutôt que l'original.
 export function trIn(tr, l) {
   return tr?.[l] ?? (l === 'zh-Hant' ? tr?.zh : undefined);
+}
+
+// Textes d'une annonce d'urgence dans la langue `l` : titre et consigne types (écrits à
+// l'avance, donc toujours là), puis le message du staff traduit s'il y en a un.
+export function alertTexts(a, l) {
+  const d = dict[l] || dict.en;
+  const pick = (k) => d[k] ?? dict.en[k] ?? '';
+  const tr = a.text && a.lang && a.lang !== l ? trIn(a.tr, l) : null;
+  return {
+    heading: pick('alertHeading'),
+    title: pick('alertT_' + a.kind) || pick('alertT_other'),
+    body: a.kind === 'other' ? '' : pick('alertB_' + a.kind),
+    extra: tr || a.text || '',
+    extraLang: tr ? l : a.lang || null,
+  };
 }
 
 export function gt(key) {
