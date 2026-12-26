@@ -86,6 +86,12 @@ const ASAKUSA = {
     ['door', 'お荷物のお預かり', 'チェックアウト後も 18:00 までフロントでお荷物をお預かりします。', 'Luggage storage', 'After check-out, we can keep your luggage at the front desk until 18:00.'],
     ['car', 'アクセス', '東京メトロ「浅草駅」から徒歩 6 分。\n住所：東京都台東区浅草 9-99-99（架空の住所）', 'Access', '6-minute walk from Asakusa Station (Tokyo Metro).\nAddress: 9-99-99 Asakusa, Taito-ku, Tokyo (fictional address)'],
     ['phone', 'フロント', '客室の電話で「9」を押すとフロントにつながります（24 時間）。', 'Front desk', 'Press "9" on the room phone to reach the front desk (24 hours).'],
+    ['pin', '周辺観光', '浅草寺や仲見世まで歩いてすぐです。スタッフのおすすめをまとめました。', 'Nearby', 'Sensō-ji and Nakamise are a short walk away. Here are our staff picks.', [
+      { name: '浅草寺', minutes: 5, text: '朝7時前なら人が少なく、ゆっくりお参りできます。', en: ['Sensō-ji Temple', 'Come before 7 am for a quiet visit.'] },
+      { name: '仲見世通り', minutes: 4, text: '人形焼きと揚げまんじゅうの食べ歩きがおすすめです。', en: ['Nakamise Street', 'Try ningyo-yaki and fried manju as you walk.'] },
+      { name: '隅田公園', minutes: 7, text: '川沿いの散歩道からスカイツリーがよく見えます。', en: ['Sumida Park', 'Great view of the Skytree from the riverside path.'] },
+      { name: '東京スカイツリー', minutes: 20, text: '夕方の展望デッキは予約をおすすめします。', en: ['Tokyo Skytree', 'Book the observation deck in advance for sunset.'] },
+    ]],
   ],
   facilities: [
     { icon: 'sparkle', name: '着物レンタル体験', text: 'スタッフが着付けをします。着物で浅草散策へどうぞ。', en: ['Kimono rental', 'Our staff will dress you. Enjoy a walk around Asakusa in kimono.'], from: '10:00', to: '16:00', slotMin: 120, capacity: 4 },
@@ -157,6 +163,11 @@ const TSUKIMIAN = {
     ['info', '浴衣', '浴衣のまま館内・お食事処へどうぞ。サイズの交換はフロントで承ります。', 'Yukata', 'Feel free to wear your yukata in the ryokan and at dinner. Ask the front desk for another size.'],
     ['car', '送迎', '最寄り駅から無料送迎があります（14:00〜18:00、30 分ごと）。\n住所：神奈川県足柄下郡箱根町 9-99（架空の住所）', 'Shuttle', 'Free shuttle from the nearest station (14:00-18:00, every 30 minutes).\nAddress: 9-99 Hakone, Ashigarashimo-gun, Kanagawa (fictional address)'],
     ['phone', 'フロント', '客室の電話で「0」番です。23:00 以降は夜間スタッフが対応します。', 'Front desk', 'Dial "0" on the room phone. After 23:00, our night staff will answer.'],
+    ['pin', '周辺観光', '温泉街は歩いて回れます。浴衣と下駄でどうぞ。', 'Nearby', 'The onsen town is easy to explore on foot. Go in your yukata and geta.', [
+      { name: '月見の足湯', minutes: 3, text: '無料の足湯です。タオルはお部屋のものをお使いください。', en: ['Tsukimi Foot Bath', 'Free foot bath. Bring the towel from your room.'] },
+      { name: '湯けむり橋', minutes: 6, text: '夜はライトアップされます（21時まで）。', en: ['Yukemuri Bridge', 'Lit up at night until 9 pm.'] },
+      { name: '温泉神社', minutes: 12, text: '石段の上から温泉街を見渡せます。', en: ['Onsen Shrine', 'View over the onsen town from the top of the stone steps.'] },
+    ]],
   ],
   facilities: [
     { icon: 'bath', name: '貸切風呂「月」', text: '檜の内風呂です。ご家族やお二人で 45 分間ご利用いただけます。', en: ['Private bath "Tsuki"', 'Indoor hinoki-wood bath, for families or couples, 45 minutes.'], from: '15:00', to: '23:00', slotMin: 45, capacity: 1 },
@@ -223,6 +234,11 @@ const KOMOREBI = {
     ['info', 'ゴミの分別', '燃えるゴミ・缶とびん・ペットボトルに分けて、1 階キッチン横の箱へお願いします。', 'Recycling', 'Please sort burnable waste, cans and bottles, and PET bottles into the boxes next to the 1st-floor kitchen.'],
     ['clock', '静かな時間', '22:00〜7:00 はお静かにお願いします。町家の壁は薄めです。', 'Quiet hours', 'Please keep quiet from 22:00 to 7:00. The walls of the old townhouse are thin.'],
     ['car', 'アクセス', '市バス「東山安井」から徒歩 4 分。\n住所：京都府京都市東山区 9-99（架空の住所）', 'Access', '4-minute walk from the Higashiyama Yasui bus stop.\nAddress: 9-99 Higashiyama-ku, Kyoto (fictional address)'],
+    ['pin', '周辺観光', '東山の名所は歩いて回れます。朝早い時間がおすすめです。', 'Nearby', 'Higashiyama sights are within walking distance. Early morning is best.', [
+      { name: '八坂神社', minutes: 6, text: '夜も境内に入れます。提灯がきれいです。', en: ['Yasaka Shrine', 'Open at night too; the lanterns are beautiful.'] },
+      { name: '二年坂・三年坂', minutes: 8, text: '石畳の坂道。お店は10時ごろから開きます。', en: ['Ninenzaka & Sannenzaka', 'Stone-paved slopes. Shops open around 10 am.'] },
+      { name: '清水寺', minutes: 15, text: '6時から参拝できます。朝の舞台は空いています。', en: ['Kiyomizu-dera', 'Opens at 6 am; the stage is quiet in the morning.'] },
+    ]],
   ],
   facilities: [
     { icon: 'cup', name: '茶道体験', text: '町家の和室で、お抹茶と和菓子をどうぞ。', en: ['Tea ceremony', 'Matcha and Japanese sweets in a tatami room of the townhouse.'], from: '10:00', to: '16:00', slotMin: 60, capacity: 6 },

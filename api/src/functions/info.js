@@ -9,8 +9,41 @@ import { loadHotel, guestStay } from '../lib/model.js';
 import { translate } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 
-export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door'];
+export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin'];
 const MAX_ITEMS = 40;
+const MAX_PLACES = 12;
+
+// Lieux d'une info « 周辺観光 » (alentours) : nom, nom en anglais / rōmaji (facultatif), minutes à pied,
+// une phrase, lien de carte. Sans lien, l'app du client ouvre une recherche Google Maps sur le nom.
+// Le nom n'est PAS traduit par Translator : il se trompe souvent sur les noms propres (浅草寺 → 仙草寺,
+// 湯けむり橋 → « Pont à vapeur »). Le client chinois lit le nom d'origine, les autres le nom en anglais.
+function readPlaces(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, MAX_PLACES).map((p) => {
+    const name = str(need(p?.name), 60);
+    const nameEn = str(p?.nameEn ?? '', 60);
+    const text = str(p?.text ?? '', 200);
+    const m = p?.minutes === '' || p?.minutes == null ? null : Number(p.minutes);
+    if (m !== null && !(Number.isInteger(m) && m >= 0 && m <= 300)) throw new HttpError(400, 'bad_minutes');
+    const url = String(p?.url ?? '').trim();
+    if (url && (!/^https:\/\/[^\s"<>]+$/.test(url) || url.length > 500)) throw new HttpError(400, 'bad_url');
+    return { name, nameEn, text, minutes: m, url };
+  });
+}
+
+// Traduit la phrase de chaque lieu (une requête par lieu, en parallèle). tr = { en: { text }, … }.
+async function translatePlaces(places, log) {
+  return Promise.all(
+    places.map(async (p) => {
+      if (!p.text) return { ...p, lang: null, tr: {} };
+      const x = await translate(protectCodes(p.text), GUEST_LANGS, { log });
+      const tr = {};
+      for (const l of GUEST_LANGS) if (l !== x.from && x.tr[l]) tr[l] = { text: x.tr[l] };
+      return { ...p, lang: x.from || null, tr };
+    }),
+  );
+}
+const samePlaces = (a, b) => a.length === b.length && a.every((p, i) => p.text === b[i].text);
 
 function publicInfo(e) {
   return {
@@ -21,6 +54,7 @@ function publicInfo(e) {
     lang: e.lang || null,
     tr: e.tr ? JSON.parse(e.tr) : {},
     order: e.order ?? 0,
+    places: e.places ? JSON.parse(e.places) : [],
   };
 }
 
@@ -61,7 +95,8 @@ function readFields(body, current = {}) {
   const title = body.title !== undefined ? str(need(body.title), 60) : current.title;
   const text = body.text !== undefined ? str(body.text, 1000) : current.text || '';
   if (!title) throw new HttpError(400, 'bad_request');
-  return { icon, title, text };
+  const places = body.places !== undefined ? readPlaces(body.places) : null; // null = inchangés
+  return { icon, title, text, places };
 }
 
 // Staff et director : lecture (le staff s'en sert pour répondre aux clients).
@@ -78,12 +113,13 @@ route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, contex
   requireRight(user, 'manage');
   const existing = await list('hotelinfo', hotel.rowKey);
   if (existing.length >= MAX_ITEMS) throw new HttpError(400, 'too_many_items');
-  const fields = readFields(body);
-  const { lang, tr } = await translateInfo(fields.title, fields.text, context.log);
+  const { places, ...fields } = readFields(body);
+  const [{ lang, tr }, placesTr] = await Promise.all([translateInfo(fields.title, fields.text, context.log), translatePlaces(places || [], context.log)]);
   const item = {
     partitionKey: hotel.rowKey,
     rowKey: newId('i'),
     ...fields,
+    places: JSON.stringify(placesTr),
     lang: lang || '',
     tr: JSON.stringify(tr),
     order: existing.reduce((m, e) => Math.max(m, e.order ?? 0), 0) + 1,
@@ -100,8 +136,15 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
   requireRight(user, 'manage');
   const current = await get('hotelinfo', hotel.rowKey, params.id);
   if (!current) throw new HttpError(404, 'not_found');
-  const fields = readFields(body, current);
+  const { places, ...fields } = readFields(body, current);
   const patch = { partitionKey: hotel.rowKey, rowKey: current.rowKey, ...fields, updatedAt: new Date().toISOString() };
+  if (places) {
+    // Lieux : on garde les traductions si les noms et les phrases n'ont pas changé (minutes ou lien seulement).
+    const old = current.places ? JSON.parse(current.places) : [];
+    patch.places = JSON.stringify(
+      samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log),
+    );
+  }
   if (fields.title !== current.title || fields.text !== (current.text || '')) {
     const { lang, tr } = await translateInfo(fields.title, fields.text, context.log);
     patch.lang = lang || '';

@@ -1019,6 +1019,396 @@
         "title": "Fahrradverleih",
         "text": "Besichtigung von Higashiyama mit dem Elektrofahrrad. Es sind 3 Stunden."
       }
+    },
+    "周辺観光\n---\n浅草寺や仲見世まで歩いてすぐです。スタッフのおすすめをまとめました。": {
+      "en": {
+        "title": "Nearby Sightseeing",
+        "text": "It's just a short walk to Senso-ji Temple and Nakamise. Here is a summary of staff recommendations."
+      },
+      "zh": {
+        "title": "附近观光景点",
+        "text": "步行到浅草寺和中见寺只需短短一段路程。 以下是工作人员建议的摘要。"
+      },
+      "zh-Hant": {
+        "title": "附近觀光景點",
+        "text": "距離淺草寺和中見世僅短短步行路程。 以下是員工建議的摘要。"
+      },
+      "ko": {
+        "title": "인근 관광 명소",
+        "text": "센소지 절과 나카미세까지는 도보로 금방 가면 됩니다. 다음은 직원 추천 사항 요약입니다."
+      },
+      "fr": {
+        "title": "Visites à proximité",
+        "text": "C’est à une courte marche du temple Senso-ji et de Nakamise. Voici un résumé des recommandations du personnel."
+      },
+      "es": {
+        "title": "Lugares de interés cercanos",
+        "text": "Está a solo un corto paseo del templo Senso-ji y de Nakamise. Aquí tienes un resumen de las recomendaciones del personal."
+      },
+      "de": {
+        "title": "Sehenswürdigkeiten in der Nähe",
+        "text": "Es ist nur ein kurzer Fußweg zum Senso-ji-Tempel und nach Nakamise. Hier ist eine Zusammenfassung der Mitarbeiterempfehlungen."
+      }
+    },
+    "朝7時前なら人が少なく、ゆっくりお参りできます。\n---\n": {
+      "en": {
+        "title": "Before 7 a.m., there are fewer people, so you can visit at a relaxed pace.",
+        "text": ""
+      },
+      "zh": {
+        "title": "早上7点之前，人会比较少，所以你可以以较为悠闲的节奏参观。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "早上七點前人比較少，所以可以比較悠閒地參觀。",
+        "text": ""
+      },
+      "ko": {
+        "title": "오전 7시 이전에는 인파가 적어 여유롭게 방문할 수 있습니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Avant 7 heures, il y a moins de monde, vous pouvez donc visiter à un rythme détendu.",
+        "text": ""
+      },
+      "es": {
+        "title": "Antes de las 7 de la mañana, hay menos gente, así que puedes visitar a un ritmo relajado.",
+        "text": ""
+      },
+      "de": {
+        "title": "Vor 7 Uhr morgens sind weniger Leute da, sodass Sie in entspanntem Tempo besuchen können.",
+        "text": ""
+      }
+    },
+    "人形焼きと揚げまんじゅうの食べ歩きがおすすめです。\n---\n": {
+      "en": {
+        "title": "The recommended spot is the tasting tour of ningyoyaki and fried manju.",
+        "text": ""
+      },
+      "zh": {
+        "title": "推荐的地点是人鱼烧和炸馍头的品鉴之旅。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "推薦的地點是人魚燒和炸饅頭的品嚐之旅。",
+        "text": ""
+      },
+      "ko": {
+        "title": "추천하는 장소는 닝교야키와 튀긴 만주 시식 투어입니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "L’endroit recommandé est la visite de dégustation de ningyoyaki et de manju frit.",
+        "text": ""
+      },
+      "es": {
+        "title": "El lugar recomendado es la visita guiada de degustación de ningyoyaki y manju frito.",
+        "text": ""
+      },
+      "de": {
+        "title": "Der empfohlene Ort ist die Verkostungstour mit Ningyoyaki und frittiertem Manju.",
+        "text": ""
+      }
+    },
+    "川沿いの散歩道からスカイツリーがよく見えます。\n---\n": {
+      "en": {
+        "title": "From the riverside promenade, you can see the Skytree well.",
+        "text": ""
+      },
+      "zh": {
+        "title": "从河畔长廊，你可以看到天空塔的水井。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "從河畔長廊望去，可以看到天空塔的水井。",
+        "text": ""
+      },
+      "ko": {
+        "title": "강가 산책로에서 스카이트리 우물을 볼 수 있습니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Depuis la promenade en bord de rivière, on peut voir le puits Skytree.",
+        "text": ""
+      },
+      "es": {
+        "title": "Desde el paseo marítimo junto al río, se puede ver el pozo Skytree.",
+        "text": ""
+      },
+      "de": {
+        "title": "Von der Promenade am Flussufer aus kann man den Skytree-Brunnen sehen.",
+        "text": ""
+      }
+    },
+    "夕方の展望デッキは予約をおすすめします。\n---\n": {
+      "en": {
+        "title": "For the evening observation deck, reservations are recommended.",
+        "text": ""
+      },
+      "zh": {
+        "title": "晚间观景台建议提前预约。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "晚間觀景台建議事先預約。",
+        "text": ""
+      },
+      "ko": {
+        "title": "저녁 전망대는 예약을 권장합니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Pour la terrasse d’observation du soir, la réservation est recommandée.",
+        "text": ""
+      },
+      "es": {
+        "title": "Para la plataforma de observación nocturna, se recomienda reservar.",
+        "text": ""
+      },
+      "de": {
+        "title": "Für die abendliche Aussichtsplattform werden Reservierungen empfohlen.",
+        "text": ""
+      }
+    },
+    "周辺観光\n---\n温泉街は歩いて回れます。浴衣と下駄でどうぞ。": {
+      "en": {
+        "title": "Nearby Sightseeing",
+        "text": "You can walk around the hot spring town. Come with a yukata and geta."
+      },
+      "zh": {
+        "title": "附近观光景点",
+        "text": "你可以在温泉小镇里散步。 带上浴衣和木屐来。"
+      },
+      "zh-Hant": {
+        "title": "附近觀光景點",
+        "text": "你可以在溫泉小鎮裡散步。 帶浴衣和木屐來。"
+      },
+      "ko": {
+        "title": "인근 관광 명소",
+        "text": "온천 마을을 걸어 다닐 수 있어요. 유카타랑 게타를 가지고 와."
+      },
+      "fr": {
+        "title": "Visites à proximité",
+        "text": "Vous pouvez vous promener dans la ville thermale. Venez avec un yukata et un geta."
+      },
+      "es": {
+        "title": "Lugares de interés cercanos",
+        "text": "Puedes pasear por la ciudad termal de aguas termales. Ven con un yukata y un geta."
+      },
+      "de": {
+        "title": "Sehenswürdigkeiten in der Nähe",
+        "text": "Man kann in der Thermalquellenstadt spazieren. Komm mit einer Yukata und geta."
+      }
+    },
+    "無料の足湯です。タオルはお部屋のものをお使いください。\n---\n": {
+      "en": {
+        "title": "It's a free foot bath. Please use towels from your room.",
+        "text": ""
+      },
+      "zh": {
+        "title": "这是免费的足浴。 请使用您房间里的毛巾。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "這是免費的足浴。 請使用房間裡的毛巾。",
+        "text": ""
+      },
+      "ko": {
+        "title": "무료 발목욕이에요. 방에서 가져온 수건을 사용해 주세요.",
+        "text": ""
+      },
+      "fr": {
+        "title": "C’est un bain de pieds gratuit. Veuillez utiliser des serviettes de votre chambre.",
+        "text": ""
+      },
+      "es": {
+        "title": "Es un baño de pies gratis. Por favor, use toallas de su habitación.",
+        "text": ""
+      },
+      "de": {
+        "title": "Es ist ein kostenloses Fußbad. Bitte benutzen Sie Handtücher aus Ihrem Zimmer.",
+        "text": ""
+      }
+    },
+    "夜はライトアップされます（21時まで）。\n---\n": {
+      "en": {
+        "title": "At night, it is illuminated (until 9 PM).",
+        "text": ""
+      },
+      "zh": {
+        "title": "夜间会灯火通明（直到晚上9点）。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "夜間會點燈（直到晚上9點）。",
+        "text": ""
+      },
+      "ko": {
+        "title": "밤에는 조명이 켜져 있으며(오후 9시까지)",
+        "text": ""
+      },
+      "fr": {
+        "title": "La nuit, elle est éclairée (jusqu’à 21 h).",
+        "text": ""
+      },
+      "es": {
+        "title": "Por la noche, está iluminada (hasta las 9 de la noche).",
+        "text": ""
+      },
+      "de": {
+        "title": "Nachts ist es beleuchtet (bis 21 Uhr).",
+        "text": ""
+      }
+    },
+    "石段の上から温泉街を見渡せます。\n---\n": {
+      "en": {
+        "title": "From the top of the stone steps, you can overlook the hot spring town.",
+        "text": ""
+      },
+      "zh": {
+        "title": "从石阶顶端，可以俯瞰温泉镇。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "從石階頂端，可以俯瞰溫泉小鎮。",
+        "text": ""
+      },
+      "ko": {
+        "title": "돌계단 꼭대기에서는 온천 마을을 내려다볼 수 있습니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Depuis le sommet des marches en pierre, on peut surplomper la ville thermale.",
+        "text": ""
+      },
+      "es": {
+        "title": "Desde lo alto de las escaleras de piedra, se puede contemplar la ciudad termal de aguas termales.",
+        "text": ""
+      },
+      "de": {
+        "title": "Von der Spitze der Steinstufen aus können Sie einen Blick auf die Thermalquellenstadt werfen.",
+        "text": ""
+      }
+    },
+    "周辺観光\n---\n東山の名所は歩いて回れます。朝早い時間がおすすめです。": {
+      "en": {
+        "title": "Nearby Sightseeing",
+        "text": "You can walk around Higashiyama's famous spots. Early in the morning is recommended."
+      },
+      "zh": {
+        "title": "附近观光景点",
+        "text": "你可以在东山著名的景点里散步。 建议一大早出发。"
+      },
+      "zh-Hant": {
+        "title": "附近觀光景點",
+        "text": "你可以在東山著名的景點裡散步。 建議一大早出發。"
+      },
+      "ko": {
+        "title": "인근 관광 명소",
+        "text": "히가시야마의 유명한 명소들을 걸어 다닐 수 있습니다. 이른 아침에 시작하는 것이 권장됩니다."
+      },
+      "fr": {
+        "title": "Visites à proximité",
+        "text": "Vous pouvez vous promener dans les lieux célèbres de Higashiyama. Tôt le matin est recommandé."
+      },
+      "es": {
+        "title": "Lugares de interés cercanos",
+        "text": "Puedes pasear por los lugares famosos de Higashiyama. Se recomienda temprano por la mañana."
+      },
+      "de": {
+        "title": "Sehenswürdigkeiten in der Nähe",
+        "text": "Man kann an den berühmten Orten von Higashiyama spazieren. Früh am Morgen wird empfohlen."
+      }
+    },
+    "夜も境内に入れます。提灯がきれいです。\n---\n": {
+      "en": {
+        "title": "You can also enter the temple grounds at night. The lanterns are beautiful.",
+        "text": ""
+      },
+      "zh": {
+        "title": "你也可以在夜间进入寺庙范围。 这些灯笼很漂亮。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "你也可以在夜晚進入寺廟範圍。 這些燈籠很漂亮。",
+        "text": ""
+      },
+      "ko": {
+        "title": "밤에도 사원 부지에 들어갈 수 있습니다. 등불들이 정말 아름답다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Vous pouvez également entrer dans le domaine du temple la nuit. Les lanternes sont magnifiques.",
+        "text": ""
+      },
+      "es": {
+        "title": "También puedes entrar en los terrenos del templo por la noche. Los farolillos son preciosos.",
+        "text": ""
+      },
+      "de": {
+        "title": "Man kann das Tempelgelände auch nachts betreten. Die Laternen sind wunderschön.",
+        "text": ""
+      }
+    },
+    "石畳の坂道。お店は10時ごろから開きます。\n---\n": {
+      "en": {
+        "title": "A cobblestone slope. The shop opens around 10 a.m.",
+        "text": ""
+      },
+      "zh": {
+        "title": "鹅卵石坡。 店铺大约在上午10点开门。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "一條鵝卵石坡。 店鋪大約在上午10點開門。",
+        "text": ""
+      },
+      "ko": {
+        "title": "자갈길 경사면. 가게는 오전 10시쯤 문을 엽니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Une pente pavée. La boutique ouvre vers 10 h.",
+        "text": ""
+      },
+      "es": {
+        "title": "Una pendiente de adoquines. La tienda abre alrededor de las 10 de la mañana.",
+        "text": ""
+      },
+      "de": {
+        "title": "Ein Kopfsteinpflasterhang. Der Laden öffnet gegen 10 Uhr morgens.",
+        "text": ""
+      }
+    },
+    "6時から参拝できます。朝の舞台は空いています。\n---\n": {
+      "en": {
+        "title": "You can visit from 6:00 AM. The morning stage is empty.",
+        "text": ""
+      },
+      "zh": {
+        "title": "你可以从早上6点开始参观。 早晨舞台空无一人。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "你可以從早上6點開始參觀。 早晨舞台空無一人。",
+        "text": ""
+      },
+      "ko": {
+        "title": "오전 6시부터 방문하실 수 있습니다. 아침 무대는 비어 있다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Vous pouvez venir à partir de 6h00. La scène du matin est vide.",
+        "text": ""
+      },
+      "es": {
+        "title": "Puedes visitar a partir de las 6:00 de la mañana. El escenario de la mañana está vacío.",
+        "text": ""
+      },
+      "de": {
+        "title": "Sie können ab 6:00 Uhr morgens vorbeikommen. Die Morgenkutsche ist leer.",
+        "text": ""
+      }
     }
   },
   "labels": {
