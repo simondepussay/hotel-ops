@@ -4,6 +4,7 @@ import { makeToken, requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, clientUrl, hotelGroup, stayGroup, guestsGroup } from '../lib/realtime.js';
+import { pushToHotel, pushText, inLang } from '../lib/push.js';
 
 export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de'];
 
@@ -78,6 +79,17 @@ route('guest-requests-create', ['POST'], 'r/{code}/requests', async ({ request, 
   };
   await insert('requests', req);
   await publish(hotelGroup(hotel.rowKey), { type: 'request', new: true, roomId: room.rowKey, roomNumber: room.number, kind }, context.log);
+  await pushToHotel(
+    hotel.rowKey,
+    'requests',
+    (l) => ({
+      title: `${pushText(l).room(room.number)} · ${pushText(l).kinds[kind]}`,
+      body: text ? inLang(l, text, from, tr) : pushText(l).request,
+      url: `/r/${String(params.code).toUpperCase()}`,
+      tag: `request-${req.rowKey}`,
+    }),
+    { log: context.log },
+  );
   return { request: publicRequest(req) };
 });
 

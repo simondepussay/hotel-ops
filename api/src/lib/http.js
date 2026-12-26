@@ -15,6 +15,9 @@ export function route(name, methods, path, handler) {
     route: path,
     authLevel: 'anonymous',
     handler: async (request, context) => {
+      // Les routes passent `context.log` seul (« { log: context.log } ») : sans ce bind, l'appeler
+      // plante (champ privé d'Azure Functions), et une simple panne de traduction devenait une erreur 500.
+      context.log = context.log.bind(context);
       try {
         const body = ['POST', 'PATCH', 'PUT'].includes(request.method)
           ? await request.json().catch(() => ({}))

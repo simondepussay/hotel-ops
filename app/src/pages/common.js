@@ -3,7 +3,8 @@ import { icon } from '../icons.js';
 import { t, lang, setLang, STAFF_LANGS } from '../i18n/staff.js';
 import { session } from '../api.js';
 import { navigate, render } from '../main.js';
-import { alertsEnabled, setAlertsEnabled } from '../alerts.js';
+import { alertsEnabled, setAlertsEnabled, toast } from '../alerts.js';
+import { enablePush, disablePush } from '../push.js';
 
 // Barre du haut pour le staff / director.
 export function topBar(title, { back } = {}) {
@@ -36,9 +37,14 @@ export function topBar(title, { back } = {}) {
               'aria-pressed': String(alertsEnabled()),
               'aria-label': alertsEnabled() ? t('alertsOn') : t('alertsOff'),
               title: alertsEnabled() ? t('alertsOn') : t('alertsOff'),
-              onClick: () => {
-                setAlertsEnabled(!alertsEnabled());
+              onClick: async () => {
+                const on = !alertsEnabled();
+                setAlertsEnabled(on);
                 render();
+                // Notifications app fermée : la permission ne peut être demandée qu'après un appui.
+                if (!on) return disablePush();
+                const res = await enablePush();
+                if (res !== 'on') toast(t('push_' + res));
               },
             },
             icon(alertsEnabled() ? 'alert' : 'alertOff', 20),

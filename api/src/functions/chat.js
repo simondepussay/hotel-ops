@@ -8,6 +8,7 @@ import { roomByCode, guestStay } from '../lib/model.js';
 import { translate, STAFF_LANGS } from '../lib/translate.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { GUEST_LANGS } from './guest.js';
+import { pushToHotel, pushText, inLang } from '../lib/push.js';
 
 // Le même chemin sert au client (jeton séjour) et au staff (jeton de compte).
 async function chatAccess(request, code) {
@@ -84,5 +85,18 @@ route('chat-send', ['POST'], 'r/{code}/messages', async ({ request, context, par
   const signal = { type: 'message', roomId: room.rowKey, roomNumber: room.number, from: who };
   await publish(stayGroup(stayId), signal, context.log);
   await publish(hotelGroup(hotel.rowKey), signal, context.log);
+  if (who === 'guest') {
+    await pushToHotel(
+      hotel.rowKey,
+      'front', // le chat n'est visible qu'avec le droit « front »
+      (l) => ({
+        title: `${pushText(l).room(room.number)} · ${pushText(l).message}`,
+        body: inLang(l, text, msg.lang, tr).slice(0, 180),
+        url: `/r/${String(params.code).toUpperCase()}`,
+        tag: `chat-${room.rowKey}`, // un seul bandeau par chambre : le dernier message remplace le précédent
+      }),
+      { log: context.log },
+    );
+  }
   return { message: publicMessage(msg) };
 });

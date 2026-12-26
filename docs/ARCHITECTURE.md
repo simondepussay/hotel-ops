@@ -82,6 +82,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
+| `pushsubs` | hotelId | empreinte de l'adresse push | un abonnement push par navigateur du staff : employé, adresse, clés, langue des notifications |
 | `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
 
 L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments les plus récents en premier. Le chat utilise l'ordre croissant, pour lire le fil du plus ancien au plus récent.
@@ -156,6 +157,19 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le jeton WebSocket donné au navigateur n'a **aucun droit** d'envoi ni de changement de groupe : il écoute seulement.
 - Il expire après 2 h. La page se reconnecte alors toute seule, et aussi au retour sur l'onglet.
 - Si Web PubSub n'est pas configuré, les pages se rafraîchissent toutes les 15 à 20 secondes.
+
+## Notifications push (staff)
+
+- **Web Push**, le standard des navigateurs : Android, ordinateur, et iPhone si le site est ajouté à l'écran d'accueil (iOS 16.4+, grâce au manifeste `manifest.webmanifest`). Pas d'APNs : l'app iOS native n'en reçoit pas encore.
+- Envoyées quand l'employé n'a pas l'app à l'écran (`public/sw.js` n'affiche rien si une page est visible : l'app a déjà son son et son bandeau) :
+  - nouvelle demande → droit `requests` ;
+  - message d'un client → droit `front` (le ménage ne voit pas le chat) ;
+  - annonce d'urgence → tout le staff, sauf l'employé qui l'a envoyée.
+- Le titre est dans la langue choisie par l'employé dans l'app ; le texte du client y est traduit quand la traduction existe. Une notification par chambre et par sorte (`tag`) : le dernier message remplace le précédent au lieu de s'empiler.
+- Appui sur la notification → page de la chambre (ou de l'hôtel pour une annonce).
+- **Activation** : la cloche de la barre du haut (même bouton que le son dans l'app). Le navigateur ne demande la permission qu'après un appui. L'abonnement est ensuite réenregistré à chaque ouverture d'une page de l'hôtel (`POST hotels/{id}/push`), avec la langue actuelle ; couper la cloche le supprime (`POST hotels/{id}/push/remove`).
+- Le droit est **relu dans la base à chaque envoi** : un compte supprimé, désactivé ou qui change de métier ne reçoit plus ce qu'il n'a plus le droit de voir. Un abonnement refusé par le service push (404 / 410) est supprimé.
+- Clés VAPID dans `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`. Sans elles, rien n'est envoyé et la cloche ne gère que le son.
 
 ## Langues
 
