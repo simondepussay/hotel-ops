@@ -2,7 +2,7 @@
 
 Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul QR code par chambre** :
 
-- le **client** le scanne sans compte, tape son code séjour, puis fait des demandes (serviettes, ménage, produits, problème) et **chatte avec le staff** dans sa langue (8 langues : japonais, anglais, chinois simplifié et traditionnel, coréen, français, espagnol, allemand) : les messages sont traduits automatiquement dans les deux sens ;
+- le **client** le scanne sans compte, tape son code séjour, puis fait des demandes (serviettes, ménage, produits, problème) et **chatte avec le staff** dans sa langue (11 langues : japonais, anglais, chinois simplifié et traditionnel, coréen, français, espagnol, allemand, thaï, vietnamien, indonésien) : les messages sont traduits automatiquement dans les deux sens ;
 - le **staff**, connecté, scanne le même QR et arrive sur la gestion de la chambre : à faire / fait, dernier ménage, commentaires, consommations, historique, arrivée et départ du client ;
 - le **director** crée l'hôtel, les chambres et les comptes staff, avec un **rôle** pour chacun : フロント (réception), 清掃 (ménage, qui ne voit ni le code séjour ni le chat) ou マネージャー (responsable, qui peut aussi modifier les infos, les installations et la carte). Il peut changer le rôle et le mot de passe. Il imprime les QR, active le **mode chronométré** (scan au début et à la fin du ménage, puis difficulté) et suit les **statistiques** : chambres faites par jour, temps moyen par employé et par chambre, et un **tableau de bord des demandes** (nombre, heures, types, langues, temps de réponse, export CSV).
 
@@ -26,7 +26,7 @@ Un **dictionnaire de noms propres** (réglage du director) évite que la traduct
 
 Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
 
-En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
+En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 11 langues, donc l'annonce ne dépend pas de la traduction automatique.
 
 Dans les réglages, le director indique le **téléphone de la réception** et le **numéro interne** depuis la chambre. Le client voit une carte « Appeler la réception », avant et après le code séjour : le numéro interne pour le téléphone de la chambre, et un bouton qui appelle depuis son portable. Les deux sont utiles, car beaucoup de touristes ont une carte SIM sans appels.
 

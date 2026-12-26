@@ -1,6 +1,6 @@
 // Affluence des lieux partagés (大浴場, sauna, laverie…), déclarée par le staff d'un bouton.
 // Les concurrents utilisent des caméras ; ici un employé qui passe devant suffit.
-// Lieux prédéfinis (noms écrits à la main dans les 8 langues, pas de traduction automatique) :
+// Lieux prédéfinis (noms écrits à la main dans les 11 langues, pas de traduction automatique) :
 // le director choisit ceux de son hôtel dans 設定. Rangé sur l'hôtel (`crowd`, JSON).
 export const CROWD_PLACES = ['bath', 'bath_m', 'bath_f', 'outdoor', 'sauna', 'laundry', 'breakfast'];
 export const CROWD_STATUS = ['free', 'some', 'busy', 'closed'];

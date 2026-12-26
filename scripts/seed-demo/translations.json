@@ -28,6 +28,18 @@
       "de": {
         "title": "Willkommen",
         "text": "Willkommen im Hotel Minato Sakura Asakusa. * Dies ist ein fiktives Hotel zu Demozwecken."
+      },
+      "th": {
+        "title": "ยินดีต้อนรับ",
+        "text": "ยินดีต้อนรับสู่โรงแรมมินาโตะ ซากุระ อาซากุสะ* นี่คือโรงแรมสมมติสําหรับการสาธิต"
+      },
+      "vi": {
+        "title": "Chào mừng",
+        "text": "Chào mừng đến với Khách sạn Minato Sakura Asakusa. * Đây là một khách sạn hư cấu dành cho mục đích demo."
+      },
+      "id": {
+        "title": "Selamat datang",
+        "text": "Selamat datang di Hotel Minato Sakura Asakusa. * Ini adalah hotel fiksi untuk keperluan demo."
       }
     },
     "チェックイン・チェックアウト\n---\nチェックイン 15:00〜、チェックアウト 11:00 まで。レイトチェックアウト（13:00 まで）は 1 時間 1,000 円です。": {
@@ -58,6 +70,18 @@
       "de": {
         "title": "Check-in & Check-out",
         "text": "Check-in 15:00 bis Check-out 11:00. Später Check-out (bis 13:00) kostet 1.000 Yen pro Stunde."
+      },
+      "th": {
+        "title": "เช็คอินและเช็คเอาต์",
+        "text": "เช็คอินเวลา 15:00 และเช็คเอาต์จนถึง 11:00 น.เช็คเอาต์ล่าช้า (จนถึง 13:00) มีค่าใช้จ่าย 1,000 เยนต่อชั่วโมง."
+      },
+      "vi": {
+        "title": "Nhận phòng & trả phòng",
+        "text": "Nhận phòng lúc 15:00 và trả phòng đến 11:00. Trả phòng muộn (đến 13:00) có phí 1.000 yên mỗi giờ."
+      },
+      "id": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in pukul 15:00 dan check-out hingga pukul 11:00. Check-out terlambat (hingga 13:00) dikenakan biaya 1.000 yen per jam."
       }
     },
     "朝食\n---\n1 階レストラン「さくら」で 6:30〜10:00（最終入店 9:30）。和洋ビュッフェ、お一人様 1,800 円です。": {
@@ -88,6 +112,18 @@
       "de": {
         "title": "Frühstück",
         "text": "Im Restaurant 'Sakura' im Erdgeschoss, 6:30 bis 10:00 Uhr (letzter Eingang) 9:30). Japanisch-westliches Buffet, 1.800 Yen pro Person."
+      },
+      "th": {
+        "title": "อาหารเช้า",
+        "text": "6:30 ถึง 10:00 ที่ร้านอาหาร 'ซากุระ' ชั้นหนึ่ง (เข้าชมรอบสุดท้าย 9:30)บุฟเฟ่ต์ญี่ปุ่นและตะวันตก ราคา 1,800 เยนต่อคน"
+      },
+      "vi": {
+        "title": "Bữa sáng",
+        "text": "Từ 6:30 đến 10:00 tại nhà hàng 'Sakura' ở tầng một (vé vào cửa cuối 9:30). Buffet Nhật Bản và phương Tây, 1.800 yên mỗi người."
+      },
+      "id": {
+        "title": "Sarapan",
+        "text": "6:30 hingga 10:00 di restoran 'Sakura' di lantai pertama (masuk terakhir pukul 9:30). Prasmanan Jepang dan Barat, 1.800 yen per orang."
       }
     },
     "Wi-Fi\n---\nネットワーク：MINATO-GUEST\nパスワード：sakura2026demo": {
@@ -118,6 +154,18 @@
       "de": {
         "title": "WLAN",
         "text": "Netzwerk: MINATO-GUEST\nPasswort: sakura2026demo"
+      },
+      "th": {
+        "title": "Wi-Fi",
+        "text": "เครือข่าย: MINATO-GUEST\nรหัสผ่าน: sakura2026demo"
+      },
+      "vi": {
+        "title": "Wi-Fi",
+        "text": "Mạng lưới: MINATO-GUEST\nMật khẩu: sakura2026demo"
+      },
+      "id": {
+        "title": "Wi-Fi",
+        "text": "Jaringan: MINATO-GUEST\nKata sandi: sakura2026demo"
       }
     },
     "コインランドリー\n---\n1 階、24 時間ご利用いただけます。洗濯 300 円、乾燥 30 分 100 円。洗剤は自動で入ります。": {
@@ -148,6 +196,18 @@
       "de": {
         "title": "Coin Laundry",
         "text": "1. Stock, 24 Stunden geöffnet. Wäsche kostet 300 Yen, trocknen 30 Minuten 100 Yen. Waschmittel wird automatisch zugesetzt."
+      },
+      "th": {
+        "title": "ร้านซักรีดหยอดเหรียญ",
+        "text": "ชั้น 1 เปิดให้บริการตลอด 24 ชั่วโมงซักผ้า 300 เยน ตากแห้ง 30 นาที 100 เยนเติมผงซักฟอกโดยอัตโนมัติ"
+      },
+      "vi": {
+        "title": "Giặt Đồ Đồng Xu",
+        "text": "Tầng 1, hoạt động 24 giờ mỗi ngày. Giặt là 300 yên, sấy 30 phút 100 yên. Bột giặt được thêm tự động."
+      },
+      "id": {
+        "title": "Cucian Koin",
+        "text": "Lantai 1, tersedia 24 jam sehari. Laundry 300 yen, pengeringan 30 menit 100 yen. Deterjen ditambahkan secara otomatis."
       }
     },
     "館内のご案内\n---\n自動販売機は 1・3・5 階、製氷機は 5 階にあります。全館禁煙です。": {
@@ -178,6 +238,18 @@
       "de": {
         "title": "Anlageninformationen",
         "text": "Verkaufsautomaten befinden sich im 1., 3. und 5. Stock, die Eisautomaten im 5. Stock. Das gesamte Gebäude ist rauchfrei."
+      },
+      "th": {
+        "title": "ข้อมูลสถานที่",
+        "text": "ตู้ขายของอัตโนมัติอยู่ที่ชั้น 1, 3 และ 5 ส่วนเครื่องทําน้ําแข็งอยู่ที่ชั้น 5 ทั้งอาคารห้ามสูบบุหรี่"
+      },
+      "vi": {
+        "title": "Thông tin về cơ sở vật chất",
+        "text": "Máy bán hàng tự động đặt ở tầng 1, 3 và 5, còn máy làm đá ở tầng 5. Toàn bộ tòa nhà cấm hút thuốc."
+      },
+      "id": {
+        "title": "Informasi Fasilitas",
+        "text": "Mesin penjual otomatis berada di lantai 1, 3, dan 5, dan mesin es ada di lantai 5. Seluruh gedung bebas rokok."
       }
     },
     "お荷物のお預かり\n---\nチェックアウト後も 18:00 までフロントでお荷物をお預かりします。": {
@@ -208,6 +280,18 @@
       "de": {
         "title": "Gepäckaufbewahrung",
         "text": "Nach dem Check-out lagert die Rezeption Ihr Gepäck bis 18:00 Uhr."
+      },
+      "th": {
+        "title": "บริการฝากสัมภาระ",
+        "text": "หลังจากเช็คเอาท์ เราจะฝากสัมภาระของคุณที่แผนกต้อนรับจนถึงเวลา 18:00 น."
+      },
+      "vi": {
+        "title": "Lưu trữ hành lý",
+        "text": "Sau khi trả phòng, chúng tôi sẽ gửi hành lý của bạn tại quầy lễ tân đến 18:00."
+      },
+      "id": {
+        "title": "Penyimpanan bagasi",
+        "text": "Setelah check-out, kami akan menyimpan bagasi Anda di meja depan hingga pukul 18:00."
       }
     },
     "アクセス\n---\n東京メトロ「浅草駅」から徒歩 6 分。\n住所：東京都台東区浅草 9-99-99（架空の住所）": {
@@ -238,6 +322,18 @@
       "de": {
         "title": "Zugang",
         "text": "6 Minuten zu Fuß vom Bahnhof Asakusa in der Tokio Metro.\nAdresse: 9-99-99, Asakusa, Taito-ku, Tokio (fiktive Adresse)"
+      },
+      "th": {
+        "title": "การเข้าถึง",
+        "text": "เดินเพียง 6 นาทีจากสถานีอาซากุสะบนรถไฟใต้ดินโตเกียว \nที่อยู่: 9-99-99, อาซากุสะ, เขตไทโตะ, โตเกียว (ที่อยู่สมมติ)"
+      },
+      "vi": {
+        "title": "Lối vào",
+        "text": "Cách ga Asakusa trên tàu điện ngầm Tokyo 6 phút đi bộ. \nĐịa chỉ: 9-99-99, Asakusa, Taito-ku, Tokyo (địa chỉ giả)"
+      },
+      "id": {
+        "title": "Akses",
+        "text": "Berjalan kaki 6 menit dari Stasiun Asakusa dengan Metro Tokyo. \nAlamat: 9-99-99, Asakusa, Taito-ku, Tokyo (alamat fiktif)"
       }
     },
     "フロント\n---\n客室の電話で「9」を押すとフロントにつながります（24 時間）。": {
@@ -268,6 +364,18 @@
       "de": {
         "title": "Vorderseite",
         "text": "Wählen Sie \"9\" im Zimmertelefon, um sich mit der Rezeption zu verbinden (24 Stunden)."
+      },
+      "th": {
+        "title": "ด้านหน้า",
+        "text": "กด \"9\" บนโทรศัพท์ห้องเพื่อเชื่อมต่อกับแผนกต้อนรับ (24 ชั่วโมง)"
+      },
+      "vi": {
+        "title": "Phía trước",
+        "text": "Quay số \"9\" trên điện thoại phòng để kết nối với quầy lễ tân (24 giờ)."
+      },
+      "id": {
+        "title": "Depan",
+        "text": "Tekan \"9\" di telepon kamar untuk terhubung ke meja depan (24 jam)."
       }
     },
     "着物レンタル体験\n---\nスタッフが着付けをします。着物で浅草散策へどうぞ。": {
@@ -298,6 +406,18 @@
       "de": {
         "title": "Kimono-Vermietungserlebnis",
         "text": "Das Personal wird dich in Kimono kleiden. Mach einen Spaziergang durch Asakusa im Kimono."
+      },
+      "th": {
+        "title": "ประสบการณ์เช่ากิโมโน",
+        "text": "พนักงานจะแต่งกายให้คุณด้วยกิโมโนเพลิดเพลินกับการเดินเล่นรอบอาซากุสะในชุดกิโมโนของคุณ"
+      },
+      "vi": {
+        "title": "Trải nghiệm thuê kimono",
+        "text": "Nhân viên sẽ mặc kimono cho bạn. Hãy dạo quanh Asakusa trong bộ kimono của bạn."
+      },
+      "id": {
+        "title": "Pengalaman sewa kimono",
+        "text": "Staf akan mendandani Anda dengan kimono. Nikmati jalan-jalan di Asakusa dengan kimono Anda."
       }
     },
     "フィットネスルーム\n---\n2 階。ランニングマシン 2 台とダンベルがあります。": {
@@ -328,6 +448,18 @@
       "de": {
         "title": "Fitnessraum",
         "text": "2. Stock. Es gibt zwei Laufbänder und Kurzhanteln."
+      },
+      "th": {
+        "title": "ห้องฟิตเนส",
+        "text": "ชั้นสองมีลู่วิ่งสองเครื่องและดัมเบล"
+      },
+      "vi": {
+        "title": "Phòng tập thể hình",
+        "text": "Tầng hai. Có hai máy chạy bộ và tạ tay."
+      },
+      "id": {
+        "title": "Ruang Kebugaran",
+        "text": "Lantai dua. Ada dua treadmill dan dumbbell."
       }
     },
     "ようこそ\n---\n湯けむりの宿 月見庵へようこそ。※ デモ用の架空の旅館です。": {
@@ -358,6 +490,18 @@
       "de": {
         "title": "Willkommen",
         "text": "Willkommen in Tsukimian, dem dampfenden Gasthaus. * Dies ist ein fiktives Gasthaus zu Demo-Zwecken."
+      },
+      "th": {
+        "title": "ยินดีต้อนรับ",
+        "text": "ยินดีต้อนรับสู่สึกิเมียน โรงแรมร้อนแรง* นี่คือโรงแรมสมมติเพื่อสาธิต"
+      },
+      "vi": {
+        "title": "Chào mừng",
+        "text": "Chào mừng đến với Tsukimian, quán trọ nóng bỏng. * Đây là một quán trọ hư cấu để trình diễn."
+      },
+      "id": {
+        "title": "Selamat datang",
+        "text": "Selamat datang di Tsukimian, penginapan yang beruap. * Ini adalah penginapan fiksi untuk tujuan demonstrasi."
       }
     },
     "チェックイン・チェックアウト\n---\nチェックイン 15:00〜、チェックアウト 10:00 まで。": {
@@ -388,6 +532,18 @@
       "de": {
         "title": "Check-in & Check-out",
         "text": "Check-in von 15:00 bis zum Check-out um 10:00."
+      },
+      "th": {
+        "title": "เช็คอินและเช็คเอาต์",
+        "text": "เช็คอิน 15:00 น. ถึงเช็คเอาท์ 10:00 น."
+      },
+      "vi": {
+        "title": "Nhận phòng & trả phòng",
+        "text": "Nhận phòng từ 15:00 đến trả phòng lúc 10:00."
+      },
+      "id": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in pukul 15:00 hingga check-out pukul 10:00."
       }
     },
     "夕食\n---\n1 階「食事処 葉月」にて、18:00 または 19:30 から。季節の会席料理です。お時間はフロントでお選びください。": {
@@ -418,6 +574,18 @@
       "de": {
         "title": "Abendessen",
         "text": "Im ersten Stock, bei 'Shokudokoro Hazuki', kann man 18:00 oder 19:30 Uhr wählen. Saisonale Kaiseki-Küche. Bitte wählen Sie Ihre Zeit an der Rezeption aus."
+      },
+      "th": {
+        "title": "อาหารเย็น",
+        "text": "ชั้น 1 ที่ 'โชกุโดโคโระ ฮาซึกิ' ตั้งแต่เวลา 18:00 หรือ 19:30 อาหารไคเซกิตามฤดูกาลกรุณาเลือกเวลาที่เคาน์เตอร์ต้อนรับ"
+      },
+      "vi": {
+        "title": "Bữa tối",
+        "text": "Tầng 1, tại 'Shokudokoro Hazuki,' từ 18:00 hoặc 19:30. Ẩm thực kaiseki theo mùa. Vui lòng chọn thời gian tại quầy lễ tân."
+      },
+      "id": {
+        "title": "Makan malam",
+        "text": "Di lantai 1, di 'Shokudokoro Hazuki,' mulai pukul 18:00 atau 19:30. Masakan kaiseki musiman. Silakan pilih waktu Anda di meja depan."
       }
     },
     "朝食\n---\n7:30〜9:00、食事処 葉月にて和朝食をご用意しています。": {
@@ -448,6 +616,18 @@
       "de": {
         "title": "Frühstück",
         "text": "7:30 bis 9:00 Uhr, japanisches Frühstück ist im Hazuki Dining Area verfügbar."
+      },
+      "th": {
+        "title": "อาหารเช้า",
+        "text": "7:30 ถึง 9:00 อาหารเช้าแบบญี่ปุ่นให้บริการที่ร้านอาหารฮาซูกิ"
+      },
+      "vi": {
+        "title": "Bữa sáng",
+        "text": "Từ 7:30 đến 9:00, bữa sáng kiểu Nhật được phục vụ tại nhà hàng Hazuki."
+      },
+      "id": {
+        "title": "Sarapan",
+        "text": "7:30 hingga 9:00, sarapan Jepang disajikan di restoran Hazuki."
       }
     },
     "大浴場・露天風呂\n---\n大浴場：15:00〜24:00、翌朝 6:00〜9:30。露天風呂は別館（渡り廊下の先）です。夜 22 時に男湯と女湯が入れ替わります。": {
@@ -478,6 +658,18 @@
       "de": {
         "title": "Großes öffentliches Bad & Freiluftbad",
         "text": "Großes öffentliches Bad: 15:00 bis 24:00, am nächsten Morgen 6:00 bis 9:30. Das Freiwasserbad befindet sich im Anbau (hinter dem überdachten Korridor). Um 22 Uhr wechseln sich die Herren- und Damenbäder ab."
+      },
+      "th": {
+        "title": "อ่างอาบน้ําสาธารณะขนาดใหญ่และอ่างอาบน้ํากลางแจ้ง",
+        "text": "อ่างอาบน้ําสาธารณะขนาดใหญ่: 15:00 ถึง 24:00 น. และ 6:00 ถึง 9:30 ในเช้าวันถัดไปอ่างอาบน้ํากลางแจ้งอยู่ในอาคารเสริม (เลยทางเดินที่มีหลังคาคลุม)เวลา 22.00 น. ห้องอาบน้ําชายและหญิงจะสลับกัน"
+      },
+      "vi": {
+        "title": "Phòng tắm công cộng lớn & bồn tắm ngoài trời",
+        "text": "Phòng tắm công cộng lớn: 15:00 đến 24:00, 6:00 đến 9:30 sáng hôm sau. Phòng tắm ngoài trời nằm ở khu phụ (ngoài hành lang có mái che). Lúc 10 giờ tối, phòng tắm nam và nữ luân phiên."
+      },
+      "id": {
+        "title": "Kamar mandi umum besar & pemandian terbuka",
+        "text": "Pemandian umum besar: 15:00 hingga 24:00, 6:00 hingga 9:30 pagi berikutnya. Pemandian terbuka berada di aneks (di luar koridor tertutup). Pada pukul 10 malam, pemandian pria dan wanita bergantian."
       }
     },
     "Wi-Fi\n---\nネットワーク：TSUKIMIAN-WIFI\nパスワード：yukemuri2026": {
@@ -508,6 +700,18 @@
       "de": {
         "title": "WLAN",
         "text": "Netzwerk: TSUKIMIAN-WIFI\nPasswort: yukemuri2026"
+      },
+      "th": {
+        "title": "Wi-Fi",
+        "text": "เครือข่าย: TSUKIMIAN-WIFI\nรหัสผ่าน: yukemuri2026"
+      },
+      "vi": {
+        "title": "Wi-Fi",
+        "text": "Mạng: TSUKIMIAN-WIFI\nMật khẩu: yukemuri2026"
+      },
+      "id": {
+        "title": "Wi-Fi",
+        "text": "Jaringan: TSUKIMIAN-WIFI\nKata sandi: yukemuri2026"
       }
     },
     "お布団\n---\nご夕食の間にお布団を敷きにうかがいます。ご不要の場合はお知らせください。": {
@@ -538,6 +742,18 @@
       "de": {
         "title": "Futon",
         "text": "Beim Abendessen habe ich das Futon ausgebreitet. Bitte lassen Sie uns wissen, falls Sie es nicht benötigen."
+      },
+      "th": {
+        "title": "ฟูก",
+        "text": "เราจะมาปูฟูกในมื้อเย็นกรุณาแจ้งให้เราทราบหากคุณไม่ต้องการ"
+      },
+      "vi": {
+        "title": "Futon",
+        "text": "Chúng tôi sẽ đến trải futon trong bữa tối. Nếu bạn không cần, xin hãy cho chúng tôi biết."
+      },
+      "id": {
+        "title": "Futon",
+        "text": "Kami akan datang untuk menata futon saat makan malam. Silakan beri tahu kami jika Anda tidak membutuhkannya."
       }
     },
     "浴衣\n---\n浴衣のまま館内・お食事処へどうぞ。サイズの交換はフロントで承ります。": {
@@ -568,6 +784,18 @@
       "de": {
         "title": "Yukata",
         "text": "Bitte genießen Sie Ihr Yukata und das Essen innerhalb der Einrichtung. Größentausche werden an der Rezeption akzeptiert."
+      },
+      "th": {
+        "title": "ยูกาตะ",
+        "text": "กรุณาเข้าพื้นที่และพื้นที่รับประทานอาหารโดยสวมยูกาตะของคุณมีบริการเปลี่ยนขนาดที่แผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "yukata",
+        "text": "Vui lòng vào khu vực cơ sở và phòng ăn mặc yukata của bạn. Dịch vụ đổi kích cỡ có sẵn tại quầy lễ tân."
+      },
+      "id": {
+        "title": "yukata",
+        "text": "Silakan masuk ke fasilitas dan area makan dengan mengenakan yukata Anda. Pertukaran ukuran tersedia di meja depan."
       }
     },
     "送迎\n---\n最寄り駅から無料送迎があります（14:00〜18:00、30 分ごと）。\n住所：神奈川県足柄下郡箱根町 9-99（架空の住所）": {
@@ -598,6 +826,18 @@
       "de": {
         "title": "Abholen und Abgabe",
         "text": "Vom nächstgelegenen Bahnhof aus gibt es einen kostenlosen Shuttle-Service (14:00 bis 18:00, alle 30 Minuten).\nAdresse: 9-99, Stadt Hakone, Bezirk Ashigarashimo, Präfektur Kanagawa (fiktive Adresse)"
+      },
+      "th": {
+        "title": "บริการรับ-ส่ง",
+        "text": "มีบริการรถรับส่งฟรีจากสถานีที่ใกล้ที่สุด (14:00 ถึง 18:00 ทุก 30 นาที) \nที่อยู่: 9-99 เมืองฮาโกเนะ เขตอาชิการาชิโมะ จังหวัดคานากาวะ (ที่อยู่สมมติ)"
+      },
+      "vi": {
+        "title": "Dịch vụ đón và trả khách",
+        "text": "Có dịch vụ xe đưa đón miễn phí từ ga gần nhất (14:00 đến 18:00, mỗi 30 phút). \nĐịa chỉ: 9-99, thị trấn Hakone, quận Ashigarashimo, tỉnh Kanagawa (địa chỉ giả)"
+      },
+      "id": {
+        "title": "Penjemputan dan pengantaran",
+        "text": "Tersedia layanan antar-jemput gratis dari stasiun terdekat (14:00 hingga 18:00, setiap 30 menit). \nAlamat: 9-99, Kota Hakone, Distrik Ashigarashimo (Prefektur Kanagawa (alamat fiktif)"
       }
     },
     "フロント\n---\n客室の電話で「0」番です。23:00 以降は夜間スタッフが対応します。": {
@@ -628,6 +868,18 @@
       "de": {
         "title": "Vorderseite",
         "text": "Die Telefonnummer im Zimmer ist \"0\". Ab 23:00 Uhr wird Ihnen das Nachtpersonal helfen."
+      },
+      "th": {
+        "title": "ด้านหน้า",
+        "text": "หมายเลขโทรศัพท์ห้องคือ \"0\"23:00 จากนี้ไป เจ้าหน้าที่เวรจะช่วยเหลือคุณ"
+      },
+      "vi": {
+        "title": "Phía trước",
+        "text": "Số điện thoại phòng là \"0.\" 23:00 Từ thời điểm này trở đi, nhân viên trực đêm sẽ hỗ trợ bạn."
+      },
+      "id": {
+        "title": "Depan",
+        "text": "Nomor telepon kamar adalah \"0.\" 23:00 Mulai saat ini, staf malam akan membantu Anda."
       }
     },
     "貸切風呂「月」\n---\n檜の内風呂です。ご家族やお二人で 45 分間ご利用いただけます。": {
@@ -658,6 +910,18 @@
       "de": {
         "title": "Privates Bad 'Moon'",
         "text": "Dies ist das Innenbad der Zypressenbäume. Es ist für Familien oder Paare für 45 Minuten geeignet."
+      },
+      "th": {
+        "title": "อ่างอาบน้ําส่วนตัว 'Moon'",
+        "text": "นี่คืออ่างอาบน้ําในร่มต้นไซเปรสสามารถใช้ได้เป็นเวลา 45 นาทีโดยครอบครัวหรือสองคน"
+      },
+      "vi": {
+        "title": "Phòng tắm riêng 'Moon'",
+        "text": "Đây là bồn tắm trong nhà bằng cây bách. Có thể sử dụng trong 45 phút cho gia đình hoặc hai người."
+      },
+      "id": {
+        "title": "Kamar mandi pribadi 'Moon'",
+        "text": "Ini adalah bak mandi dalam ruangan cypress. Dapat digunakan selama 45 menit oleh keluarga atau dua orang."
       }
     },
     "貸切風呂「花」\n---\n岩造りの露天風呂です。45 分間の貸切です。": {
@@ -688,6 +952,18 @@
       "de": {
         "title": "Privates Bad 'Hana'",
         "text": "Dies ist ein aus Felsen gebautes Freiluftbad. Dies ist ein 45-minütiger Privataufenthalt."
+      },
+      "th": {
+        "title": "ห้องน้ําส่วนตัว 'ฮานะ'",
+        "text": "นี่คืออ่างอาบน้ํากลางแจ้งที่สร้างจากหินเป็นการเข้าพักส่วนตัว 45 นาที"
+      },
+      "vi": {
+        "title": "Phòng tắm riêng 'Hana'",
+        "text": "Đây là một bồn tắm ngoài trời xây bằng đá. Đây là một kỳ nghỉ riêng tư kéo dài 45 phút."
+      },
+      "id": {
+        "title": "Kamar mandi pribadi 'Hana'",
+        "text": "Ini adalah pemandian terbuka yang dibangun dari batu. Ini adalah pengalaman menginap pribadi selama 45 menit."
       }
     },
     "茶道体験\n---\nお抹茶と季節の和菓子。約 1 時間です。": {
@@ -718,6 +994,18 @@
       "de": {
         "title": "Teezeremoniell-Erfahrung",
         "text": "Matcha und saisonale Wagashi. Es dauert etwa eine Stunde."
+      },
+      "th": {
+        "title": "ประสบการณ์พิธีชงชา",
+        "text": "มัทฉะและวากาชิตามฤดูกาลประมาณ 1 ชั่วโมง"
+      },
+      "vi": {
+        "title": "Trải nghiệm Trà đạo",
+        "text": "Matcha và wagasi theo mùa. Khoảng 1 tiếng."
+      },
+      "id": {
+        "title": "Pengalaman Upacara Teh",
+        "text": "Matcha dan wagashi musiman. Sekitar 1 jam."
       }
     },
     "ようこそ\n---\nゲストハウス こもれび 京都東山へようこそ。※ デモ用の架空の宿です。": {
@@ -748,6 +1036,18 @@
       "de": {
         "title": "Willkommen",
         "text": "Willkommen im Guesthouse Komorebi Kyoto Higashiyama. * Dies ist ein fiktives Gasthaus zu Demo-Zwecken."
+      },
+      "th": {
+        "title": "ยินดีต้อนรับ",
+        "text": "ยินดีต้อนรับสู่เกสต์เฮาส์โคโมเรบิ เกียวโต ฮิงาชิยามะ* นี่คือโรงแรมสมมติสําหรับใช้ในการทดลอง"
+      },
+      "vi": {
+        "title": "Chào mừng",
+        "text": "Chào mừng đến với Nhà khách Komorebi Kyoto Higashiyama. * Đây là một nhà trọ hư cấu dành cho mục đích demo."
+      },
+      "id": {
+        "title": "Selamat datang",
+        "text": "Selamat datang di Guesthouse Komorebi Kyoto Higashiyama. * Ini adalah penginapan fiksi untuk keperluan demo."
       }
     },
     "チェックイン・チェックアウト\n---\nチェックイン 16:00〜21:00。21 時以降に到着される場合はご連絡ください。チェックアウトは 10:00 までです。": {
@@ -778,6 +1078,18 @@
       "de": {
         "title": "Check-in & Check-out",
         "text": "Check-in von 16:00 bis 21:00. Bitte kontaktieren Sie uns, wenn Sie nach 21 Uhr eintreffen. Check-out ist bis 10:00."
+      },
+      "th": {
+        "title": "เช็คอินและเช็คเอาต์",
+        "text": "เช็คอินเวลา 16:00 ถึง 21:00 น.กรุณาติดต่อเราหากคุณมาถึงหลัง 21.00 น.เช็คเอาท์จนถึง 10:00 น."
+      },
+      "vi": {
+        "title": "Nhận phòng & trả phòng",
+        "text": "Thời gian nhận phòng là từ 16:00 đến 21:00. Vui lòng liên hệ với chúng tôi nếu bạn đến sau 9 giờ tối. Thời gian trả phòng kéo dài đến 10:00."
+      },
+      "id": {
+        "title": "Check-in & Check-out",
+        "text": "Check-in adalah pukul 16:00 hingga 21:00. Silakan hubungi kami jika Anda akan tiba setelah pukul 9 malam. Check-out dilakukan hingga pukul 10:00."
       }
     },
     "Wi-Fi\n---\nネットワーク：KOMOREBI-STAY\nパスワード：higashiyama88": {
@@ -808,6 +1120,18 @@
       "de": {
         "title": "WLAN",
         "text": "Netzwerk: KOMOREBI-STAY\nPasswort: higashiyama88"
+      },
+      "th": {
+        "title": "Wi-Fi",
+        "text": "เครือข่าย: KOMOREBI-STAY\nรหัสผ่าน: higashiyama88"
+      },
+      "vi": {
+        "title": "Wi-Fi",
+        "text": "Mạng lưới: KOMOREBI-STAY\nMật khẩu: higashiyama88"
+      },
+      "id": {
+        "title": "Wi-Fi",
+        "text": "Jaringan: KOMOREBI-STAY\nKata sandi: higashiyama88"
       }
     },
     "ラウンジ\n---\n1 階ラウンジのコーヒーと日本茶はご自由にどうぞ（7:00〜22:00）。": {
@@ -838,6 +1162,18 @@
       "de": {
         "title": "Lounge",
         "text": "Genießen Sie gerne Kaffee und japanischen Tee in der Lounge im Erdgeschoss (7:00 bis 22:00)."
+      },
+      "th": {
+        "title": "เลานจ์",
+        "text": "คุณสามารถเพลิดเพลินกับกาแฟและชาญี่ปุ่นได้ที่เลานจ์ชั้นหนึ่ง (7:00 ถึง 22:00)"
+      },
+      "vi": {
+        "title": "Phòng chờ",
+        "text": "Bạn có thể thoải mái thưởng thức cà phê và trà Nhật tại phòng khách tầng một (7:00 đến 22:00)."
+      },
+      "id": {
+        "title": "Lounge",
+        "text": "Silakan nikmati kopi dan teh Jepang di ruang tamu lantai pertama (7:00 hingga 22:00)."
       }
     },
     "玄関\n---\n玄関は 23:00 に施錠します。暗証番号は 4826# です（デモ用）。": {
@@ -868,6 +1204,18 @@
       "de": {
         "title": "Eingang",
         "text": "Der Eingang ist um 23:00 Uhr verschlossen. Die PIN lautet 4826# (für Demo-Nutzung)."
+      },
+      "th": {
+        "title": "ทางเข้า",
+        "text": "ประตูหน้าจะถูกล็อกเวลา 23:00 น.รหัส PIN คือ 4826# (สําหรับใช้สาธิต)"
+      },
+      "vi": {
+        "title": "Lối vào",
+        "text": "Cửa trước sẽ được khóa lúc 23:00. Mã PIN là 4826# (dùng để sử dụng trong thời gian thử nghiệm)."
+      },
+      "id": {
+        "title": "Pintu masuk",
+        "text": "Pintu depan akan dikunci pada pukul 23:00. PIN adalah 4826# (untuk penggunaan demo)."
       }
     },
     "ゴミの分別\n---\n燃えるゴミ・缶とびん・ペットボトルに分けて、1 階キッチン横の箱へお願いします。": {
@@ -898,6 +1246,18 @@
       "de": {
         "title": "Müllsortierung",
         "text": "Bitte trennen Sie brennbaren Abfall, Dosen und Flaschen sowie Plastikflaschen und legen Sie sie in die Box neben der Küche im Erdgeschoss."
+      },
+      "th": {
+        "title": "การคัดแยกขยะ",
+        "text": "กรุณาแยกขยะที่เผาได้ กระป๋องและขวด รวมถึงขวดพลาสติก และวางไว้ในกล่องข้างครัวชั้นหนึ่ง"
+      },
+      "vi": {
+        "title": "Phân loại rác",
+        "text": "Vui lòng tách riêng rác có thể đốt, lon và chai, cũng như chai nhựa và đặt chúng vào hộp bên cạnh bếp ở tầng một."
+      },
+      "id": {
+        "title": "Sortir Sampah",
+        "text": "Silakan pisahkan limbah yang bisa dibakar, kaleng dan botol, serta botol plastik, lalu letakkan di kotak di sebelah dapur di lantai satu."
       }
     },
     "静かな時間\n---\n22:00〜7:00 はお静かにお願いします。町家の壁は薄めです。": {
@@ -928,6 +1288,18 @@
       "de": {
         "title": "Ruhezeit",
         "text": "22:00 bis 7:00, bitte seien Sie leise. Die Wände der Stadthäuser sind dünn."
+      },
+      "th": {
+        "title": "เวลาสงบ",
+        "text": "22:00 ถึง 7:00 กรุณาเงียบผนังของทาวน์เฮาส์บางมาก"
+      },
+      "vi": {
+        "title": "Thời gian yên tĩnh",
+        "text": "22:00 đến 7:00, xin hãy giữ yên lặng. Tường nhà phố mỏng."
+      },
+      "id": {
+        "title": "Waktu Tenang",
+        "text": "22:00 sampai 7:00, tolong diam. Dinding rumah kota tipis."
       }
     },
     "アクセス\n---\n市バス「東山安井」から徒歩 4 分。\n住所：京都府京都市東山区 9-99（架空の住所）": {
@@ -958,6 +1330,18 @@
       "de": {
         "title": "Zugang",
         "text": "4 Gehminuten vom Stadtbus 'Higashiyama Yasui' entfernt.\nAdresse: 9-99, Higashiyama-ku, Stadt Kyoto, Präfektur Kyoto (fiktive Anschrift)"
+      },
+      "th": {
+        "title": "การเข้าถึง",
+        "text": "เดิน 4 นาทีจากรถบัสเมือง 'Higashiyama Yasui' \nที่อยู่: 9-99, เขตฮิงาชิยามะ, เมืองเกียวโต, จังหวัดเกียวโต (ที่อยู่สมมติ)"
+      },
+      "vi": {
+        "title": "Lối vào",
+        "text": "Cách xe buýt thành phố 'Higashiyama Yasui' 4 phút đi bộ. \nĐịa chỉ: 9-99, quận Higashiyama, thành phố Kyoto, tỉnh Kyoto (địa chỉ giả)"
+      },
+      "id": {
+        "title": "Akses",
+        "text": "Berjalan kaki 4 menit dari bus kota 'Higashiyama Yasui'. \nAlamat: 9-99, Higashiyama-ku, Kota Kyoto, Prefektur Kyoto (alamat fiktif)"
       }
     },
     "茶道体験\n---\n町家の和室で、お抹茶と和菓子をどうぞ。": {
@@ -988,6 +1372,18 @@
       "de": {
         "title": "Teezeremoniell-Erfahrung",
         "text": "Genieße Matcha und japanische Süßigkeiten im japanischen Stil eines Machiya's."
+      },
+      "th": {
+        "title": "ประสบการณ์พิธีชงชา",
+        "text": "เพลิดเพลินกับมัทฉะและขนมญี่ปุ่นในห้องสไตล์ญี่ปุ่นของมาชิยะ"
+      },
+      "vi": {
+        "title": "Trải nghiệm Trà đạo",
+        "text": "Thưởng thức matcha và bánh ngọt Nhật trong phòng kiểu Nhật của machiya."
+      },
+      "id": {
+        "title": "Pengalaman Upacara Teh",
+        "text": "Nikmati matcha dan manisan Jepang di kamar gaya Jepang machiya."
       }
     },
     "レンタサイクル\n---\n電動自転車で東山めぐり。3 時間です。": {
@@ -1018,6 +1414,18 @@
       "de": {
         "title": "Fahrradverleih",
         "text": "Besichtigung von Higashiyama mit dem Elektrofahrrad. Es sind 3 Stunden."
+      },
+      "th": {
+        "title": "เช่าจักรยาน",
+        "text": "ทัวร์ฮิงาชิยามะด้วยจักรยานไฟฟ้าใช้เวลาประมาณ 3 ชั่วโมง"
+      },
+      "vi": {
+        "title": "Thuê xe đạp",
+        "text": "Tham quan Higashiyama bằng xe đạp điện. Mất 3 tiếng."
+      },
+      "id": {
+        "title": "Sewa Sepeda",
+        "text": "Tur Higashiyama dengan sepeda listrik. Butuh waktu 3 jam."
       }
     },
     "周辺観光\n---\n浅草寺や仲見世まで歩いてすぐです。スタッフのおすすめをまとめました。": {
@@ -1048,6 +1456,18 @@
       "de": {
         "title": "Sehenswürdigkeiten in der Nähe",
         "text": "Es ist nur ein kurzer Fußweg zum Senso-ji-Tempel und nach Nakamise. Hier ist eine Zusammenfassung der Mitarbeiterempfehlungen."
+      },
+      "th": {
+        "title": "สถานที่ท่องเที่ยวใกล้เคียง",
+        "text": "เดินเพียงไม่กี่นาทีถึงวัดเซ็นโซจิและนากามิเสะนี่คือสรุปคําแนะนําจากเจ้าหน้าที่"
+      },
+      "vi": {
+        "title": "Tham quan gần đó",
+        "text": "Chỉ mất một đoạn đi bộ ngắn đến chùa Senso-ji và Nakamise. Dưới đây là tóm tắt các đề xuất của nhân viên."
+      },
+      "id": {
+        "title": "Wisata Dekat",
+        "text": "Hanya berjalan kaki singkat ke Kuil Senso-ji dan Nakamise. Ini ringkasan rekomendasi staf."
       }
     },
     "朝7時前なら人が少なく、ゆっくりお参りできます。\n---\n": {
@@ -1078,6 +1498,15 @@
       "de": {
         "title": "Vor 7 Uhr morgens sind weniger Leute da, sodass Sie in entspanntem Tempo besuchen können.",
         "text": ""
+      },
+      "th": {
+        "title": "ก่อน 7 โมงเช้า จะมีคนน้อยลง ทําให้คุณสามารถเยี่ยมชมได้อย่างสบาย ๆ"
+      },
+      "vi": {
+        "title": "Trước 7 giờ sáng, số người ít hơn, nên bạn có thể tham quan với nhịp độ thoải mái."
+      },
+      "id": {
+        "title": "Sebelum pukul 7 pagi, jumlah orang lebih sedikit, sehingga Anda bisa berkunjung dengan santai."
       }
     },
     "人形焼きと揚げまんじゅうの食べ歩きがおすすめです。\n---\n": {
@@ -1108,6 +1537,15 @@
       "de": {
         "title": "Der empfohlene Ort ist die Verkostungstour mit Ningyoyaki und frittiertem Manju.",
         "text": ""
+      },
+      "th": {
+        "title": "จุดแนะนําคือทัวร์ชิมนิงโยยากิและมันจูทอด"
+      },
+      "vi": {
+        "title": "Địa điểm được khuyên dùng là tour thưởng thức ningyoyaki và manju chiên."
+      },
+      "id": {
+        "title": "Tempat yang direkomendasikan adalah tur mencicipi ningyoyaki dan manju goreng."
       }
     },
     "川沿いの散歩道からスカイツリーがよく見えます。\n---\n": {
@@ -1138,6 +1576,15 @@
       "de": {
         "title": "Von der Promenade am Flussufer aus kann man den Skytree-Brunnen sehen.",
         "text": ""
+      },
+      "th": {
+        "title": "จากทางเดินริมแม่น้ํา คุณจะเห็นบ่อน้ํา Skytree"
+      },
+      "vi": {
+        "title": "Từ lối đi ven sông, bạn có thể nhìn thấy giếng Skytree."
+      },
+      "id": {
+        "title": "Dari promenade tepi sungai, Anda dapat melihat sumur Skytree."
       }
     },
     "夕方の展望デッキは予約をおすすめします。\n---\n": {
@@ -1168,6 +1615,15 @@
       "de": {
         "title": "Für die abendliche Aussichtsplattform werden Reservierungen empfohlen.",
         "text": ""
+      },
+      "th": {
+        "title": "สําหรับจุดชมวิวในช่วงเย็น แนะนําให้จองล่วงหน้า"
+      },
+      "vi": {
+        "title": "Đối với đài quan sát buổi tối, nên đặt trước."
+      },
+      "id": {
+        "title": "Untuk dek observasi malam, reservasi sangat disarankan."
       }
     },
     "周辺観光\n---\n温泉街は歩いて回れます。浴衣と下駄でどうぞ。": {
@@ -1198,6 +1654,18 @@
       "de": {
         "title": "Sehenswürdigkeiten in der Nähe",
         "text": "Man kann in der Thermalquellenstadt spazieren. Komm mit einer Yukata und geta."
+      },
+      "th": {
+        "title": "สถานที่ท่องเที่ยวใกล้เคียง",
+        "text": "คุณสามารถเดินเล่นรอบเมืองบ่อน้ําพุร้อนได้ใส่ยูกาตะและรองเท้าแตะเกตะ"
+      },
+      "vi": {
+        "title": "Tham quan gần đó",
+        "text": "Bạn có thể đi dạo quanh thị trấn suối nước nóng. Mặc yukata và dép geta."
+      },
+      "id": {
+        "title": "Wisata Dekat",
+        "text": "Kamu bisa berjalan-jalan di kota pemandian air panas. Pakai yukata dan sandal geta."
       }
     },
     "無料の足湯です。タオルはお部屋のものをお使いください。\n---\n": {
@@ -1228,6 +1696,15 @@
       "de": {
         "title": "Es ist ein kostenloses Fußbad. Bitte benutzen Sie Handtücher aus Ihrem Zimmer.",
         "text": ""
+      },
+      "th": {
+        "title": "มีอ่างอาบน้ําเท้าฟรีกรุณาใช้ผ้าขนหนูที่จัดเตรียมไว้ในห้องพักของคุณ"
+      },
+      "vi": {
+        "title": "Có bồn tắm chân miễn phí. Vui lòng sử dụng khăn tắm được cung cấp trong phòng của bạn."
+      },
+      "id": {
+        "title": "Terdapat rendaman kaki gratis. Silakan gunakan handuk yang disediakan di kamar Anda."
       }
     },
     "夜はライトアップされます（21時まで）。\n---\n": {
@@ -1258,6 +1735,15 @@
       "de": {
         "title": "Nachts ist es beleuchtet (bis 21 Uhr).",
         "text": ""
+      },
+      "th": {
+        "title": "ในเวลากลางคืนจะมีไฟส่องสว่าง (จนถึง 21.00 น.)"
+      },
+      "vi": {
+        "title": "Vào ban đêm, nó được chiếu sáng (đến 9 giờ tối)."
+      },
+      "id": {
+        "title": "Pada malam hari, lampu ini diterangi (hingga pukul 9 malam)."
       }
     },
     "石段の上から温泉街を見渡せます。\n---\n": {
@@ -1288,6 +1774,15 @@
       "de": {
         "title": "Von der Spitze der Steinstufen aus können Sie einen Blick auf die Thermalquellenstadt werfen.",
         "text": ""
+      },
+      "th": {
+        "title": "จากยอดบันไดหิน คุณสามารถมองเห็นเมืองบ่อน้ําพุร้อนได้"
+      },
+      "vi": {
+        "title": "Từ đỉnh bậc đá, bạn có thể nhìn ra thị trấn suối nước nóng."
+      },
+      "id": {
+        "title": "Dari puncak tangga batu, Anda dapat menghadap kota pemandian air panas."
       }
     },
     "周辺観光\n---\n東山の名所は歩いて回れます。朝早い時間がおすすめです。": {
@@ -1318,6 +1813,18 @@
       "de": {
         "title": "Sehenswürdigkeiten in der Nähe",
         "text": "Man kann an den berühmten Orten von Higashiyama spazieren. Früh am Morgen wird empfohlen."
+      },
+      "th": {
+        "title": "สถานที่ท่องเที่ยวใกล้เคียง",
+        "text": "คุณสามารถเดินเล่นรอบๆ จุดที่มีชื่อเสียงของฮิงาชิยามะได้แนะนําให้เริ่มแต่เช้าตรู่"
+      },
+      "vi": {
+        "title": "Tham quan gần đó",
+        "text": "Bạn có thể đi dạo quanh những địa điểm nổi tiếng của Higashiyama. Nên bắt đầu từ sáng sớm."
+      },
+      "id": {
+        "title": "Wisata Dekat",
+        "text": "Anda bisa berjalan-jalan di tempat-tempat terkenal Higashiyama. Disarankan untuk pagi-pagi sekali."
       }
     },
     "夜も境内に入れます。提灯がきれいです。\n---\n": {
@@ -1348,6 +1855,15 @@
       "de": {
         "title": "Man kann das Tempelgelände auch nachts betreten. Die Laternen sind wunderschön.",
         "text": ""
+      },
+      "th": {
+        "title": "คุณสามารถเข้าวัดในตอนกลางคืนได้เช่นกันโคมไฟสวยงามมาก"
+      },
+      "vi": {
+        "title": "Bạn cũng có thể vào khuôn viên đền vào ban đêm. Những chiếc đèn lồng thật đẹp."
+      },
+      "id": {
+        "title": "Kamu juga bisa masuk ke halaman kuil di malam hari. Lenteranya indah."
       }
     },
     "石畳の坂道。お店は10時ごろから開きます。\n---\n": {
@@ -1378,6 +1894,15 @@
       "de": {
         "title": "Ein Kopfsteinpflasterhang. Der Laden öffnet gegen 10 Uhr morgens.",
         "text": ""
+      },
+      "th": {
+        "title": "ทางลาดหินกรวดร้านเปิดประมาณ 10 โมงเช้า"
+      },
+      "vi": {
+        "title": "Một sườn dốc lát đá cuội. Cửa hàng mở cửa khoảng 10 giờ sáng."
+      },
+      "id": {
+        "title": "Sebuah lereng berbatu. Toko buka sekitar pukul 10 pagi."
       }
     },
     "6時から参拝できます。朝の舞台は空いています。\n---\n": {
@@ -1408,6 +1933,15 @@
       "de": {
         "title": "Sie können ab 6:00 Uhr morgens vorbeikommen. Die Morgenkutsche ist leer.",
         "text": ""
+      },
+      "th": {
+        "title": "คุณสามารถมาเยี่ยมได้ตั้งแต่ 6 โมงเช้าเวทีเช้าว่างเปล่า"
+      },
+      "vi": {
+        "title": "Bạn có thể tham quan từ 6 giờ sáng. Sân khấu buổi sáng đang trống."
+      },
+      "id": {
+        "title": "Anda bisa berkunjung mulai pukul 6 pagi. Panggung pagi kosong."
       }
     }
   },
@@ -1419,7 +1953,10 @@
       "ko": "로비",
       "fr": "Hall",
       "es": "Vestíbulo",
-      "de": "Lobby"
+      "de": "Lobby",
+      "th": "ล็อบบี้",
+      "vi": "Sảnh",
+      "id": "Lobi"
     },
     "コインランドリー": {
       "en": "Coin Laundry",
@@ -1428,7 +1965,10 @@
       "ko": "동전 세탁",
       "fr": "Blanchisserie de pièces",
       "es": "Lavandería de Monedas",
-      "de": "Coin Laundry"
+      "de": "Coin Laundry",
+      "th": "ร้านซักรีดหยอดเหรียญ",
+      "vi": "Giặt Đồ Đồng Xu",
+      "id": "Cucian Koin"
     },
     "浅草駅": {
       "en": "Asakusa Station",
@@ -1437,7 +1977,10 @@
       "ko": "아사쿠사 역",
       "fr": "Station d’Asakusa",
       "es": "Estación Asakusa",
-      "de": "Bahnhof Asakusa"
+      "de": "Bahnhof Asakusa",
+      "th": "สถานีอาซากุสะ",
+      "vi": "Ga Asakusa",
+      "id": "Stasiun Asakusa"
     },
     "製氷機": {
       "en": "ice maker",
@@ -1446,7 +1989,10 @@
       "ko": "제빙기",
       "fr": "Machine à glace",
       "es": "máquina de hielo",
-      "de": "Eismacher"
+      "de": "Eismacher",
+      "th": "เครื่องทําน้ําแข็ง",
+      "vi": "máy làm đá",
+      "id": "pembuat es"
     },
     "卓球台": {
       "en": "table tennis table",
@@ -1455,7 +2001,10 @@
       "ko": "탁구 테이블",
       "fr": "Table de tennis de table",
       "es": "mesa de tenis de mesa",
-      "de": "Tischtennistisch"
+      "de": "Tischtennistisch",
+      "th": "โต๊ะปิงปอง",
+      "vi": "bàn bóng bàn",
+      "id": "meja tenis meja"
     },
     "足湯": {
       "en": "foot bath",
@@ -1464,7 +2013,10 @@
       "ko": "발목욕",
       "fr": "bain de pieds",
       "es": "baño de pies",
-      "de": "Fußbad"
+      "de": "Fußbad",
+      "th": "อ่างเท้า",
+      "vi": "bồn tắm chân",
+      "id": "rendaman kaki"
     },
     "別館・露天風呂": {
       "en": "Annex & Open-Air Bath",
@@ -1473,7 +2025,10 @@
       "ko": "별관 및 야외 목욕탕",
       "fr": "Annexe et bain en plein air",
       "es": "Anexo y Baño al Aire Libre",
-      "de": "Anhang & Freiluftbad"
+      "de": "Anhang & Freiluftbad",
+      "th": "อาคารเสริมและอ่างอาบน้ํากลางแจ้ง",
+      "vi": "Khu phụ & bồn tắm ngoài trời",
+      "id": "Annex & Pemandian Terbuka"
     },
     "休憩処": {
       "en": "Rest Area",
@@ -1482,7 +2037,10 @@
       "ko": "휴게소",
       "fr": "Aire de repos",
       "es": "Zona de descanso",
-      "de": "Rastplatz"
+      "de": "Rastplatz",
+      "th": "พื้นที่พักผ่อน",
+      "vi": "Khu vực nghỉ chân",
+      "id": "Area Istirahat"
     },
     "ラウンジ": {
       "en": "Lounge",
@@ -1491,7 +2049,10 @@
       "ko": "라운지",
       "fr": "Lounge",
       "es": "Salón",
-      "de": "Lounge"
+      "de": "Lounge",
+      "th": "เลานจ์",
+      "vi": "Phòng chờ",
+      "id": "Lounge"
     },
     "キッチン": {
       "en": "Kitchen",
@@ -1500,7 +2061,10 @@
       "ko": "주방",
       "fr": "Cuisine",
       "es": "Cocina",
-      "de": "Küche"
+      "de": "Küche",
+      "th": "ห้องครัว",
+      "vi": "Nhà bếp",
+      "id": "Dapur"
     },
     "物干し場": {
       "en": "laundry area",
@@ -1509,7 +2073,10 @@
       "ko": "세탁 공간",
       "fr": "Zone de blanchisserie",
       "es": "zona de lavandería",
-      "de": "Waschbereich"
+      "de": "Waschbereich",
+      "th": "พื้นที่ซักรีด",
+      "vi": "khu vực giặt là",
+      "id": "area laundry"
     }
   }
 }

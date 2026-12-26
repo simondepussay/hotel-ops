@@ -35,6 +35,9 @@ const LANG_NAMES = {
   fr: ['fr', 'フランス語', 'français', 'francais', 'french'],
   es: ['es', 'スペイン語', 'español', 'espanol', 'spanish', 'espagnol'],
   de: ['de', 'ドイツ語', 'deutsch', 'german', 'allemand'],
+  th: ['th', 'タイ語', 'ไทย', 'thai', 'thaï', 'thailandais', 'thaïlandais'],
+  vi: ['vi', 'vn', 'ベトナム語', 'tiếng việt', 'tieng viet', 'vietnamese', 'vietnamien'],
+  id: ['id', 'インドネシア語', 'bahasa indonesia', 'indonesian', 'indonésien', 'indonesien'],
 };
 const norm = (s) => String(s ?? '').normalize('NFKC').trim().toLowerCase();
 const langOf = (v) => {

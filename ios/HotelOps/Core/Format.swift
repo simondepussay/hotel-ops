@@ -139,6 +139,6 @@ enum Symbols {
 /// Nom d'une langue du client, dans la langue de l'interface (« English », « 中文 »…).
 func languageName(_ code: String?) -> String {
     guard let code, !code.isEmpty else { return "—" }
-    let names = ["ja": "日本語", "en": "English", "zh": "简体中文", "zh-Hant": "繁體中文", "ko": "한국어", "fr": "Français", "es": "Español", "de": "Deutsch"]
+    let names = ["ja": "日本語", "en": "English", "zh": "简体中文", "zh-Hant": "繁體中文", "ko": "한국어", "fr": "Français", "es": "Español", "de": "Deutsch", "th": "ไทย", "vi": "Tiếng Việt", "id": "Bahasa Indonesia"]
     return names[code] ?? code
 }

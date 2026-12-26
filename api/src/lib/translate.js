@@ -69,6 +69,12 @@ function markGlossary(text, glossary, kanji) {
   return text.replace(re, (m, kept) => kept || tag(m, map.get(m) ?? m));
 }
 
+// Les heures (« 6:30 ») passent telles quelles : en thaï, Translator a rendu « 6:30〜10:00 » par
+// « 18:30 ถึง 10:00 ». On ne les balise pas si elles le sont déjà (codes protégés par info.js).
+function protectTimes(text) {
+  return text.replace(/(<mstrans:dictionary[^>]*>.*?<\/mstrans:dictionary>)|\b\d{1,2}:\d{2}\b/g, (m, kept) => kept || tag(m, m));
+}
+
 /**
  * Traduit `text` vers chaque langue de `targets`.
  * Renvoie { from, tr } : `from` est la langue détectée, `tr` un objet { langue: texte }.
@@ -79,6 +85,7 @@ function markGlossary(text, glossary, kanji) {
 export async function translate(text, targets, { from, log, glossary } = {}) {
   const wanted = [...new Set(targets.filter(Boolean))].filter((l) => l !== from);
   if (!KEY || !text || !wanted.length) return { from: from || null, tr: {} };
+  text = protectTimes(text);
   if (glossary?.length) {
     const kanjiText = markGlossary(text, glossary, true);
     const latinText = markGlossary(text, glossary, false);

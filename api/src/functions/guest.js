@@ -7,7 +7,7 @@ import { publish, clientUrl, hotelGroup, stayGroup, guestsGroup } from '../lib/r
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
 import { savePhoto, readPhoto, stayPhotoPrefix } from '../lib/photos.js';
 
-export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de'];
+export const GUEST_LANGS = ['ja', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'es', 'de', 'th', 'vi', 'id'];
 
 const KINDS = ['towels', 'cleaning', 'amenities', 'problem', 'other'];
 const MAX_FAILS = 5;

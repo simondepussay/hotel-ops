@@ -1,7 +1,7 @@
 // Annonces d'urgence (séisme, incendie, évacuation, coupure…) pour tous les clients de l'hôtel.
 // La réception (droit « front ») l'envoie ; chaque client la voit tout de suite en haut de l'écran,
 // même avant d'avoir tapé son code séjour. Une seule annonce à la fois, rangée sur l'hôtel.
-// Le texte type de chaque sorte est déjà écrit dans les 8 langues (app/src/i18n/guest.js) :
+// Le texte type de chaque sorte est déjà écrit dans les 11 langues (app/src/i18n/guest.js) :
 // l'annonce reste lisible même si la traduction automatique ne répond pas. Seul le message
 // ajouté par le staff passe par Translator.
 import { route, need, str, HttpError } from '../lib/http.js';
