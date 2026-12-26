@@ -457,7 +457,7 @@ async function seedHotel(H, staffHash) {
 
   // Infos de l'hôtel : écrites en japonais, traduites comme dans l'app ; l'anglais écrit à la main est gardé.
   const info = [];
-  for (const [i, [icon, title, text, enTitle, enText, places]] of H.info.entries()) {
+  for (const [i, [icon, title, text, enTitle, enText, places, qa]] of H.info.entries()) {
     const tr = await cachedInfo(title, text);
     tr.en = { title: enTitle, text: enText };
     // Lieux des alentours (周辺観光) : même cache de traductions, anglais écrit à la main.
@@ -468,7 +468,14 @@ async function seedHotel(H, staffHash) {
       ptr.en = { text: p.en[1] };
       placeRows.push({ name: p.name, nameEn: p.en[0], text: p.text, minutes: p.minutes, url: '', lang: 'ja', tr: ptr });
     }
-    info.push({ partitionKey: H.id, rowKey: `idemo-${H.slug}-${i + 1}`, icon, title, text, lang: 'ja', tr: JSON.stringify(tr), places: JSON.stringify(placeRows), order: i + 1, updatedAt: iso(NOW) });
+    // Questions fréquentes (よくある質問) : question et réponse traduites ensemble, anglais écrit à la main.
+    const qaRows = [];
+    for (const x of qa || []) {
+      const qtr = Object.fromEntries(Object.entries(await cachedInfo(x.q, x.a)).map(([l, v]) => [l, { q: v.title, a: v.text }]));
+      qtr.en = { q: x.en[0], a: x.en[1] };
+      qaRows.push({ q: x.q, a: x.a, lang: 'ja', tr: qtr });
+    }
+    info.push({ partitionKey: H.id, rowKey: `idemo-${H.slug}-${i + 1}`, icon, title, text, lang: 'ja', tr: JSON.stringify(tr), places: JSON.stringify(placeRows), qa: JSON.stringify(qaRows), order: i + 1, updatedAt: iso(NOW) });
   }
 
   // Installations réservables et réservations d'aujourd'hui et de demain.

@@ -99,6 +99,13 @@ const ASAKUSA = {
       { name: '隅田公園', minutes: 7, text: '川沿いの散歩道からスカイツリーがよく見えます。', en: ['Sumida Park', 'Great view of the Skytree from the riverside path.'] },
       { name: '東京スカイツリー', minutes: 20, text: '夕方の展望デッキは予約をおすすめします。', en: ['Tokyo Skytree', 'Book the observation deck in advance for sunset.'] },
     ]],
+    ['chat', 'よくある質問', 'お客様からよくいただくご質問です。', 'FAQ', 'Questions our guests often ask.', null, [
+      { q: 'チェックアウト後に荷物を預けられますか？', a: 'はい、18:00 までフロントでお預かりします。', en: ['Can I leave my luggage after check-out?', 'Yes, the front desk can keep your luggage until 18:00.'] },
+      { q: 'タオルを追加でもらえますか？', a: 'はい、アプリの「リクエスト」から、またはフロントでお申し付けください。', en: ['Can I get extra towels?', 'Yes, ask through "Requests" in this app or at the front desk.'] },
+      { q: '近くにコンビニはありますか？', a: 'ホテルを出て右、徒歩 2 分のところにあります（24 時間営業）。', en: ['Is there a convenience store nearby?', 'Yes, turn right out of the hotel, 2 minutes on foot (open 24 hours).'] },
+      { q: '空港までどう行けばいいですか？', a: '浅草駅から京急線直通で羽田空港まで約 45 分、成田空港までは約 60 分です。', en: ['How do I get to the airport?', 'From Asakusa Station, direct trains reach Haneda in about 45 minutes and Narita in about 60 minutes.'] },
+      { q: 'クレジットカードは使えますか？', a: 'はい、主なクレジットカードと交通系 IC カードがご利用いただけます。', en: ['Can I pay by credit card?', 'Yes, we accept major credit cards and transit IC cards.'] },
+    ]],
   ],
   // Catalogue « sur la note » (room service, boutique) : prix en yens TTC, anglais écrit à la main.
   products: [
@@ -189,6 +196,13 @@ const TSUKIMIAN = {
       { name: '湯けむり橋', minutes: 6, text: '夜はライトアップされます（21時まで）。', en: ['Yukemuri Bridge', 'Lit up at night until 9 pm.'] },
       { name: '温泉神社', minutes: 12, text: '石段の上から温泉街を見渡せます。', en: ['Onsen Shrine', 'View over the onsen town from the top of the stone steps.'] },
     ]],
+    ['chat', 'よくある質問', 'お客様からよくいただくご質問です。', 'FAQ', 'Questions our guests often ask.', null, [
+      { q: '浴衣のまま外に出てもいいですか？', a: 'はい、温泉街は浴衣と下駄でお散歩いただけます。下駄はフロント横にございます。', en: ['Can I go outside in my yukata?', 'Yes, you can walk around the onsen town in yukata and geta. The geta are next to the front desk.'] },
+      { q: 'タトゥーがあっても大浴場に入れますか？', a: '大浴場はご遠慮いただいております。貸切風呂はご利用いただけますので、アプリから予約してください。', en: ['Can I use the public bath with tattoos?', 'Sorry, tattoos are not allowed in the public bath. You can use the private bath: book it in this app.'] },
+      { q: '夕食の時間を変更できますか？', a: '前日までにフロントへお知らせください。18:00 または 19:30 からお選びいただけます。', en: ['Can I change my dinner time?', 'Please tell the front desk by the day before. You can choose 18:00 or 19:30.'] },
+      { q: '駅までの送迎はありますか？', a: 'はい、14:00〜18:00 は 30 分ごとに無料送迎があります。お帰りの際はフロントにお声がけください。', en: ['Is there a shuttle to the station?', 'Yes, a free shuttle runs every 30 minutes from 14:00 to 18:00. For your departure, please ask the front desk.'] },
+      { q: '食物アレルギーに対応できますか？', a: 'ご予約時またはチェックインの際にお知らせください。料理長が確認いたします。', en: ['Can you handle food allergies?', 'Please tell us when booking or at check-in. The head chef will check with you.'] },
+    ]],
   ],
   products: [
     { icon: 'bottle', name: '地ビール', text: '箱根の地ビールです。', price: 800, en: ['Local craft beer', 'Craft beer from Hakone.'] },
@@ -272,6 +286,13 @@ const KOMOREBI = {
       { name: '八坂神社', minutes: 6, text: '夜も境内に入れます。提灯がきれいです。', en: ['Yasaka Shrine', 'Open at night too; the lanterns are beautiful.'] },
       { name: '二年坂・三年坂', minutes: 8, text: '石畳の坂道。お店は10時ごろから開きます。', en: ['Ninenzaka & Sannenzaka', 'Stone-paved slopes. Shops open around 10 am.'] },
       { name: '清水寺', minutes: 15, text: '6時から参拝できます。朝の舞台は空いています。', en: ['Kiyomizu-dera', 'Opens at 6 am; the stage is quiet in the morning.'] },
+    ]],
+    ['chat', 'よくある質問', 'お客様からよくいただくご質問です。', 'FAQ', 'Questions our guests often ask.', null, [
+      { q: '門限はありますか？', a: '門限はありません。23:00 以降は玄関の暗証番号でお入りください。', en: ['Is there a curfew?', 'There is no curfew. After 23:00, use the door code to enter.'] },
+      { q: 'キッチンは使えますか？', a: 'はい、1 階のキッチンは 7:00〜22:00 にご利用いただけます。使った食器は洗ってください。', en: ['Can I use the kitchen?', 'Yes, the kitchen on the 1st floor is open from 7:00 to 22:00. Please wash what you use.'] },
+      { q: '自転車を借りられますか？', a: 'はい、1 日 800 円で 4 台ご用意しています。フロントでお申し込みください。', en: ['Can I rent a bicycle?', 'Yes, we have 4 bicycles at 800 yen per day. Ask at the front desk.'] },
+      { q: '清水寺へはどう行けばいいですか？', a: '二年坂・三年坂を通って徒歩 15 分ほどです。朝 8 時前がおすすめです。', en: ['How do I get to Kiyomizu-dera?', 'About 15 minutes on foot through Ninenzaka and Sannenzaka. Go before 8 am.'] },
+      { q: '洗濯機はありますか？', a: 'はい、1 階に洗濯機と乾燥機があります（各 300 円）。', en: ['Is there a washing machine?', 'Yes, there is a washer and a dryer on the 1st floor (300 yen each).'] },
     ]],
   ],
   products: [

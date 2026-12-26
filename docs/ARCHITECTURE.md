@@ -124,6 +124,16 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - **Le nom d'un lieu n'est pas traduit par Translator** : il se trompe trop sur les noms propres (浅草寺 → 仙草寺 en chinois traditionnel, 湯けむり橋 → « Pont à vapeur »). Le client en japonais ou en chinois lit le nom d'origine (lisible en kanji) ; les autres lisent le nom en anglais, avec le nom japonais dessous, à montrer au chauffeur de taxi. Seule la phrase est traduite.
 - Bouton « Open map » : le lien donné par l'hôtel, sinon une recherche Google Maps sur le nom d'origine (`https://www.google.com/maps/search/?api=1&query=…`). Pas de clé d'API, pas de carte intégrée.
 - Modifier seulement les minutes ou le lien ne relance pas la traduction.
+
+### Questions fréquentes (よくある質問)
+
+- Modèle « よくある質問 » (icône bulle) : en plus du titre et du texte, une liste de **questions et réponses** (30 au plus, question 120 caractères, réponse 600), champ `qa` de l'info.
+- Chaque question et sa réponse sont traduites dans les langues des clients (dictionnaire de noms propres compris). À la modification, seules les entrées nouvelles ou changées repartent chez Translator, 4 à la fois.
+- Le client les lit dans l'écran des infos, une question par ligne, la réponse s'ouvre d'un appui.
+- **Proposition pendant que le client écrit dans le chat** : `app/src/faq.js` compare son texte aux questions dans sa langue. Pas d'IA ni d'appel au serveur : morceaux de mots communs (paires de caractères pour le japonais, le chinois, le coréen et le thaï ; mots sans les plus courants et sans le pluriel simple pour les autres). Au plus 2 réponses, et le client peut quand même envoyer son message.
+- **Proposition au staff** : quand le dernier message du chat d'une chambre vient du client et ressemble à une question, la réponse est montrée au-dessus de la zone de réponse, dans la langue du staff. « この回答を入れる » la copie dans la zone de réponse ; le staff la relit et l'envoie, et elle est traduite comme tout message.
+- La comparaison se fait dans une langue que le message et la question ont tous les deux (original ou traduction).
+
 ## Contrôle après le ménage (点検)
 
 - Réglage de l'hôtel `inspection`, activé par le director dans « 設定 » (désactivé par défaut : rien ne change pour un hôtel qui ne l'utilise pas).

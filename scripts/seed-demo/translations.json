@@ -2573,6 +2573,678 @@
         "title": "Yukata dijual",
         "text": "Anda bisa membeli yukata untuk digunakan di dalam fasilitas. Harap informasikan ukuran ke resepsionis."
       }
+    },
+    "よくある質問\n---\nお客様からよくいただくご質問です。": {
+      "en": {
+        "title": "Frequently Asked Questions",
+        "text": "These are frequently asked questions from customers."
+      },
+      "zh": {
+        "title": "常见问题",
+        "text": "这些都是客户经常问的问题。"
+      },
+      "zh-Hant": {
+        "title": "常見問題",
+        "text": "這些都是顧客常問的問題。"
+      },
+      "ko": {
+        "title": "자주 묻는 질문",
+        "text": "이것들은 고객들이 자주 묻는 질문들입니다."
+      },
+      "fr": {
+        "title": "Questions fréquemment posées",
+        "text": "Ce sont des questions fréquemment posées par les clients."
+      },
+      "es": {
+        "title": "Preguntas frecuentes",
+        "text": "Estas son preguntas frecuentes de los clientes."
+      },
+      "de": {
+        "title": "Häufig gestellte Fragen",
+        "text": "Dies sind häufig gestellte Fragen von Kunden."
+      },
+      "th": {
+        "title": "คําถามที่พบบ่อย",
+        "text": "นี่คือคําถามที่พบบ่อยจากลูกค้า"
+      },
+      "vi": {
+        "title": "Câu hỏi thường gặp",
+        "text": "Đây là những câu hỏi thường gặp từ khách hàng."
+      },
+      "id": {
+        "title": "Pertanyaan yang Sering Diajukan",
+        "text": "Ini adalah pertanyaan yang sering diajukan oleh pelanggan."
+      }
+    },
+    "チェックアウト後に荷物を預けられますか？\n---\nはい、18:00 までフロントでお預かりします。": {
+      "en": {
+        "title": "Can I store my luggage after check-out?",
+        "text": "Yes, we can pick up your items at the front desk until 18:00."
+      },
+      "zh": {
+        "title": "退房后我可以寄存行李吗？",
+        "text": "是的，我们可以在前台为您存放物品，时间可达18：00。"
+      },
+      "zh-Hant": {
+        "title": "退房後我可以寄存行李嗎？",
+        "text": "是的，我們可以在櫃檯為您寄存物品，時間可達 18：00。"
+      },
+      "ko": {
+        "title": "체크아웃 후에 수하물을 보관할 수 있나요?",
+        "text": "네, 18:00까지 프런트 데스크에 물품을 보관해 드릴 수 있습니다."
+      },
+      "fr": {
+        "title": "Puis-je ranger mes bagages après le départ ?",
+        "text": "Oui, nous pouvons stocker vos articles à la réception jusqu’à 18:00."
+      },
+      "es": {
+        "title": "¿Puedo guardar mi equipaje después del check-out?",
+        "text": "Sí, podemos guardar tus cosas en la recepción hasta las 18:00."
+      },
+      "de": {
+        "title": "Kann ich mein Gepäck nach dem Check-out verstauen?",
+        "text": "Ja, wir können Ihre Sachen bis 18:00 Uhr an der Rezeption aufbewahren."
+      },
+      "th": {
+        "title": "ฉันสามารถฝากสัมภาระหลังเช็คเอาท์ได้ไหม?",
+        "text": "ใช่ เราสามารถฝากสินค้าของคุณที่เคาน์เตอร์หน้าได้ถึง 18:00 น."
+      },
+      "vi": {
+        "title": "Tôi có thể gửi hành lý sau khi trả phòng không?",
+        "text": "Vâng, chúng tôi có thể gửi hàng của bạn tại quầy lễ tân đến 18:00."
+      },
+      "id": {
+        "title": "Bisakah saya menyimpan bagasi setelah check-out?",
+        "text": "Ya, kami dapat menyimpan barang Anda di meja depan hingga pukul 18:00."
+      }
+    },
+    "タオルを追加でもらえますか？\n---\nはい、アプリの「リクエスト」から、またはフロントでお申し付けください。": {
+      "en": {
+        "title": "Can I add towels?",
+        "text": "Yes, please request it via the app's \"Requests\" or at the front desk."
+      },
+      "zh": {
+        "title": "我可以加毛巾吗？",
+        "text": "是的，请通过应用程序的“请求”或前台申请。"
+      },
+      "zh-Hant": {
+        "title": "我可以加毛巾嗎？",
+        "text": "是的，請透過應用程式的「請求」或櫃檯申請。"
+      },
+      "ko": {
+        "title": "수건을 추가해도 될까요?",
+        "text": "네, 앱의 '요청'이나 프런트 데스크를 통해 요청해 주세요."
+      },
+      "fr": {
+        "title": "Puis-je ajouter des serviettes ?",
+        "text": "Oui, veuillez la demander via les « Demandes » de l’application ou à la réception."
+      },
+      "es": {
+        "title": "¿Puedo añadir toallas?",
+        "text": "Sí, por favor solicitarlo a través de las \"Solicitudes\" de la app o en la recepción."
+      },
+      "de": {
+        "title": "Kann ich Handtücher hinzufügen?",
+        "text": "Ja, bitte fordern Sie es über die \"Anfragen\" der App oder an der Rezeption an."
+      },
+      "th": {
+        "title": "ฉันสามารถเพิ่มผ้าขนหนูได้ไหม?",
+        "text": "ใช่ กรุณาขอผ่านช่อง \"คําขอ\" ของแอปหรือที่แผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "Tôi có thể thêm khăn tắm không?",
+        "text": "Vâng, vui lòng yêu cầu qua mục \"Yêu cầu\" của ứng dụng hoặc tại quầy lễ tân."
+      },
+      "id": {
+        "title": "Bisakah saya menambahkan handuk?",
+        "text": "Ya, silakan minta melalui \"Requests\" aplikasi atau di meja depan."
+      }
+    },
+    "近くにコンビニはありますか？\n---\nホテルを出て右、徒歩 2 分のところにあります（24 時間営業）。": {
+      "en": {
+        "title": "Is there a convenience store nearby?",
+        "text": "It is located on the right side of the hotel and a 2-minute walk (open 24 hours)."
+      },
+      "zh": {
+        "title": "附近有便利店吗？",
+        "text": "它位于酒店右侧，步行2分钟即可到达（24小时开放）。"
+      },
+      "zh-Hant": {
+        "title": "附近有便利商店嗎？",
+        "text": "它位於飯店右側，步行約2分鐘（24小時營業）。"
+      },
+      "ko": {
+        "title": "근처에 편의점이 있나요?",
+        "text": "호텔 오른쪽에 위치해 있으며 도보로 2분 거리입니다(24시간 운영)."
+      },
+      "fr": {
+        "title": "Y a-t-il une supérette à proximité ?",
+        "text": "Il est situé sur le côté droit de l’hôtel et à 2 minutes à pied (ouvert 24 heures sur 24)."
+      },
+      "es": {
+        "title": "¿Hay una tienda de conveniencia cerca?",
+        "text": "Está situado a la derecha del hotel y a 2 minutos a pie (abierto las 24 horas)."
+      },
+      "de": {
+        "title": "Gibt es einen Kiosk in der Nähe?",
+        "text": "Es befindet sich auf der rechten Seite des Hotels und ist 2 Minuten zu Fuß erreichbar (24 Stunden geöffnet)."
+      },
+      "th": {
+        "title": "มีร้านสะดวกซื้อใกล้ ๆ ไหม?",
+        "text": "ตั้งอยู่ทางด้านขวาของโรงแรมและเดินเพียง 2 นาที (เปิด 24 ชั่วโมง)"
+      },
+      "vi": {
+        "title": "Có cửa hàng tiện lợi nào gần đây không?",
+        "text": "Nó nằm ở phía bên phải của khách sạn và cách đó 2 phút đi bộ (mở cửa 24 giờ)."
+      },
+      "id": {
+        "title": "Apakah ada toko serba ada di dekat sini?",
+        "text": "Terletak di sisi kanan hotel dan hanya 2 menit berjalan kaki (buka 24 jam)."
+      }
+    },
+    "空港までどう行けばいいですか？\n---\n浅草駅から京急線直通で羽田空港まで約 45 分、成田空港までは約 60 分です。": {
+      "en": {
+        "title": "How do I get to the airport?",
+        "text": "From Asakusa Station, it takes about 45 minutes via direct Keikyu Line to Haneda Airport and about 60 minutes to Narita Airport."
+      },
+      "zh": {
+        "title": "我怎么去机场？",
+        "text": "从浅草站乘京急线直达羽田机场约需45分钟，到成田机场约60分钟。"
+      },
+      "zh-Hant": {
+        "title": "我要怎麼去機場？",
+        "text": "從淺草車站搭乘京急線直達羽田機場約需45分鐘，抵達成田機場約60分鐘。"
+      },
+      "ko": {
+        "title": "공항에 어떻게 가나요?",
+        "text": "아사쿠사역에서 하네다 공항까지 직행 게이큐선을 타면 약 45분, 나리타 공항까지는 약 60분이 소요됩니다."
+      },
+      "fr": {
+        "title": "Comment je peux aller à l’aéroport ?",
+        "text": "Depuis la gare d’Asakusa, il faut environ 45 minutes par la ligne directe Keikyu jusqu’à l’aéroport de Haneda et environ 60 minutes jusqu’à l’aéroport de Narita."
+      },
+      "es": {
+        "title": "¿Cómo llego al aeropuerto?",
+        "text": "Desde la estación de Asakusa, se tarda unos 45 minutos en línea directa Keikyu hasta el aeropuerto de Haneda y unos 60 minutos hasta el aeropuerto de Narita."
+      },
+      "de": {
+        "title": "Wie komme ich zum Flughafen?",
+        "text": "Vom Bahnhof Asakusa dauert es etwa 45 Minuten mit der direkten Keikyu-Linie zum Flughafen Haneda und etwa 60 Minuten zum Flughafen Narita."
+      },
+      "th": {
+        "title": "ฉันจะไปสนามบินได้อย่างไร?",
+        "text": "จากสถานีอาซากุสะ ใช้เวลาประมาณ 45 นาทีโดยสายเคอิคิวตรงไปยังสนามบินฮาเนดะ และประมาณ 60 นาทีไปยังสนามบินนาริตะ"
+      },
+      "vi": {
+        "title": "Làm thế nào để tôi đến sân bay?",
+        "text": "Từ ga Asakusa, mất khoảng 45 phút đi trực tiếp tuyến Keikyu đến sân bay Haneda và khoảng 60 phút đến sân bay Narita."
+      },
+      "id": {
+        "title": "Bagaimana cara menuju bandara?",
+        "text": "Dari Stasiun Asakusa, perjalanan sekitar 45 menit melalui Jalur Keikyu langsung ke Bandara Haneda dan sekitar 60 menit ke Bandara Narita."
+      }
+    },
+    "クレジットカードは使えますか？\n---\nはい、主なクレジットカードと交通系 IC カードがご利用いただけます。": {
+      "en": {
+        "title": "Can I use credit cards?",
+        "text": "Yes, major credit cards and transportation IC cards are accepted."
+      },
+      "zh": {
+        "title": "我可以使用信用卡吗？",
+        "text": "是的，主要信用卡和交通IC卡都被接受。"
+      },
+      "zh-Hant": {
+        "title": "我可以使用信用卡嗎？",
+        "text": "是的，主要信用卡和交通IC卡都被接受。"
+      },
+      "ko": {
+        "title": "신용카드를 사용할 수 있나요?",
+        "text": "네, 주요 신용카드와 교통 IC 카드도 받습니다."
+      },
+      "fr": {
+        "title": "Puis-je utiliser des cartes de crédit ?",
+        "text": "Oui, les principales cartes de crédit et cartes IC de transport sont acceptées."
+      },
+      "es": {
+        "title": "¿Puedo usar tarjetas de crédito?",
+        "text": "Sí, se aceptan tarjetas de crédito principales y tarjetas IC de transporte."
+      },
+      "de": {
+        "title": "Kann ich Kreditkarten verwenden?",
+        "text": "Ja, große Kreditkarten und Transport-IC-Karten werden akzeptiert."
+      },
+      "th": {
+        "title": "ฉันสามารถใช้บัตรเครดิตได้ไหม?",
+        "text": "ใช่ รับบัตรเครดิตหลักและบัตร IC สําหรับการเดินทาง"
+      },
+      "vi": {
+        "title": "Tôi có thể sử dụng thẻ tín dụng không?",
+        "text": "Có, các loại thẻ tín dụng lớn và thẻ IC vận tải được chấp nhận."
+      },
+      "id": {
+        "title": "Bisakah saya menggunakan kartu kredit?",
+        "text": "Ya, kartu kredit utama dan kartu IC transportasi diterima."
+      }
+    },
+    "浴衣のまま外に出てもいいですか？\n---\nはい、温泉街は浴衣と下駄でお散歩いただけます。下駄はフロント横にございます。": {
+      "en": {
+        "title": "Is it okay to go outside in my yukata?",
+        "text": "Yes, you can stroll around the hot spring town wearing yukata and geta clogs. Geta is located next to the front desk."
+      },
+      "zh": {
+        "title": "穿着浴衣出门可以吗？",
+        "text": "是的，你可以穿着浴衣和木屐在温泉小镇闲逛。 盖塔位于前台旁边。"
+      },
+      "zh-Hant": {
+        "title": "穿著浴衣出門可以嗎？",
+        "text": "沒錯，你可以穿著浴衣和木屐在溫泉小鎮閒逛。 蓋塔位於櫃檯旁。"
+      },
+      "ko": {
+        "title": "유카타 입고 밖에 나가도 괜찮을까요?",
+        "text": "네, 유카타와 게타 클로즈를 입고 온천 마을을 거닐 수 있습니다. 게타는 프런트 데스크 옆에 위치해 있습니다."
+      },
+      "fr": {
+        "title": "Est-ce que c’est correct de sortir en yukata ?",
+        "text": "Oui, vous pouvez vous promener dans la ville thermale en portant des sabots yukata et des sabots de geta. Geta est situé à côté de la réception."
+      },
+      "es": {
+        "title": "¿Está bien salir fuera con mi yukata?",
+        "text": "Sí, puedes pasear por la ciudad termal usando yukata y zocos de geta. Geta está situado junto a la recepción."
+      },
+      "de": {
+        "title": "Ist es okay, mit meiner Yukata nach draußen zu gehen?",
+        "text": "Ja, du kannst in der Thermalquellenstadt mit Yukata und Get-Trockschuhen durch die Thermalquellenstadt spazieren. Geta befindet sich direkt neben der Rezeption."
+      },
+      "th": {
+        "title": "ใส่ยูกาตะออกไปข้างนอกได้ไหม?",
+        "text": "ใช่ คุณสามารถเดินเล่นในเมืองบ่อน้ําพุร้อนโดยใส่ชุดยูกาตะและรองเท้าเกตะ เกตาตั้งอยู่ติดกับแผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "Có ổn không nếu tôi ra ngoài mặc yukata?",
+        "text": "Đúng vậy, bạn có thể dạo quanh thị trấn suối nước nóng với bộ yukata và giày geta. Geta nằm cạnh quầy lễ tân."
+      },
+      "id": {
+        "title": "Apakah boleh keluar dengan yukata saya?",
+        "text": "Ya, Anda bisa berjalan-jalan di kota pemandian air panas dengan mengenakan yukata dan sepatu geta. Geta terletak di sebelah meja depan."
+      }
+    },
+    "タトゥーがあっても大浴場に入れますか？\n---\n大浴場はご遠慮いただいております。貸切風呂はご利用いただけますので、アプリから予約してください。": {
+      "en": {
+        "title": "Can you enter the large public bath even if you have a tattoo?",
+        "text": "We kindly ask that you refrain from using the large public bath. Private baths are available, so please make a reservation through the app."
+      },
+      "zh": {
+        "title": "即使你有纹身，也能进入大型公共浴场吗？",
+        "text": "恳请您避免使用大型公共浴场。 提供私人浴室，请通过应用程序预约。"
+      },
+      "zh-Hant": {
+        "title": "即使有刺青，也能進入大型公共浴場嗎？",
+        "text": "懇請您避免使用大型公共浴池。 有私人浴場可用，請透過 App 預約。"
+      },
+      "ko": {
+        "title": "문신이 있어도 큰 공중목욕탕에 들어갈 수 있나요?",
+        "text": "넓은 공중목욕탕 이용은 삼가주시길 부탁드립니다. 전용 목욕탕이 있으니 앱을 통해 예약해 주세요."
+      },
+      "fr": {
+        "title": "Peut-on entrer dans le grand bain public même si on a un tatouage ?",
+        "text": "Nous vous demandons gentiment de vous abstenir d’utiliser le grand bain public. Des bains privés sont disponibles, veuillez donc réserver via l’application."
+      },
+      "es": {
+        "title": "¿Puedes entrar en el gran baño público incluso si tienes un tatuaje?",
+        "text": "Le pedimos amablemente que se abstenga de utilizar el gran baño público. Hay baños privados disponibles, así que por favor realice una reserva a través de la app."
+      },
+      "de": {
+        "title": "Darf man das große öffentliche Bad betreten, selbst wenn man ein Tattoo hat?",
+        "text": "Wir bitten Sie freundlich, auf die Nutzung des großen öffentlichen Bads zu verzichten. Private Bäder stehen zur Verfügung, bitte reservieren Sie über die App."
+      },
+      "th": {
+        "title": "คุณสามารถเข้าไปในอ่างอาบน้ําสาธารณะขนาดใหญ่ได้ไหม แม้ว่าจะมีรอยสัก?",
+        "text": "เราขอความกรุณางดใช้ห้องน้ําสาธารณะขนาดใหญ่ มีห้องน้ําส่วนตัวให้บริการ กรุณาจองผ่านแอป"
+      },
+      "vi": {
+        "title": "Bạn có thể vào nhà tắm công cộng lớn dù có hình xăm không?",
+        "text": "Chúng tôi kính mong bạn không sử dụng phòng tắm công cộng rộng lớn. Có phòng tắm riêng, vì vậy vui lòng đặt phòng qua ứng dụng."
+      },
+      "id": {
+        "title": "Apakah Anda bisa masuk ke pemandian umum besar meskipun Anda memiliki tato?",
+        "text": "Kami mohon agar Anda tidak menggunakan pemandian umum yang besar. Kamar mandi pribadi tersedia, jadi silakan pesan melalui aplikasi."
+      }
+    },
+    "夕食の時間を変更できますか？\n---\n前日までにフロントへお知らせください。18:00 または 19:30 からお選びいただけます。": {
+      "en": {
+        "title": "Can I change the dinner time?",
+        "text": "Please notify the front desk by the day before. You can choose between 18:00 or 19:30."
+      },
+      "zh": {
+        "title": "我可以更改晚餐时间吗？",
+        "text": "请提前一天通知前台。 你可以选择18：00或19：30。"
+      },
+      "zh-Hant": {
+        "title": "我可以更改晚餐時間嗎？",
+        "text": "請於前一天通知櫃檯。 你可以在18：00或19：30之間選擇。"
+      },
+      "ko": {
+        "title": "저녁 식사 시간을 바꿔도 될까요?",
+        "text": "전날까지 프런트 데스크에 알려 주세요. 18:00 또는 19:30 중에서 선택할 수 있습니다."
+      },
+      "fr": {
+        "title": "Puis-je changer l’heure du dîner ?",
+        "text": "Veuillez prévenir la réception avant la veille. Vous pouvez choisir entre 18:00 ou 19:30."
+      },
+      "es": {
+        "title": "¿Puedo cambiar la hora de la cena?",
+        "text": "Por favor, notifique a la recepción antes del día anterior. Puedes elegir entre 18:00 o 19:30."
+      },
+      "de": {
+        "title": "Kann ich die Abendessenszeit ändern?",
+        "text": "Bitte informieren Sie die Rezeption bis zum Vortag. Sie können zwischen 18:00 oder 19:30 Uhr wählen."
+      },
+      "th": {
+        "title": "ฉันเปลี่ยนเวลามื้อเย็นได้ไหม?",
+        "text": "กรุณาแจ้งแผนกต้อนรับล่วงหน้าหนึ่งวัน คุณสามารถเลือกได้ระหว่าง 18:00 หรือ 19:30"
+      },
+      "vi": {
+        "title": "Tôi có thể thay đổi giờ ăn tối không?",
+        "text": "Vui lòng thông báo cho quầy lễ tân trước ngày hôm trước. Bạn có thể chọn giữa 18:00 hoặc 19:30."
+      },
+      "id": {
+        "title": "Bisakah saya mengubah waktu makan malam?",
+        "text": "Harap beri tahu resepsionis sehari sebelumnya. Anda dapat memilih antara 18:00 atau 19:30."
+      }
+    },
+    "駅までの送迎はありますか？\n---\nはい、14:00〜18:00 は 30 分ごとに無料送迎があります。お帰りの際はフロントにお声がけください。": {
+      "en": {
+        "title": "Is there a shuttle service to the station?",
+        "text": "Yes, free shuttle service every 30 minutes is available from 14:00 to 18:00. Please ask the front desk when you leave."
+      },
+      "zh": {
+        "title": "有往返车站的班车服务吗？",
+        "text": "是的，14：00 至 18：00 每 30 分钟提供免费班车服务。 离开时请向前台询问。"
+      },
+      "zh-Hant": {
+        "title": "有接駁車服務前往車站嗎？",
+        "text": "是的，14：00 至 18：00 提供每 30 分鐘一班的免費接駁服務。 離開時請向櫃檯詢問。"
+      },
+      "ko": {
+        "title": "역까지 셔틀 서비스가 있나요?",
+        "text": "네, 14:00부터 18:00까지는 30분 간격으로 무료 셔틀 서비스를 제공합니다. 퇴근하실 때 프런트 데스크에 꼭 문의해 주세요."
+      },
+      "fr": {
+        "title": "Y a-t-il un service de navette vers la gare ?",
+        "text": "Oui, 14:00 à 18:00 offre un service de navette gratuit toutes les 30 minutes. Veuillez demander à la réception quand vous partez."
+      },
+      "es": {
+        "title": "¿Hay un servicio de lanzadera a la estación?",
+        "text": "Sí, de 14:00 a 18:00 hay servicio de lanzadera gratuito cada 30 minutos. Por favor, pregunte a la recepción cuando salga."
+      },
+      "de": {
+        "title": "Gibt es einen Shuttle-Service zur Station?",
+        "text": "Ja, 14:00 bis 18:00 bietet alle 30 Minuten einen kostenlosen Shuttle-Service an. Bitte fragen Sie die Rezeption, wenn Sie gehen."
+      },
+      "th": {
+        "title": "มีบริการรถรับส่งไปยังสถานีหรือไม่?",
+        "text": "ใช่ บริการรถรับส่งฟรีทุก 30 นาที ตั้งแต่ 14:00 ถึง 18:00 น. กรุณาสอบถามแผนกต้อนรับเมื่อคุณออกไป"
+      },
+      "vi": {
+        "title": "Có dịch vụ xe đưa đón đến ga không?",
+        "text": "Có, dịch vụ đưa đón miễn phí từ 14:00 đến 18:00 mỗi 30 phút. Vui lòng hỏi lễ tân khi bạn rời đi."
+      },
+      "id": {
+        "title": "Apakah ada layanan shuttle ke stasiun?",
+        "text": "Ya, 14:00 hingga 18:00 menawarkan layanan antar-jemput gratis setiap 30 menit. Silakan tanyakan ke meja depan saat Anda pergi."
+      }
+    },
+    "食物アレルギーに対応できますか？\n---\nご予約時またはチェックインの際にお知らせください。料理長が確認いたします。": {
+      "en": {
+        "title": "Can you accommodate food allergies?",
+        "text": "Please inform us at the time of booking or check-in. The head chef will confirm the results."
+      },
+      "zh": {
+        "title": "你能照顾食物过敏吗？",
+        "text": "请在预订或入住时告知我们。 主厨会确认结果。"
+      },
+      "zh-Hant": {
+        "title": "你能照顧食物過敏嗎？",
+        "text": "請於預訂或入住時通知我們。 主廚會確認結果。"
+      },
+      "ko": {
+        "title": "음식 알레르기를 배려할 수 있나요?",
+        "text": "예약 또는 체크인 시 알려 주시기 바랍니다. 수석 셰프가 결과를 확인할 것입니다."
+      },
+      "fr": {
+        "title": "Peut-on gérer les allergies alimentaires ?",
+        "text": "Veuillez nous informer au moment de la réservation ou de l’enregistrement. Le chef cuisinier confirmera les résultats."
+      },
+      "es": {
+        "title": "¿Se pueden acomodar alergias alimentarias?",
+        "text": "Por favor, infórmenos en el momento de la reserva o el check-in. El chef principal confirmará los resultados."
+      },
+      "de": {
+        "title": "Kannst du Nahrungsmittelallergien berücksichtigen?",
+        "text": "Bitte informieren Sie uns beim Buchen oder beim Check-in. Der Küchenchef wird die Ergebnisse bestätigen."
+      },
+      "th": {
+        "title": "คุณสามารถรับมือกับอาการแพ้อาหารได้หรือไม่?",
+        "text": "กรุณาแจ้งให้เราทราบเมื่อทําการจองหรือเช็คอิน หัวหน้าเชฟจะยืนยันผลตรวจ"
+      },
+      "vi": {
+        "title": "Bạn có thể đáp ứng dị ứng thực phẩm không?",
+        "text": "Vui lòng thông báo cho chúng tôi khi đặt phòng hoặc nhận phòng. Bếp trưởng sẽ xác nhận kết quả."
+      },
+      "id": {
+        "title": "Apakah Anda bisa mengakomodasi alergi makanan?",
+        "text": "Harap beri tahu kami saat pemesanan atau check-in. Kepala koki akan mengonfirmasi hasilnya."
+      }
+    },
+    "門限はありますか？\n---\n門限はありません。23:00 以降は玄関の暗証番号でお入りください。": {
+      "en": {
+        "title": "Is there a curfew?",
+        "text": "There is no curfew. After 23:00, please enter using the entrance PIN."
+      },
+      "zh": {
+        "title": "有宵禁吗？",
+        "text": "没有宵禁。 23：00 请使用入场密码进入，从此以后。"
+      },
+      "zh-Hant": {
+        "title": "有宵禁嗎？",
+        "text": "沒有宵禁。 23：00 請從之後使用入場密碼進入。"
+      },
+      "ko": {
+        "title": "통금 시간이 있나요?",
+        "text": "통행금지는 없습니다. 23:00 이후로는 입장 PIN 코드를 사용해 입장해 주세요."
+      },
+      "fr": {
+        "title": "Y a-t-il un couvre-feu ?",
+        "text": "Il n’y a pas de couvre-feu. 23:00 Veuillez entrer en utilisant le code PIN d’entrée à partir de maintenant."
+      },
+      "es": {
+        "title": "¿Hay toque de queda?",
+        "text": "No hay toque de queda. 23:00 Por favor, entre usando el código PIN de entrada a partir de ahora."
+      },
+      "de": {
+        "title": "Gibt es eine Ausgangssperre?",
+        "text": "Es gibt keine Ausgangssperre. 23:00 Bitte geben Sie ab Ab an mit dem Eingangs-PIN-Code ein."
+      },
+      "th": {
+        "title": "มีเคอร์ฟิวไหม?",
+        "text": "ไม่มีเคอร์ฟิว 23:00 กรุณากรอกรหัสเข้าเมืองตั้งแต่ต้นไป"
+      },
+      "vi": {
+        "title": "Có giờ giới nghiêm không?",
+        "text": "Không có giờ giới nghiêm. 23:00 Vui lòng nhập bằng mã PIN vào cửa từ trở đi."
+      },
+      "id": {
+        "title": "Apakah ada jam malam?",
+        "text": "Tidak ada jam malam. 23:00 Silakan masukkan menggunakan kode PIN masuk mulai sekarang."
+      }
+    },
+    "キッチンは使えますか？\n---\nはい、1 階のキッチンは 7:00〜22:00 にご利用いただけます。使った食器は洗ってください。": {
+      "en": {
+        "title": "Can I use the kitchen?",
+        "text": "Yes, the kitchen on the first floor is available from 7:00 to 22:00. Please wash the dishes you have used."
+      },
+      "zh": {
+        "title": "我能用厨房吗？",
+        "text": "是的，一楼的厨房开放时间为7：00至22：00。 请洗洗你用过的碗碟。"
+      },
+      "zh-Hant": {
+        "title": "我可以用廚房嗎？",
+        "text": "是的，一樓的廚房營業時間為7：00至22：00。 請洗掉你用過的碗盤。"
+      },
+      "ko": {
+        "title": "부엌 좀 써도 돼?",
+        "text": "네, 1층 주방은 7:00부터 22:00까지 이용 가능합니다. 사용한 그릇을 씻어 주세요."
+      },
+      "fr": {
+        "title": "Puis-je utiliser la cuisine ?",
+        "text": "Oui, la cuisine du premier étage est disponible de 7:00 à 22:00. Veuillez laver la vaisselle que vous avez utilisée."
+      },
+      "es": {
+        "title": "¿Puedo usar la cocina?",
+        "text": "Sí, la cocina de la planta baja está disponible de 7:00 a 22:00. Por favor, lave los platos que ha usado."
+      },
+      "de": {
+        "title": "Kann ich die Küche benutzen?",
+        "text": "Ja, die Küche im Erdgeschoss ist von 7:00 bis 22:00 Uhr geöffnet. Bitte spülen Sie das Geschirr, das Sie benutzt haben."
+      },
+      "th": {
+        "title": "ฉันใช้ครัวได้ไหม?",
+        "text": "ใช่ ห้องครัวชั้นหนึ่งเปิดให้บริการตั้งแต่เวลา 7:00 ถึง 22:00 น. กรุณาล้างจานที่ใช้"
+      },
+      "vi": {
+        "title": "Tôi có thể dùng bếp không?",
+        "text": "Có, bếp ở tầng một hoạt động từ 7:00 đến 22:00. Vui lòng rửa bát đĩa bạn đã dùng."
+      },
+      "id": {
+        "title": "Bolehkah saya menggunakan dapur?",
+        "text": "Ya, dapur di lantai pertama tersedia dari pukul 7:00 hingga 22:00. Silakan cuci piring yang sudah Anda gunakan."
+      }
+    },
+    "自転車を借りられますか？\n---\nはい、1 日 800 円で 4 台ご用意しています。フロントでお申し込みください。": {
+      "en": {
+        "title": "Can I rent a bicycle?",
+        "text": "Yes, we offer 4 cars for 800 yen per day. Please apply at the front desk."
+      },
+      "zh": {
+        "title": "我可以租自行车吗？",
+        "text": "是的，我们提供4辆车，每天800日元。 请在前台申请。"
+      },
+      "zh-Hant": {
+        "title": "我可以租腳踏車嗎？",
+        "text": "是的，我們提供4輛車，每天800日圓。 請到櫃檯申請。"
+      },
+      "ko": {
+        "title": "자전거를 빌릴 수 있나요?",
+        "text": "네, 저희는 하루 800엔에 차량 4대를 제공합니다. 프런트 데스크에서 신청해 주세요."
+      },
+      "fr": {
+        "title": "Puis-je louer un vélo ?",
+        "text": "Oui, nous proposons 4 voitures pour 800 yens par jour. Veuillez postuler à la réception."
+      },
+      "es": {
+        "title": "¿Puedo alquilar una bicicleta?",
+        "text": "Sí, ofrecemos 4 coches por 800 yenes al día. Por favor, solicita en la recepción."
+      },
+      "de": {
+        "title": "Kann ich ein Fahrrad mieten?",
+        "text": "Ja, wir bieten 4 Autos für 800 Yen pro Tag an. Bitte bewerben Sie sich an der Rezeption."
+      },
+      "th": {
+        "title": "ฉันสามารถเช่าจักรยานได้ไหม?",
+        "text": "ใช่ เรามีรถ 4 คัน ราคา 800 เยนต่อวัน กรุณาสมัครที่แผนกต้อนรับ"
+      },
+      "vi": {
+        "title": "Tôi có thể thuê xe đạp không?",
+        "text": "Vâng, chúng tôi cung cấp 4 xe với giá 800 yên mỗi ngày. Vui lòng đăng ký tại quầy lễ tân."
+      },
+      "id": {
+        "title": "Bisakah saya menyewa sepeda?",
+        "text": "Ya, kami menawarkan 4 mobil seharga 800 yen per hari. Silakan daftar di meja depan."
+      }
+    },
+    "清水寺へはどう行けばいいですか？\n---\n二年坂・三年坂を通って徒歩 15 分ほどです。朝 8 時前がおすすめです。": {
+      "en": {
+        "title": "How do I get to Kiyomizu-dera?",
+        "text": "It's about a 15-minute walk through Ninenzaka and Sannenzaka. We recommend coming before 8 a.m."
+      },
+      "zh": {
+        "title": "如何前往清水寺？",
+        "text": "从宁坂和三念坂步行大约15分钟。 我们建议在早上8点之前到达。"
+      },
+      "zh-Hant": {
+        "title": "我要怎麼去清水寺？",
+        "text": "從九念坂和三念坂步行約十五分鐘即可抵達。 我們建議在早上8點前到場。"
+      },
+      "ko": {
+        "title": "기요미즈데라에 어떻게 가나요?",
+        "text": "니넨자카와 산넨자카를 도보로 약 15분 정도 걸립니다. 오전 8시 이전에 오시길 권장합니다."
+      },
+      "fr": {
+        "title": "Comment je peux me rendre à Kiyomizu-dera ?",
+        "text": "C’est une promenade d’environ 15 minutes à travers Ninenzaka et Sannenzaka. Nous recommandons de venir avant 8 heures."
+      },
+      "es": {
+        "title": "¿Cómo llego a Kiyomizu-dera?",
+        "text": "Está a unos 15 minutos caminando por Ninenzaka y Sannenzaka. Recomendamos venir antes de las 8 de la mañana."
+      },
+      "de": {
+        "title": "Wie komme ich nach Kiyomizu-dera?",
+        "text": "Es sind etwa 15 Minuten zu Fuß durch Ninenzaka und Sannenzaka. Wir empfehlen, vor 8 Uhr morgens zu kommen."
+      },
+      "th": {
+        "title": "ฉันจะไปคิโยมิซุ-เดระได้อย่างไร?",
+        "text": "ใช้เวลาเดินประมาณ 15 นาทีผ่านเมืองนิเนนซากะและซันเนนซากะ แนะนําให้มาก่อนเวลา 8 โมงเช้า"
+      },
+      "vi": {
+        "title": "Làm thế nào để tôi đến Kiyomizu-dera?",
+        "text": "Đi bộ khoảng 15 phút qua Ninenzaka và Sannenzaka. Chúng tôi khuyên bạn nên đến trước 8 giờ sáng."
+      },
+      "id": {
+        "title": "Bagaimana cara menuju Kiyomizu-dera?",
+        "text": "Sekitar 15 menit berjalan kaki melewati Ninenzaka dan Sannenzaka. Kami menyarankan datang sebelum pukul 8 pagi."
+      }
+    },
+    "洗濯機はありますか？\n---\nはい、1 階に洗濯機と乾燥機があります（各 300 円）。": {
+      "en": {
+        "title": "Is there a washing machine?",
+        "text": "Yes, there is a washing machine and dryer on the first floor (each priced at 300 yen)."
+      },
+      "zh": {
+        "title": "有洗衣机吗？",
+        "text": "是的，一楼有洗衣机和烘干机（每台售价300日元）。"
+      },
+      "zh-Hant": {
+        "title": "有洗衣機嗎？",
+        "text": "是的，一樓有洗衣機和烘衣機（每台售價300日圓）。"
+      },
+      "ko": {
+        "title": "세탁기가 있나요?",
+        "text": "네, 1층에는 세탁기와 건조기가 있습니다(각각 300엔입니다)."
+      },
+      "fr": {
+        "title": "Y a-t-il une machine à laver ?",
+        "text": "Oui, il y a une machine à laver et un sèche-linge au rez-de-chaussée (chacun à 300 yens)."
+      },
+      "es": {
+        "title": "¿Hay lavadora?",
+        "text": "Sí, hay una lavadora y una secadora en la planta baja (cada una con un precio de 300 yenes)."
+      },
+      "de": {
+        "title": "Gibt es eine Waschmaschine?",
+        "text": "Ja, im Erdgeschoss gibt es eine Waschmaschine und einen Trockner (jeweils 300 Yen zum Preis)."
+      },
+      "th": {
+        "title": "มีเครื่องซักผ้าไหม?",
+        "text": "ใช่ มีเครื่องซักผ้าและเครื่องอบผ้าที่ชั้นหนึ่ง (ราคาแต่ละเครื่อง 300 เยน)"
+      },
+      "vi": {
+        "title": "Có máy giặt không?",
+        "text": "Có, có máy giặt và máy sấy ở tầng một (mỗi máy giá 300 yên)."
+      },
+      "id": {
+        "title": "Apakah ada mesin cuci?",
+        "text": "Ya, ada mesin cuci dan pengering di lantai pertama (masing-masing berharga 300 yen)."
+      }
     }
   },
   "labels": {

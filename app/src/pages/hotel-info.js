@@ -7,9 +7,10 @@ import { icon } from '../icons.js';
 import { t, errText, lang } from '../i18n/staff.js';
 import { api } from '../api.js';
 import { errorBox, showError, loading } from './common.js';
+import { faqIn } from '../faq.js';
 
 // Mêmes icônes que celles acceptées par l'API (api/src/functions/info.js).
-const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin'];
+const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin', 'chat'];
 
 // Modèles : [nom, icône]. Le titre (p_…) et l'exemple (h_…) viennent des traductions du staff.
 const PRESETS = [
@@ -21,6 +22,7 @@ const PRESETS = [
   ['parking', 'car'],
   ['emergency', 'phone'],
   ['sights', 'pin'],
+  ['faq', 'chat'],
   ['other', 'info'],
 ];
 
@@ -60,6 +62,8 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
       hint: t('h_' + name),
       // Alentours : on commence avec un lieu vide.
       places: name === 'sights' ? [{ name: '', nameEn: '', minutes: '', url: '', text: '' }] : null,
+      // Questions fréquentes : on commence avec une question vide.
+      qa: name === 'faq' ? [{ q: '', a: '' }] : null,
     };
     render();
   }
@@ -96,6 +100,33 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
         state.places.length < 12
           ? h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.push({ name: '', nameEn: '', minutes: '', url: '', text: '' }), draw()) }, icon('plus', 16), t('placeAdd'))
           : null,
+      );
+    draw();
+    return box;
+  }
+
+  // Questions fréquentes (info « よくある質問 ») : une carte par question, avec ajout et suppression.
+  function qaEditor(state) {
+    const box = h('div', { class: 'stack-tight places-editor' });
+    const draw = () =>
+      fill(
+        box,
+        h('span', { class: 'field-label' }, t('qaTitle')),
+        h('p', { class: 'hint' }, t('qaHelp')),
+        state.qa.map((x, i) =>
+          h(
+            'div',
+            { class: 'place-row' },
+            h('label', null, t('qaQ'), h('input', { value: x.q, maxlength: 120, placeholder: t('qaQPh'), onInput: (e) => (x.q = e.target.value) })),
+            h('label', null, t('qaA'), h('textarea', { rows: 2, maxlength: 600, onInput: (e) => (x.a = e.target.value) }, x.a)),
+            h(
+              'div',
+              { class: 'place-actions' },
+              h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.qa.splice(i, 1), draw()) }, icon('trash', 16), t('delete')),
+            ),
+          ),
+        ),
+        state.qa.length < 30 ? h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.qa.push({ q: '', a: '' }), draw()) }, icon('plus', 16), t('qaAdd')) : null,
       );
     draw();
     return box;
@@ -145,6 +176,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
           save.disabled = true;
           save.lastChild.textContent = t('infoSaving');
           const body = { icon: state.icon, title: title.value, text: text.value };
+          if (state.qa) body.qa = state.qa.filter((x) => x.q.trim() && x.a.trim());
           if (state.places) body.places = state.places.filter((p) => p.name.trim()).map((p) => ({ ...p, minutes: p.minutes === '' ? null : Number(p.minutes) }));
           try {
             if (state.id) {
@@ -168,6 +200,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
       h('label', null, t('infoTitle'), title),
       h('label', null, t('infoText'), text),
       state.places ? placesEditor(state) : null,
+      state.qa ? qaEditor(state) : null,
       err,
       h(
         'div',
@@ -221,6 +254,9 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
         it.places?.length
           ? h('ul', { class: 'info-places' }, it.places.map((p) => h('li', null, h('a', { href: p.url || mapSearch(p.name), target: '_blank', rel: 'noopener' }, icon('map', 14), p.nameEn ? `${p.name} (${p.nameEn})` : p.name), p.minutes != null ? h('small', null, ` · ${t('placeWalk').replace('{n}', p.minutes)}`) : null)))
           : null,
+        it.qa?.length
+          ? h('details', { class: 'info-qa' }, h('summary', null, t('faqCount').replace('{n}', it.qa.length)), h('dl', null, it.qa.map((x) => { const v = faqIn(x, lang); return [h('dt', { lang: v.lang }, v.q), h('dd', { lang: v.lang }, v.a)]; })))
+          : null,
         s.translated ? h('small', { lang: it.lang }, `${t('showOriginal')} (${it.lang}) : ${it.title}`) : null,
       ),
       canEdit
@@ -243,6 +279,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
                     text: it.text,
                     hint: '',
                     places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text })) : null,
+                    qa: it.qa?.length || it.icon === 'chat' ? (it.qa || []).map(({ q, a }) => ({ q, a })) : null,
                   };
                   render();
                 },
