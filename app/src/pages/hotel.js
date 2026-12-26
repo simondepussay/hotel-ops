@@ -12,6 +12,7 @@ import { setPushHotel } from '../push.js';
 import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
+import { drawLost } from './hotel-lost.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -24,6 +25,7 @@ export async function hotelPage(hotelId) {
   let timer = null;
   let conn = null; // connexion temps réel, ouverte après le premier chargement
   let reloadBookings = null; // recharge l'onglet Réservations quand il est affiché
+  let reloadLost = null; // recharge l'onglet Objets trouvés quand il est affiché
   let alertFormOpen = false; // formulaire d'annonce d'urgence ouvert
   const alertSlot = h('div', { class: 'alert-slot' }); // annonce en cours, ou bouton pour en envoyer une
 
@@ -54,6 +56,7 @@ export async function hotelPage(hotelId) {
       ['requests', t('tabRequests'), 'inbox', can(me, 'requests')],
       ['info', t('tabInfo'), 'info', true],
       ['bookings', t('tabBookings'), 'clock', can(me, 'front')],
+      ['lost', t('tabLost'), 'box', can(me, 'clean')],
       ['map', t('tabMap'), 'map', can(me, 'manage')],
       ['stats', t('tabStats'), 'chart', can(me, 'manage')],
       ['team', t('tabTeam'), 'users', isDirector],
@@ -76,6 +79,7 @@ export async function hotelPage(hotelId) {
     renderAlert();
     clearInterval(timer);
     reloadBookings = null;
+    reloadLost = null;
     if (tab === 'rooms') drawRooms();
     else if (tab === 'requests') drawRequests();
     else if (tab === 'info') drawInfo(body, { hotelId, canEdit: can(me, 'manage'), isCurrent: () => tab === 'info' });
@@ -83,6 +87,10 @@ export async function hotelPage(hotelId) {
       reloadBookings = drawBookings(body, { hotelId, canEdit: can(me, 'manage'), rooms: () => data.rooms, isCurrent: () => tab === 'bookings' });
       // Sans temps réel (en local), le planning se rafraîchit toutes les 20 secondes.
       timer = setInterval(() => !conn?.connected && reloadBookings?.(), 20000);
+    }
+    else if (tab === 'lost') {
+      reloadLost = drawLost(body, { hotelId, me, rooms: () => data.rooms, isCurrent: () => tab === 'lost' });
+      timer = setInterval(() => !conn?.connected && reloadLost?.(), 30000);
     }
     else if (tab === 'map') {
       drawMap(body, {
@@ -909,6 +917,10 @@ export async function hotelPage(hotelId) {
   let pending = null;
   conn = live(`hotels/${hotelId}/live`, (ev) => {
     if (!data) return;
+    if (ev.type === 'lost') {
+      if (tab === 'lost') reloadLost?.();
+      return;
+    }
     if (ev.type === 'alert') {
       api(`hotels/${hotelId}`).then((d) => ((data = d), renderAlert())).catch(() => {});
       return;

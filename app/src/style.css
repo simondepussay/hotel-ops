@@ -631,3 +631,29 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .inspect-wait { color: #8a6400; font-weight: 600; }
 .redo-card { border: 2px solid var(--todo-line); background: var(--todo); display: flex; flex-direction: column; gap: 6px; }
 .redo-card p { margin: 0; }
+
+/* Objets trouvés */
+.lost-photo-btn { cursor: pointer; }
+.lost-preview img { display: block; max-width: 100%; max-height: 260px; margin: 0 auto; border-radius: 12px; }
+.lost-where { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lost-actions { display: flex; gap: 10px; }
+.lost-actions .btn-big { min-height: 52px; }
+.lost-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lost-item { display: flex; gap: 14px; align-items: flex-start; }
+.lost-item.closed { opacity: 0.85; }
+.lost-thumb { flex: none; width: 84px; height: 84px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--neutral); color: var(--muted); display: grid; place-items: center; overflow: hidden; }
+.lost-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lost-thumb:disabled { cursor: default; }
+.lost-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lost-text { font-size: 1.1rem; }
+.lost-where-line { font-weight: 600; }
+.lost-days { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--neutral); font-size: 0.85rem; font-weight: 700; }
+.lost-days.old { background: #fff4d6; color: #8a6400; }
+.lost-status { font-weight: 700; color: var(--muted); }
+.lost-note { margin: 0; }
+.lost-pending { margin-top: 6px; padding: 10px; border-radius: 10px; background: var(--neutral); gap: 8px; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.85); display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lost-where select { width: 100%; min-height: 52px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+.lost-list, .lost-form + .filters, .btn-big + .filters { margin-top: 12px; }

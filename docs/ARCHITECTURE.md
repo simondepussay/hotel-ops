@@ -47,6 +47,7 @@ Le QR mène à `https://<site>/r/<code-chambre>`. La page s'adapte à la personn
 |---|---|---|
 | Site + API | **Azure Static Web Apps** (Free) + Functions gérées (Node, JavaScript) | Gratuit |
 | Base de données | **Azure Table Storage** (compte de stockage) | Quelques centimes par mois |
+| Photos (objets trouvés) | **Azure Blob Storage** (même compte de stockage, conteneur privé) | Quelques centimes par mois |
 | Chat en temps réel | **Azure Web PubSub** (Free : 20 connexions simultanées, 20 000 messages par jour) | Gratuit |
 | Traduction du chat | **Azure AI Translator** (F0 : 2 M caractères par mois) | Gratuit |
 
@@ -54,7 +55,7 @@ Régions : la SWA est en East Asia. Le stockage, Web PubSub et Translator sont e
 
 Limite à surveiller : le plan Free de Web PubSub accepte 20 connexions en même temps, staff et clients compris. Pour un vrai hôtel, il faudra le plan Standard, payant.
 
-En local, **Azurite** émule Table Storage, sans Docker.
+En local, **Azurite** émule Table Storage et Blob Storage, sans Docker.
 
 Front : JavaScript simple avec **Vite**, sans framework. Un petit routeur et un petit helper `h()` pour créer le DOM, ce qui évite `innerHTML` et donc les injections XSS.
 
@@ -82,6 +83,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
+| `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
 | `pushsubs` | hotelId | empreinte de l'adresse push | un abonnement push par navigateur du staff : employé, adresse, clés, langue des notifications |
 | `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
 
@@ -121,6 +123,15 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Le ménage ne peut pas contrôler (pas de droit `front`) : il voit « 点検を待っています ».
 - Chaque contrôle est dans l'historique de la chambre (`inspect_ok`, `inspect_redo` avec la raison). Remettre la chambre à faire, commencer un ménage ou faire le départ du client efface l'état du contrôle.
 
+## Objets trouvés (忘れ物)
+
+- Onglet « 忘れ物 », pour tout le staff (droit `clean` : le ménage trouve la plupart des objets). Une fiche : photo (facultative), description, chambre ou lieu, qui l'a trouvé et quand, nombre de jours en stock (surligné à partir de 7 jours).
+- La réception (droit `front`) note ce qu'est devenu l'objet : **返却済** (rendu au client), **警察へ届出** (remis à la police) ou **処分** (jeté), avec une note facultative (ex. « 郵送・着払い »). Une erreur se corrige avec « 保管中に戻す ». Le responsable (droit `manage`) peut supprimer une fiche, photo comprise.
+- **Photos** : l'app les réduit avant l'envoi (1280 px au plus, JPEG ≈ 150–250 Ko), puis l'API les range dans **Azure Blob Storage** (conteneur privé `photos`, même compte et même chaîne de connexion que les tables ; Azurite en local). L'API vérifie le vrai type du fichier (JPEG, PNG ou WebP) et refuse plus de 2 Mo.
+- Les photos ne sont jamais publiques : l'app les demande à l'API avec le jeton du staff (`GET hotels/{id}/lost/{itemId}/photo`), puis les affiche en `blob:`. Appui sur la miniature → photo en grand.
+- Le client ne voit pas les objets trouvés.
+- Temps réel : signal `lost` au groupe `hotel.<id>`.
+
 ## Annonces d'urgence
 
 - La réception (droit `front`) envoie une annonce à **tous les clients de l'hôtel** : séisme, incendie, évacuation, coupure d'électricité ou d'eau, ou « autre ». Bouton en haut de l'onglet « 客室 », puis confirmation.
@@ -159,7 +170,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 ## Temps réel
 
-- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `alert`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
+- **Web PubSub** envoie de petits signaux : `message`, `request`, `room`, `booking`, `alert`, `lost`, `stay_end`. La page recharge alors ce qui a changé par l'API. Aucune donnée ne passe par le WebSocket, donc les droits restent vérifiés par l'API.
 - Trois types de groupes :
   - `hotel.<id>` pour le staff de l'hôtel ;
   - `stay.<id>` pour le client d'un séjour ;
