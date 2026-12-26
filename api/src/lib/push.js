@@ -20,9 +20,9 @@ export const subKey = (endpoint) => createHash('sha256').update(endpoint).digest
 
 // Textes des notifications, dans la langue choisie par l'employé dans l'app.
 const TEXT = {
-  ja: { room: (n) => `${n}号室`, request: '新しいリクエスト', message: '新しいメッセージ', alert: '緊急アナウンス', kinds: { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', other: 'メッセージ' } },
-  en: { room: (n) => `Room ${n}`, request: 'New request', message: 'New message', alert: 'Emergency announcement', kinds: { towels: 'Towels', cleaning: 'Cleaning', amenities: 'Amenities', problem: 'Problem', other: 'Message' } },
-  fr: { room: (n) => `Chambre ${n}`, request: 'Nouvelle demande', message: 'Nouveau message', alert: 'Annonce d’urgence', kinds: { towels: 'Serviettes', cleaning: 'Ménage', amenities: 'Produits', problem: 'Problème', other: 'Message' } },
+  ja: { room: (n) => `${n}号室`, request: '新しいリクエスト', message: '新しいメッセージ', alert: '緊急アナウンス', redo: '点検：やり直し', kinds: { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', other: 'メッセージ' } },
+  en: { room: (n) => `Room ${n}`, request: 'New request', message: 'New message', alert: 'Emergency announcement', redo: 'Inspection: redo', kinds: { towels: 'Towels', cleaning: 'Cleaning', amenities: 'Amenities', problem: 'Problem', other: 'Message' } },
+  fr: { room: (n) => `Chambre ${n}`, request: 'Nouvelle demande', message: 'Nouveau message', alert: 'Annonce d’urgence', redo: 'Contrôle : à refaire', kinds: { towels: 'Serviettes', cleaning: 'Ménage', amenities: 'Produits', problem: 'Problème', other: 'Message' } },
 };
 export const pushText = (lang) => TEXT[lang] || TEXT.ja;
 
@@ -60,10 +60,11 @@ async function allowed(s, hotelId, right, cache) {
 
 /**
  * Envoie une notification à chaque navigateur abonné de l'hôtel qui a le droit `right`.
- * `make(lang)` renvoie { title, body, url, tag }. `except` : l'employé à ne pas notifier (l'auteur).
+ * `make(lang)` renvoie { title, body, url, tag }. `except` : l'employé à ne pas notifier (l'auteur) ;
+ * `only` : le seul employé à notifier (ex. celui qui a fait le ménage).
  * Une panne ici ne doit jamais faire échouer la requête.
  */
-export async function pushToHotel(hotelId, right, make, { except, log: rawLog } = {}) {
+export async function pushToHotel(hotelId, right, make, { except, only, log: rawLog } = {}) {
   if (!enabled) return;
   const log = (m) => {
     try {
@@ -77,7 +78,7 @@ export async function pushToHotel(hotelId, right, make, { except, log: rawLog } 
     const cache = new Map();
     await Promise.all(
       subs.map(async (s) => {
-        if (s.userId === except || !(await allowed(s, hotelId, right, cache))) return;
+        if (s.userId === except || (only && s.userId !== only) || !(await allowed(s, hotelId, right, cache))) return;
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },

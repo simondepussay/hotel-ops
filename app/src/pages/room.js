@@ -3,7 +3,7 @@ import { h, fill, mount } from '../dom.js';
 import { t, errText, ago, dateTime, lang as staffLang } from '../i18n/staff.js';
 import { gt, guestLang, setGuestLang, GUEST_LANGS, langShort, trIn, alertTexts } from '../i18n/guest.js';
 import { api, guestToken } from '../api.js';
-import { topBar, loading, formatDuration } from './common.js';
+import { topBar, loading, formatDuration, errorBox, showError } from './common.js';
 import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
@@ -179,6 +179,43 @@ function staffRoom(code, data) {
       : h('button', { class: 'btn-huge btn-success', onClick: () => setStatus('done') }, icon('check', 30), t('markDone'));
   }
 
+  // Point de contrôle après le ménage (si l'hôtel l'a activé). La réception / le responsable
+  // valide la chambre, ou la renvoie au ménage avec la raison.
+  function inspectBlock() {
+    if (room.status !== 'done' || room.inspection !== 'pending') return null;
+    if (!front) return h('p', { class: 'card inspect-wait with-icon' }, icon('clock', 20), t('inspectWaiting'));
+    const text = h('textarea', { rows: 2, maxlength: 500, placeholder: t('inspectRedoPlaceholder') });
+    const msg = errorBox();
+    const send = async (result) => {
+      msg.hidden = true;
+      try {
+        await api(`r/${code}/inspect`, { method: 'POST', body: { result, text: text.value } });
+        await reload();
+      } catch (e) {
+        showError(msg, errText(e));
+      }
+    };
+    return h(
+      'div',
+      { class: 'card stack inspect-card' },
+      h('h2', { class: 'with-icon' }, icon('check', 22), t('inspectTitle')),
+      h(
+        'div',
+        { class: 'inspect-actions' },
+        h('button', { class: 'btn-big btn-success', onClick: () => send('ok') }, icon('check'), t('inspectOk')),
+        h('button', { class: 'btn-big btn-neutral', onClick: () => send('redo') }, icon('undo'), t('inspectRedo')),
+      ),
+      text,
+      msg,
+    );
+  }
+
+  // Raison du dernier contrôle « à refaire », visible jusqu'au ménage suivant.
+  function redoBlock() {
+    if (!room.redoNote) return null;
+    return h('div', { class: 'card redo-card' }, h('strong', { class: 'with-icon' }, icon('undo', 20), t('inspectRedo')), h('p', null, room.redoNote));
+  }
+
   function stayBlock() {
     if (!front) {
       return room.occupied ? h('p', { class: 'card with-icon' }, icon('user', 20), t('roomOccupied')) : null;
@@ -272,7 +309,7 @@ function staffRoom(code, data) {
     const avg = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : null;
     const catLabel = { cleaning: t('catCleaning'), consumption: t('catConsumption'), room: t('catRoom') };
     const catIcon = { cleaning: 'broom', consumption: 'cup', room: 'bed' };
-    const evIcon = { cleaning_start: 'play', cleaning_done: 'done', status_todo: 'undo', checkin: 'bell', checkout: 'door' };
+    const evIcon = { cleaning_start: 'play', cleaning_done: 'done', status_todo: 'undo', checkin: 'bell', checkout: 'door', inspect_ok: 'check', inspect_redo: 'undo' };
     return h(
       'div',
       { class: 'stack' },
@@ -314,8 +351,11 @@ function staffRoom(code, data) {
           { class: `status-banner status-${room.status}` },
           h('span', { class: 'status-room' }, room.number),
           h('span', { class: 'status-label' }, t(room.status)),
+          room.inspection ? h('span', { class: 'status-inspect-badge' }, room.inspection === 'ok' ? t('inspected') : t('inspectPending')) : null,
           h('small', null, `${t('lastCleaned')} : ${ago(room.lastCleanedAt)}${room.lastCleanedBy ? ` ${t('by')} ${room.lastCleanedBy}` : ''}`),
         ),
+        redoBlock(),
+        inspectBlock(),
         statusActions(),
         stayBlock(),
         front ? chatBlock() : null,

@@ -8,6 +8,8 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 
 Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels.
 
+Le director peut activer le **contrôle après le ménage** (点検) : une chambre faite attend la validation de la réception ou du responsable, qui peut la renvoyer au ménage avec la raison.
+
 Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
 
 En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
