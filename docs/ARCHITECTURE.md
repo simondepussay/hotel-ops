@@ -19,7 +19,7 @@ Chaque compte staff a un **métier** (`job`), choisi par le director à la créa
 | `clean` | changer l'état du ménage, commenter une chambre | ✓ | ✓ | ✓ |
 | `requests` | voir et traiter les demandes des clients | ✓ | ✓ | ✓ |
 | `front` | arrivée / départ, code séjour, chat, réservations, annonces d'urgence, contrôle après le ménage | ✓ | | ✓ |
-| `manage` | modifier infos, installations et carte, voir les statistiques | | | ✓ |
+| `manage` | modifier infos, installations et carte, voir les statistiques (ménage et demandes) | | | ✓ |
 
 - Le director a tous les droits. Créer des chambres, gérer l'équipe et les réglages de l'hôtel restent réservés au director.
 - Un compte créé avant les métiers vaut `front` : il garde exactement les droits qu'il avait.
@@ -78,7 +78,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `rooms` | hotelId | roomId | numéro, étage, code QR, statut, dernier ménage, séjour en cours |
 | `roomcodes` | `code` | code QR | hotelId, roomId (pour retrouver la chambre depuis le QR) |
 | `events` | roomId | horodatage inversé | historique : ménages, commentaires, consommations |
-| `requests` | hotelId | horodatage inversé | demandes des clients (texte libre traduit dans `tr`) |
+| `requests` | hotelId | horodatage inversé | demandes des clients (texte libre traduit dans `tr`, heure de traitement `doneAt` pour le tableau de bord) |
 | `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`). Effacé au départ du client |
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
@@ -122,6 +122,14 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
   - **やり直し** → la chambre revient à « 未清掃 », avec la raison obligatoire (`redoNote`), affichée en rouge jusqu'au ménage suivant. L'employé qui avait fait le ménage reçoit une notification push.
 - Le ménage ne peut pas contrôler (pas de droit `front`) : il voit « 点検を待っています ».
 - Chaque contrôle est dans l'historique de la chambre (`inspect_ok`, `inspect_redo` avec la raison). Remettre la chambre à faire, commencer un ménage ou faire le départ du client efface l'état du contrôle.
+
+## Tableau de bord des demandes
+
+- Onglet 統計, bouton « リクエスト » (à côté de « 清掃 ») : pour le responsable et le director (droit `manage`). Période 7, 30 ou 90 jours, comme le ménage.
+- Chiffres : nombre de demandes, demandes encore ouvertes (toutes périodes), **temps de réponse** moyen et médian, part traitée en 15 minutes ; demandes par jour, par heure (heure du Japon), par type (avec le temps moyen), par langue du client, et les 10 chambres qui demandent le plus.
+- Temps de réponse = « traitée » − « envoyée ». L'heure de traitement (`doneAt`) est enregistrée depuis cette version : les demandes traitées avant comptent dans les totaux, pas dans les temps. Au-delà de 24 h, on considère que la demande a été oubliée : hors moyennes.
+- **Export CSV** de la période (`GET hotels/{id}/requests-export?days=`), une ligne par demande : date, chambre, type, texte d'origine et en japonais, langue, état, heure de traitement, qui, minutes. En UTF-8 avec BOM, pour qu'Excel lise le japonais.
+- Calculé à la demande depuis la table `requests` (`GET hotels/{id}/requests-stats?days=`), sans table en plus.
 
 ## Objets trouvés (忘れ物)
 

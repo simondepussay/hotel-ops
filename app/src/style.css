@@ -657,3 +657,21 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lost-where select { width: 100%; min-height: 52px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
 .lost-list, .lost-form + .filters, .btn-big + .filters { margin-top: 12px; }
+
+/* Tableau de bord des demandes */
+.segmented.stats-view { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.segmented.stats-view button.active { border-color: var(--primary); background: #eaf1fc; }
+.stat-cards.three { grid-template-columns: repeat(3, 1fr); }
+.stat.warn .stat-value { color: #b3261e; }
+.stat small { color: var(--muted); }
+.rq-export { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-bottom: 12px; }
+.rq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
+.hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hbars li { display: grid; grid-template-columns: minmax(6em, auto) 1fr 2.5em; align-items: center; gap: 8px; }
+.hbar-label { font-weight: 600; white-space: nowrap; }
+.hbar-track { height: 10px; border-radius: 5px; background: var(--neutral); overflow: hidden; }
+.hbar-fill { display: block; height: 100%; background: var(--primary); border-radius: 5px; }
+.hbar-count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.hbar-extra { grid-column: 1 / -1; margin-top: -6px; color: var(--muted); }
+@media (max-width: 520px) { .stat-cards.three { grid-template-columns: 1fr 1fr; } .stat-cards.three .stat:last-child { grid-column: 1 / -1; } }
