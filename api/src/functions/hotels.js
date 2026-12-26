@@ -1,7 +1,7 @@
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, put, merge, insert, list, remove, newId } from '../lib/db.js';
 import { requireUser, hashPassword, JOBS, jobOf } from '../lib/auth.js';
-import { loadHotel, publicHotel, publicRoom } from '../lib/model.js';
+import { loadHotel, publicHotel, publicRoom, cleanPhone, cleanExtension } from '../lib/model.js';
 import { USERNAME } from './auth.js';
 import { cleanPlan, translateLabels } from './map.js';
 
@@ -53,6 +53,15 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   const patch = { partitionKey: 'hotel', rowKey: hotel.rowKey };
   if (body.name !== undefined) patch.name = str(body.name, 80);
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
+  // Un champ vide efface le numéro ; un numéro mal formé est refusé plutôt qu'enregistré en silence.
+  if (body.phone !== undefined) {
+    patch.phone = cleanPhone(body.phone);
+    if (!patch.phone && String(body.phone).trim()) throw new HttpError(400, 'bad_phone');
+  }
+  if (body.extension !== undefined) {
+    patch.extension = cleanExtension(body.extension);
+    if (!patch.extension && String(body.extension).trim()) throw new HttpError(400, 'bad_phone');
+  }
   // La carte passe par le même contrôle que PUT hotels/{id}/map (functions/map.js).
   if (body.plan !== undefined) {
     const roomIds = new Set((await list('rooms', hotel.rowKey)).map((r) => r.rowKey));

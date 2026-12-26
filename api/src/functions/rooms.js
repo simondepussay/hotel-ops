@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, merge, insert, list, remove, newId, recentKey } from '../lib/db.js';
 import { requireUser, currentUser, canAccessHotel, requireRight, can } from '../lib/auth.js';
-import { loadHotel, publicHotel, publicRoom, roomByCode } from '../lib/model.js';
+import { loadHotel, publicHotel, publicRoom, roomByCode, guestHotel } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { cancelStayBookings } from './bookings.js';
 
@@ -112,7 +112,7 @@ route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
     const events = (await list('events', room.rowKey, { limit: 50 })).map(publicEvent);
     return { view: 'staff', role: user.role, job: user.job, hotel: publicHotel(hotel), room: publicRoom(room, user), events };
   }
-  return { view: 'guest', hotel: { name: hotel.name }, room: { number: room.number, occupied: !!room.stayId } };
+  return { view: 'guest', hotel: guestHotel(hotel), room: { number: room.number, occupied: !!room.stayId } };
 });
 
 async function staffRoom(request, code, right) {

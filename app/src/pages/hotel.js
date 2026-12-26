@@ -588,7 +588,7 @@ export async function hotelPage(hotelId) {
   // --- Réglages (director) ---
   function drawSettings() {
     const err = errorBox();
-    const msg = h('p', { class: 'ok', hidden: true });
+    const msg = h('p', { class: 'ok rooms-ok', hidden: true });
     const roomForm = h(
       'form',
       {
@@ -603,7 +603,7 @@ export async function hotelPage(hotelId) {
             });
             await load();
             setTab('settings');
-            const m = document.querySelector('.ok');
+            const m = document.querySelector('.rooms-ok');
             if (m) {
               m.textContent = `${created.length} ${t('added')}`;
               m.hidden = false;
@@ -644,8 +644,39 @@ export async function hotelPage(hotelId) {
       ),
     );
 
-    fill(body, 
+    // Téléphone de la réception : le client voit un bouton d'appel et le numéro interne.
+    const phoneErr = errorBox();
+    const phoneOk = h('p', { class: 'ok', hidden: true }, t('saved'));
+    const phoneForm = h(
+      'form',
+      {
+        class: 'card stack',
+        onSubmit: async (e) => {
+          e.preventDefault();
+          const { phone, extension } = formData(phoneForm);
+          phoneErr.hidden = true;
+          phoneOk.hidden = true;
+          try {
+            const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { phone, extension } });
+            data.hotel = hotel;
+            phoneOk.hidden = false;
+          } catch (ex) {
+            showError(phoneErr, errText(ex));
+          }
+        },
+      },
+      h('h2', null, t('frontPhone')),
+      h('p', null, t('frontPhoneHelp')),
+      h('label', null, t('phoneNumber'), h('input', { name: 'phone', type: 'tel', inputmode: 'tel', autocomplete: 'off', maxlength: 24, placeholder: t('phonePlaceholder'), value: data.hotel.phone || '' })),
+      h('label', null, t('phoneExtension'), h('input', { name: 'extension', inputmode: 'tel', autocomplete: 'off', maxlength: 8, placeholder: t('extensionPlaceholder'), value: data.hotel.extension || '' })),
+      phoneErr,
+      phoneOk,
+      h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('phone'), t('save')),
+    );
+
+    fill(body,
       h('a', { href: `/h/${hotelId}/qr`, 'data-link': true, class: 'btn-big btn-tile' }, icon('printer'), t('printQr')),
+      phoneForm,
       timing,
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
