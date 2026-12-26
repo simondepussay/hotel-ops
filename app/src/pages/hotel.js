@@ -16,6 +16,7 @@ import { drawLost } from './hotel-lost.js';
 import { planBadges, importPanel } from './arrivals.js';
 import { drawRequestStats } from './hotel-reqstats.js';
 import { drawSurveyStats } from './hotel-survey.js';
+import { crowdPanel, crowdSettings } from './crowd.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -343,6 +344,7 @@ export async function hotelPage(hotelId) {
           })
         : null,
       planBar,
+      crowdPanel(data, hotelId, drawRooms),
       h(
         'div',
         { class: 'filters' + (withInspect ? ' five' : '') },
@@ -921,6 +923,7 @@ export async function hotelPage(hotelId) {
       timing,
       inspection,
       survey,
+      crowdSettings(data, hotelId, drawSettings),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(
@@ -1010,6 +1013,11 @@ export async function hotelPage(hotelId) {
     }
     if (ev.type === 'alert') {
       api(`hotels/${hotelId}`).then((d) => ((data = d), renderAlert())).catch(() => {});
+      return;
+    }
+    // Affluence changée par un collègue : seul l'onglet 客室 l'affiche.
+    if (ev.type === 'crowd') {
+      api(`hotels/${hotelId}`).then((d) => ((data = d), tab === 'rooms' && !importing && drawRooms())).catch(() => {});
       return;
     }
     staffAlert(ev, (roomId) => data.rooms.find((r) => r.id === roomId)?.code, { chat: can(data.me, 'front') });

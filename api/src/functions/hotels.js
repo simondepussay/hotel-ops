@@ -1,3 +1,5 @@
+import { setPlaces } from '../lib/crowd.js';
+import { announceCrowd } from './crowd.js';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, put, merge, insert, list, remove, newId } from '../lib/db.js';
 import { requireUser, hashPassword, JOBS, jobOf } from '../lib/auth.js';
@@ -57,6 +59,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
   if (body.inspection !== undefined) patch.inspection = !!body.inspection;
   if (body.survey !== undefined) patch.survey = !!body.survey;
+  if (body.crowdPlaces !== undefined) patch.crowd = JSON.stringify(setPlaces(hotel, body.crowdPlaces));
   // Un champ vide efface le numéro ; un numéro mal formé est refusé plutôt qu'enregistré en silence.
   if (body.phone !== undefined) {
     patch.phone = cleanPhone(body.phone);
@@ -72,6 +75,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
     patch.plan = await translateLabels(cleanPlan(body.plan, roomIds), hotel.plan, context.log);
   }
   await merge('hotels', patch);
+  if (patch.crowd !== undefined) await announceCrowd(hotel.rowKey, context.log);
   return { hotel: publicHotel({ ...hotel, ...patch }) };
 });
 

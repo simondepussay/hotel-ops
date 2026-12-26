@@ -1,3 +1,4 @@
+import { readCrowd, guestCrowd } from './crowd.js';
 // Fonctions partagées entre les routes : chargement et forme publique des objets.
 import { get } from './db.js';
 import { canAccessHotel, readToken, can } from './auth.js';
@@ -17,6 +18,7 @@ export function publicHotel(h) {
     timingMode: !!h.timingMode,
     inspection: !!h.inspection,
     survey: !!h.survey,
+    crowd: readCrowd(h),
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',
     extension: h.extension || '',
@@ -40,7 +42,7 @@ export function publicAlert(h) {
 export function guestHotel(h) {
   const alert = publicAlert(h);
   if (alert) delete alert.by; // le nom de l'employé ne regarde pas le client
-  return { name: h.name, phone: h.phone || '', extension: h.extension || '', alert };
+  return { name: h.name, phone: h.phone || '', extension: h.extension || '', alert, crowd: guestCrowd(h) };
 }
 
 // Numéro de la réception : chiffres, espaces, tirets, parenthèses, « + » au début.

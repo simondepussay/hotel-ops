@@ -16,6 +16,8 @@ Le director peut activer le **contrôle après le ménage** (点検) : une chamb
 
 Il peut aussi activer l'**enquête de fin de séjour** : pendant son séjour, le client note le séjour, la propreté et l'accueil (1 à 5 étoiles) et peut laisser un commentaire, traduit pour le staff. Le jour du départ, l'enquête passe en haut de sa page. Une note basse prévient le responsable, et les résultats sont dans l'onglet 統計 (export CSV).
 
+Le staff indique d'un bouton l'**affluence** des lieux partagés (大浴場, sauna, laverie, salle du petit-déjeuner…) : 空き, やや混雑, 混雑 ou 休止中. Le client la voit sur sa page, avec l'heure de la mise à jour.
+
 Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
 
 En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
