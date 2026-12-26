@@ -658,6 +658,29 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .lost-where select { width: 100%; min-height: 52px; padding: 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
 .lost-list, .lost-form + .filters, .btn-big + .filters { margin-top: 12px; }
 
+/* Arrivées prévues (import CSV) */
+.plan-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.plan-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.plan-chip.arrive { color: #1d5fbf; }
+.plan-chip.depart { color: #8a4b00; }
+.plan-chip.active { border-color: currentColor; background: #f3f7fd; }
+.plan-chip.depart.active { background: #fff6ea; }
+.plan-import { margin-left: auto; }
+.plan-badge { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.plan-badge.arrive { background: #e3edfb; color: #1d5fbf; }
+.plan-badge.depart { background: #fdebd3; color: #8a4b00; }
+.plan-card .plan-line { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--neutral); }
+.plan-card .plan-line.arrive { background: #eef4fd; }
+.plan-card .plan-line.depart { background: #fff4e6; }
+.plan-note { margin: 2px 0 0; }
+.import-panel { margin-bottom: 12px; }
+.import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.import-actions label { cursor: pointer; flex: 1 1 220px; }
+.import-summary { font-weight: 700; font-size: 1.1rem; margin: 0; }
+.import-preview td, .import-preview th { padding: 6px 8px; }
+.import-errors summary { cursor: pointer; font-weight: 700; color: #b3261e; }
+.import-errors ul { margin: 6px 0 0; padding-left: 20px; }
+.plan-badge.arrive.urgent { background: #b3261e; color: #fff; }
 /* Tableau de bord des demandes */
 .segmented.stats-view { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .segmented.stats-view button.active { border-color: var(--primary); background: #eaf1fc; }

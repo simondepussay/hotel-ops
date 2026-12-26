@@ -4,6 +4,7 @@ import { requireUser, hashPassword, JOBS, jobOf } from '../lib/auth.js';
 import { loadHotel, publicHotel, publicRoom, cleanPhone, cleanExtension } from '../lib/model.js';
 import { USERNAME } from './auth.js';
 import { cleanPlan, translateLabels } from './map.js';
+import { todayPlans } from './arrivals.js';
 
 // Liste des hôtels visibles : ceux du director, ou l'hôtel du staff.
 route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
@@ -34,7 +35,8 @@ route('hotels-create', ['POST'], 'hotels', async ({ request, body }) => {
 route('hotels-get', ['GET'], 'hotels/{hotelId}', async ({ request, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
-  const rooms = (await list('rooms', hotel.rowKey)).map((r) => publicRoom(r, user));
+  const plans = await todayPlans(hotel.rowKey); // arrivées / départs du jour (import CSV)
+  const rooms = (await list('rooms', hotel.rowKey)).map((r) => ({ ...publicRoom(r, user), plan: plans[r.rowKey] || null }));
   rooms.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
   let staff;
   if (user.role === 'director') {

@@ -13,6 +13,7 @@ import { live } from '../live.js';
 import { staffAlert, alertsEnabled } from '../alerts.js';
 import { setPushHotel } from '../push.js';
 import { store } from '../dom.js';
+import { planCard } from './arrivals.js';
 
 export async function roomPage(code) {
   mount(loading());
@@ -356,6 +357,7 @@ function staffRoom(code, data) {
         ),
         redoBlock(),
         inspectBlock(),
+        planCard(room.plan),
         statusActions(),
         stayBlock(),
         front ? chatBlock() : null,
