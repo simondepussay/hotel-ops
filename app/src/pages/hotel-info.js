@@ -9,7 +9,7 @@ import { api } from '../api.js';
 import { errorBox, showError, loading } from './common.js';
 
 // Mêmes icônes que celles acceptées par l'API (api/src/functions/info.js).
-const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door'];
+const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin'];
 
 // Modèles : [nom, icône]. Le titre (p_…) et l'exemple (h_…) viennent des traductions du staff.
 const PRESETS = [
@@ -20,8 +20,12 @@ const PRESETS = [
   ['checkout', 'clock'],
   ['parking', 'car'],
   ['emergency', 'phone'],
+  ['sights', 'pin'],
   ['other', 'info'],
 ];
+
+// Lien de carte par défaut : recherche Google Maps sur le nom (le même que celui que voit le client).
+export const mapSearch = (name) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
 
 /**
  * Dessine l'onglet dans `body`.
@@ -48,8 +52,53 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
   }
 
   function startNew(name, ic) {
-    editing = { id: null, icon: ic, title: name === 'other' ? '' : t('p_' + name), text: '', hint: t('h_' + name) };
+    editing = {
+      id: null,
+      icon: ic,
+      title: name === 'other' ? '' : t('p_' + name),
+      text: '',
+      hint: t('h_' + name),
+      // Alentours : on commence avec un lieu vide.
+      places: name === 'sights' ? [{ name: '', nameEn: '', minutes: '', url: '', text: '' }] : null,
+    };
     render();
+  }
+
+  // Liste des lieux (info « 周辺観光 ») : une carte par lieu, avec ajout et suppression.
+  function placesEditor(state) {
+    const box = h('div', { class: 'stack-tight places-editor' });
+    const draw = () =>
+      fill(
+        box,
+        h('span', { class: 'field-label' }, t('placesTitle')),
+        h('p', { class: 'hint' }, t('placesHelp')),
+        state.places.map((p, i) =>
+          h(
+            'div',
+            { class: 'place-row' },
+            h(
+              'div',
+              { class: 'place-line' },
+              h('label', { class: 'place-name' }, t('placeName'), h('input', { value: p.name, maxlength: 60, required: true, placeholder: t('placeNamePh'), onInput: (e) => (p.name = e.target.value) })),
+              h('label', { class: 'place-min' }, t('placeMinutes'), h('input', { value: p.minutes ?? '', type: 'number', min: 0, max: 300, inputmode: 'numeric', onInput: (e) => (p.minutes = e.target.value) })),
+            ),
+            h('label', null, t('placeNameEn'), h('input', { value: p.nameEn || '', maxlength: 60, lang: 'en', placeholder: t('placeNameEnPh'), onInput: (e) => (p.nameEn = e.target.value) })),
+            h('label', null, t('placeText'), h('input', { value: p.text, maxlength: 200, placeholder: t('placeTextPh'), onInput: (e) => (p.text = e.target.value) })),
+            h('label', null, t('placeUrl'), h('input', { value: p.url, type: 'url', maxlength: 500, placeholder: 'https://maps.app.goo.gl/…', onInput: (e) => (p.url = e.target.value) })),
+            h(
+              'div',
+              { class: 'place-actions' },
+              h('a', { class: 'btn-small btn-neutral', href: p.url || mapSearch(p.name || ''), target: '_blank', rel: 'noopener' }, icon('map', 16), t('placeCheck')),
+              h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.splice(i, 1), draw()) }, icon('trash', 16), t('delete')),
+            ),
+          ),
+        ),
+        state.places.length < 12
+          ? h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.push({ name: '', nameEn: '', minutes: '', url: '', text: '' }), draw()) }, icon('plus', 16), t('placeAdd'))
+          : null,
+      );
+    draw();
+    return box;
   }
 
   // Formulaire de création ou de modification.
@@ -96,6 +145,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
           save.disabled = true;
           save.lastChild.textContent = t('infoSaving');
           const body = { icon: state.icon, title: title.value, text: text.value };
+          if (state.places) body.places = state.places.filter((p) => p.name.trim()).map((p) => ({ ...p, minutes: p.minutes === '' ? null : Number(p.minutes) }));
           try {
             if (state.id) {
               const { item } = await api(`hotels/${hotelId}/info/${state.id}`, { method: 'PATCH', body });
@@ -117,6 +167,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
       h('div', { class: 'stack-tight' }, h('span', { class: 'field-label' }, t('infoIcon')), picker),
       h('label', null, t('infoTitle'), title),
       h('label', null, t('infoText'), text),
+      state.places ? placesEditor(state) : null,
       err,
       h(
         'div',
@@ -167,6 +218,9 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
         { class: 'info-main' },
         h('strong', null, s.title),
         s.text ? h('p', { class: 'info-text' }, s.text) : null,
+        it.places?.length
+          ? h('ul', { class: 'info-places' }, it.places.map((p) => h('li', null, h('a', { href: p.url || mapSearch(p.name), target: '_blank', rel: 'noopener' }, icon('map', 14), p.nameEn ? `${p.name} (${p.nameEn})` : p.name), p.minutes != null ? h('small', null, ` · ${t('placeWalk').replace('{n}', p.minutes)}`) : null)))
+          : null,
         s.translated ? h('small', { lang: it.lang }, `${t('showOriginal')} (${it.lang}) : ${it.title}`) : null,
       ),
       canEdit
@@ -182,7 +236,14 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
                 'aria-label': `${t('edit')} ${it.title}`,
                 title: t('edit'),
                 onClick: () => {
-                  editing = { id: it.id, icon: it.icon, title: it.title, text: it.text, hint: '' };
+                  editing = {
+                    id: it.id,
+                    icon: it.icon,
+                    title: it.title,
+                    text: it.text,
+                    hint: '',
+                    places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text })) : null,
+                  };
                   render();
                 },
               },

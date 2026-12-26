@@ -81,7 +81,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `requests` | hotelId | horodatage inversé | demandes des clients (texte libre traduit dans `tr`, heure de traitement `doneAt` pour le tableau de bord) |
 | `messages` | stayId | horodatage croissant | chat d'un séjour : texte d'origine, langue détectée, traductions (`tr`). Effacé au départ du client |
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
-| `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
+| `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre, lieux des alentours (`places`, JSON) |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
 | `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
 | `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
@@ -103,7 +103,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 ## Infos de l'hôtel
 
-- Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 8 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
+- Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 9 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
 - Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 8 langues client (dont le chinois simplifié et le traditionnel). Une modification ne relance la traduction que si le titre ou le texte change.
 - Les « codes » ne sont pas traduits : un mot qui mélange chiffres et lettres ou signes (`abc12345`, `15:00`), ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié. Un nombre seul n'est pas protégé : sinon « 45分 » perdait son unité.
 - Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
@@ -114,6 +114,13 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Contrairement aux infos, ces numéros sont visibles **avant** le code séjour (`GET r/{code}` les renvoie dans `hotel`) : un client qui n'a pas son code doit pouvoir joindre la réception, et ce numéro est public.
 - Le bouton du portable est un lien `tel:` (les séparateurs sont retirés). Le numéro interne est affiché en grand, parce que beaucoup de touristes ont une carte SIM sans appels.
 
+
+### Alentours (周辺観光)
+
+- Modèle « 周辺観光 » (icône épingle) : en plus du titre et du texte, une liste de **lieux** (12 au plus) : nom, nom en anglais ou rōmaji (facultatif), minutes à pied, une phrase, lien de carte (facultatif, `https://` seulement).
+- **Le nom d'un lieu n'est pas traduit par Translator** : il se trompe trop sur les noms propres (浅草寺 → 仙草寺 en chinois traditionnel, 湯けむり橋 → « Pont à vapeur »). Le client en japonais ou en chinois lit le nom d'origine (lisible en kanji) ; les autres lisent le nom en anglais, avec le nom japonais dessous, à montrer au chauffeur de taxi. Seule la phrase est traduite.
+- Bouton « Open map » : le lien donné par l'hôtel, sinon une recherche Google Maps sur le nom d'origine (`https://www.google.com/maps/search/?api=1&query=…`). Pas de clé d'API, pas de carte intégrée.
+- Modifier seulement les minutes ou le lien ne relance pas la traduction.
 ## Contrôle après le ménage (点検)
 
 - Réglage de l'hôtel `inspection`, activé par le director dans « 設定 » (désactivé par défaut : rien ne change pour un hôtel qui ne l'utilise pas).

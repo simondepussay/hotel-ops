@@ -935,6 +935,34 @@ function guestRoom(code, data) {
     if (await fetchMessages()) renderThread();
   }
 
+  // Lieux des alentours : nom traduit, nom d'origine (à montrer au chauffeur de taxi), minutes à pied,
+  // une phrase, et un bouton qui ouvre la carte (lien de l'hôtel, sinon recherche Google Maps sur le nom d'origine).
+  function placesList(places, gl) {
+    return h(
+      'ul',
+      { class: 'g-places' },
+      places.map((p) => {
+        const tr = p.lang && p.lang !== gl ? trIn(p.tr, gl) : null;
+        // Nom : celui d'origine en japonais et en chinois (lisible en kanji), sinon le nom anglais s'il y en a un.
+        const shownName = ['ja', 'zh', 'zh-Hant'].includes(gl) || !p.nameEn ? p.name : p.nameEn;
+        const url = p.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`;
+        return h(
+          'li',
+          { class: 'g-place' },
+          h(
+            'div',
+            { class: 'g-place-head' },
+            h('strong', { lang: shownName === p.name ? 'ja' : 'en' }, shownName),
+            p.minutes != null ? h('span', { class: 'g-place-min' }, gt('walkMin').replace('{n}', p.minutes)) : null,
+          ),
+          shownName !== p.name ? h('span', { class: 'g-place-orig', lang: 'ja', title: gt('showToDriver') }, p.name) : null,
+          p.text ? h('p', { lang: tr ? gl : p.lang || null }, tr ? tr.text : p.text) : null,
+          h('a', { class: 'g-place-map', href: url, target: '_blank', rel: 'noopener' }, icon('map', 16), gt('openMap')),
+        );
+      }),
+    );
+  }
+
   // Écran des infos de l'hôtel, dans la langue du client (le texte d'origine reste consultable).
   async function infoView(container) {
     await fetchInfo();
@@ -984,7 +1012,7 @@ function guestRoom(code, data) {
             'li',
             { class: 'g-card g-info-item' },
             h('span', { class: 'g-kind-icon small' }, icon(it.icon, 20)),
-            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle),
+            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle, it.places?.length ? placesList(it.places, gl) : null),
           );
         }),
       ),

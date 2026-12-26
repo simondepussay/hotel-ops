@@ -698,3 +698,19 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .hbar-count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
 .hbar-extra { grid-column: 1 / -1; margin-top: -6px; color: var(--muted); }
 @media (max-width: 520px) { .stat-cards.three { grid-template-columns: 1fr 1fr; } .stat-cards.three .stat:last-child { grid-column: 1 / -1; } }
+
+/* Infos « 周辺観光 » : lieux avec lien de carte */
+.places-editor { padding: 12px; border-radius: 12px; background: var(--neutral); }
+.place-row { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.place-line { display: grid; grid-template-columns: 1fr 7.5em; gap: 8px; }
+.place-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-actions a { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.info-places { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.info-places a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.g-places { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.g-place { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.04); }
+.g-place-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.g-place-min { flex: none; font-size: 0.85rem; font-weight: 700; opacity: 0.75; }
+.g-place-orig { font-size: 0.9rem; opacity: 0.8; }
+.g-place p { margin: 0; }
+.g-place-map { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; }
