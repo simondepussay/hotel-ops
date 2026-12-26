@@ -7,7 +7,8 @@ import { api, session } from '../api.js';
 import { navigate } from '../main.js';
 import { topBar, errorBox, showError, loading, parseRoomNumbers, formatDuration } from './common.js';
 import { live } from '../live.js';
-import { staffAlert } from '../alerts.js';
+import { staffAlert, alertsEnabled } from '../alerts.js';
+import { setPushHotel } from '../push.js';
 import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
@@ -870,6 +871,7 @@ export async function hotelPage(hotelId) {
   }
 
   mount(topBar('…'), loading());
+  setPushHotel(hotelId, alertsEnabled());
   await load();
 
   // Temps réel : nouvelle demande, nouveau message ou chambre modifiée → on recharge l'onglet affiché.

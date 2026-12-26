@@ -10,7 +10,8 @@ import { mapGrid, placeContent, placeName } from '../map.js';
 import { can } from '../rights.js';
 import { pairsGame } from '../game.js';
 import { live } from '../live.js';
-import { staffAlert } from '../alerts.js';
+import { staffAlert, alertsEnabled } from '../alerts.js';
+import { setPushHotel } from '../push.js';
 import { store } from '../dom.js';
 
 export async function roomPage(code) {
@@ -329,6 +330,7 @@ function staffRoom(code, data) {
   loadChat();
 
   // Temps réel : un nouveau message de cette chambre recharge le fil.
+  setPushHotel(hotel.id, alertsEnabled());
   const conn = live(`hotels/${hotel.id}/live`, (ev) => {
     // Message de la chambre déjà ouverte : le son suffit, il s'affiche dans le fil.
     staffAlert(ev, undefined, { banner: !(ev.type === 'message' && ev.roomId === room.id), chat: front });

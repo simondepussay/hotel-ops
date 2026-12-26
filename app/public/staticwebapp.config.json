@@ -1,8 +1,9 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/assets/*", "*.{png,svg,ico,webmanifest,json}"]
+    "exclude": ["/api/*", "/assets/*", "/sw.js", "*.{png,svg,ico,webmanifest,json}"]
   },
+  "routes": [{ "route": "/sw.js", "headers": { "cache-control": "no-cache" } }],
   "platform": { "apiRuntime": "node:20" },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",

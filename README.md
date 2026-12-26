@@ -8,6 +8,8 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 
 Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels.
 
+Le staff reçoit une **notification push** même app fermée : nouvelle demande, message d'un client (réception seulement), annonce d'urgence. Elle s'active avec la cloche de la barre du haut. Sur iPhone, il faut d'abord ajouter le site à l'écran d'accueil.
+
 En cas de séisme, d'incendie, d'évacuation ou de coupure, la réception envoie une **annonce d'urgence** : un bandeau rouge apparaît tout de suite en haut de l'écran de chaque client, dans sa langue, même avant le code séjour. Les consignes types sont déjà écrites dans les 8 langues, donc l'annonce ne dépend pas de la traduction automatique.
 
 Dans les réglages, le director indique le **téléphone de la réception** et le **numéro interne** depuis la chambre. Le client voit une carte « Appeler la réception », avant et après le code séjour : le numéro interne pour le téléphone de la chambre, et un bouton qui appelle depuis son portable. Les deux sont utiles, car beaucoup de touristes ont une carte SIM sans appels.
@@ -73,7 +75,8 @@ L'API lit ces réglages, définis dans la Static Web App et jamais versionnés :
 - `TABLES_CONNECTION` : chaîne de connexion du compte de stockage ;
 - `AUTH_SECRET` : secret aléatoire qui signe les jetons ;
 - `WEBPUBSUB_CONNECTION` : chaîne de connexion de Web PubSub (optionnel : sans elle, pas de temps réel) ;
-- `TRANSLATOR_KEY` et `TRANSLATOR_REGION` : clé et région de Translator (optionnels : sans eux, pas de traduction).
+- `TRANSLATOR_KEY` et `TRANSLATOR_REGION` : clé et région de Translator (optionnels : sans eux, pas de traduction) ;
+- `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : clés des notifications push au staff (optionnelles : sans elles, pas de notification app fermée). `npm run setup` en crée pour le local ; pour la production, en générer une paire à part (`npx web-push generate-vapid-keys` dans `api/`). Changer de clés oblige chaque employé à réactiver la cloche.
 
 Chaque push sur `main` déclenche [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Le workflow a besoin du secret GitHub `AZURE_STATIC_WEB_APPS_API_TOKEN`, qui est le jeton de déploiement de la SWA.
 

@@ -11,8 +11,15 @@ import { loadHotel, publicAlert } from '../lib/model.js';
 import { hotelGroup, guestsGroup, publish } from '../lib/realtime.js';
 import { translate } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
+import { pushToHotel, pushText, inLang } from '../lib/push.js';
 
 export const ALERT_KINDS = ['earthquake', 'fire', 'evacuate', 'outage', 'other'];
+// Noms courts pour la notification au staff (mêmes mots que dans l'app, i18n/staff.js « alertKinds »).
+const ALERT_NAMES = {
+  ja: { earthquake: '地震', fire: '火災', evacuate: '避難', outage: '停電・断水', other: 'その他' },
+  en: { earthquake: 'Earthquake', fire: 'Fire', evacuate: 'Evacuation', outage: 'Outage', other: 'Other' },
+  fr: { earthquake: 'Séisme', fire: 'Incendie', evacuate: 'Évacuation', outage: 'Coupure', other: 'Autre' },
+};
 
 async function announce(hotelId, log) {
   await Promise.all([
@@ -41,6 +48,18 @@ route('alert-send', ['PUT'], 'hotels/{hotelId}/alert', async ({ request, context
   };
   await merge('hotels', { partitionKey: 'hotel', rowKey: hotel.rowKey, alert: JSON.stringify(alert) });
   await announce(hotel.rowKey, context.log);
+  // Le reste du staff est prévenu même app fermée (l'auteur, lui, le sait déjà).
+  await pushToHotel(
+    hotel.rowKey,
+    null,
+    (l) => ({
+      title: pushText(l).alert,
+      body: [ALERT_NAMES[l]?.[kind] || kind, text ? inLang(l, text, from, tr) : ''].filter(Boolean).join(' · '),
+      url: `/h/${hotel.rowKey}`,
+      tag: 'alert',
+    }),
+    { except: user.sub, log: context.log },
+  );
   return { alert: publicAlert({ alert: JSON.stringify(alert) }) };
 });
 

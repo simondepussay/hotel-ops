@@ -46,7 +46,7 @@ function chime() {
   });
 }
 
-function toast(text, href) {
+export function toast(text, href) {
   document.querySelector('.toast')?.remove();
   const el = document.createElement(href ? 'a' : 'div');
   el.className = 'toast';
