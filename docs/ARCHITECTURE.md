@@ -83,6 +83,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `cleanings` | hotelId | horodatage inversé | une ligne par « chambre faite » : qui, durée, difficulté (pour les statistiques) |
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
+| `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
 | `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
 | `pushsubs` | hotelId | empreinte de l'adresse push | un abonnement push par navigateur du staff : employé, adresse, clés, langue des notifications |
 | `bookings` | `hotelId_AAAA-MM-JJ` | `facilityId_HHMM_place` | une ligne par place réservée : chambre, séjour, début, fin, qui a réservé (client ou staff) |
@@ -122,6 +123,17 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
   - **やり直し** → la chambre revient à « 未清掃 », avec la raison obligatoire (`redoNote`), affichée en rouge jusqu'au ménage suivant. L'employé qui avait fait le ménage reçoit une notification push.
 - Le ménage ne peut pas contrôler (pas de droit `front`) : il voit « 点検を待っています ».
 - Chaque contrôle est dans l'historique de la chambre (`inspect_ok`, `inspect_redo` avec la raison). Remettre la chambre à faire, commencer un ménage ou faire le départ du client efface l'état du contrôle.
+
+## Arrivées prévues (import CSV)
+
+- Pour **coexister avec un PMS** sans l'intégrer : la réception (droit `front`) importe le CSV des arrivées exporté par son PMS ou un tableur (bouton « 到着予定を取り込む » de l'onglet 客室).
+- Colonnes reconnues par leur nom (japonais, anglais ou français) : **部屋 / room**, **到着日 / arrival**, **出発日 / departure**, et en option 人数, 言語, 備考. Dates `2026/12/27`, `2026-12-27`, `2026年12月27日` ou `20261227`. Langue en code (`en`, `zh-Hant`…) ou en nom (英語, 繁體中文, English…). Le fichier peut être en **UTF-8 ou Shift_JIS** (export Excel) : l'app essaie l'UTF-8, puis Shift_JIS. Une ひな形 se télécharge depuis le panneau.
+- **Aperçu avant l'import** (`dryRun`) : nombre d'arrivées, dates, personnes, premières lignes, et les lignes refusées avec la raison (chambre inconnue, date illisible, départ avant l'arrivée, langue inconnue, doublon).
+- Un nouvel import **remplace** les arrivées déjà importées pour les mêmes dates (un nouvel export corrige l'ancien). Les arrivées dont le départ date de plus de 30 jours sont effacées à chaque import.
+- **Aucun nom de client** n'est importé : seulement chambre, dates, nombre de personnes, langue et remarque.
+- Ce que voit le staff : en haut de l'onglet 客室, « 本日 到着 N · M名 / 出発 K » (cliquer filtre les chambres) ; sur les tuiles, « 着 2名 » (rouge si la chambre n'est pas encore faite) et « 発 » ; sur la page chambre, la carte « 本日の予定 ».
+- Au **check-in**, la langue prévue est enregistrée comme langue du client : le chat traduit vers elle dès le début.
+- Routes : `POST hotels/{id}/arrivals/import` (`{ csv, dryRun }`), `GET` et `DELETE hotels/{id}/arrivals`. Le plan du jour est ajouté à chaque chambre dans `GET hotels/{id}` et `GET r/{code}` (champ `plan`).
 
 ## Objets trouvés (忘れ物)
 

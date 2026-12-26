@@ -167,7 +167,7 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -496,6 +496,25 @@ async function seedHotel(H, staffHash) {
   await save('messages', messages);
   await save('hotelinfo', info);
   await save('facilities', facilities);
+
+  // Arrivées prévues (comme un import CSV du PMS) : départs du jour parmi les chambres occupées,
+  // arrivées du jour dans les chambres libres. Sans nom de client.
+  const today = local(NOW).date;
+  const dayAfter = (n) => local(NOW + n * 864e5).date;
+  const NOTES = ['', '', '', '夕食 18:30', '誕生日', '到着 21時ごろ', 'ベビーベッド', '禁煙希望'];
+  const arrivals = [];
+  for (const room of rooms) {
+    const lang = R.chance(0.6) ? R.weighted(GUEST_LANG_WEIGHTS) : '';
+    const base = { partitionKey: H.id, roomId: room.rowKey, roomNumber: room.number, lang, note: R.pick(NOTES), importedAt: iso(NOW - 3 * 3600e3), importedBy: R.pick(front).name };
+    if (room.stayId) {
+      const arrival = local(Date.parse(room.stayStartedAt)).date;
+      const departure = R.chance(0.35) ? today : dayAfter(R.int(1, 3));
+      if (departure > arrival) arrivals.push({ ...base, rowKey: `${arrival}_${room.rowKey}`, arrival, departure, guests: R.int(1, 3), lang: room.guestLang || lang });
+    } else if (R.chance(0.4)) {
+      arrivals.push({ ...base, rowKey: `${today}_${room.rowKey}`, arrival: today, departure: dayAfter(R.int(1, 3)), guests: R.int(1, 4) });
+    }
+  }
+  await save('arrivals', arrivals);
   await save('bookings', bookings);
   await save('hotels', [
     { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },

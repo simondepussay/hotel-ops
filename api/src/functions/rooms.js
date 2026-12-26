@@ -5,6 +5,7 @@ import { requireUser, currentUser, canAccessHotel, requireRight, can } from '../
 import { loadHotel, publicHotel, publicRoom, roomByCode, guestHotel } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { cancelStayBookings } from './bookings.js';
+import { arrivalToday, todayPlans } from './arrivals.js';
 import { pushToHotel, pushText } from '../lib/push.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I
@@ -111,7 +112,8 @@ route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
   const user = await currentUser(request);
   if (canAccessHotel(user, hotel)) {
     const events = (await list('events', room.rowKey, { limit: 50 })).map(publicEvent);
-    return { view: 'staff', role: user.role, job: user.job, hotel: publicHotel(hotel), room: publicRoom(room, user), events };
+    const plan = (await todayPlans(hotel.rowKey))[room.rowKey] || null;
+    return { view: 'staff', role: user.role, job: user.job, hotel: publicHotel(hotel), room: { ...publicRoom(room, user), plan }, events };
   }
   return { view: 'guest', hotel: guestHotel(hotel), room: { number: room.number, occupied: !!room.stayId } };
 });
@@ -214,6 +216,8 @@ route('room-comment', ['POST'], 'r/{code}/comments', async ({ request, params, b
 // Arrivée du client : génère le code séjour à 4 chiffres.
 route('room-checkin', ['POST'], 'r/{code}/checkin', async ({ request, context, params }) => {
   const { user, room } = await staffRoom(request, params.code, 'front');
+  // Arrivée prévue (import CSV) : sa langue est déjà choisie pour l'écran du client.
+  const planned = await arrivalToday(room.partitionKey, room.rowKey);
   const patch = {
     partitionKey: room.partitionKey,
     rowKey: room.rowKey,
@@ -222,7 +226,7 @@ route('room-checkin', ['POST'], 'r/{code}/checkin', async ({ request, context, p
     stayStartedAt: new Date().toISOString(),
     pinFails: 0,
     pinLockedUntil: '',
-    guestLang: '',
+    guestLang: planned?.lang || '',
     chatUnread: 0,
   };
   await merge('rooms', patch);

@@ -1,10 +1,11 @@
 import { app } from '@azure/functions';
 
 export class HttpError extends Error {
-  constructor(status, code) {
+  constructor(status, code, extra) {
     super(code);
     this.status = status;
     this.code = code;
+    this.extra = extra; // détails renvoyés avec l'erreur (ex. colonnes manquantes d'un CSV)
   }
 }
 
@@ -27,7 +28,7 @@ export function route(name, methods, path, handler) {
         if (result?.raw) return result.raw;
         return { status: 200, jsonBody: result ?? { ok: true } };
       } catch (e) {
-        if (e instanceof HttpError) return { status: e.status, jsonBody: { error: e.code } };
+        if (e instanceof HttpError) return { status: e.status, jsonBody: { error: e.code, ...(e.extra || {}) } };
         context.error(e);
         return { status: 500, jsonBody: { error: 'server_error' } };
       }

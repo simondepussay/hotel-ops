@@ -45,6 +45,7 @@ export async function api(path, { method = 'GET', body, guest } = {}) {
     const err = new Error(data.error || 'server_error');
     err.status = res.status;
     err.code = data.error || 'server_error';
+    err.data = data; // détails éventuels (ex. colonnes manquantes)
     throw err;
   }
   return data;

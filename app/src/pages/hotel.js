@@ -13,6 +13,7 @@ import { drawInfo } from './hotel-info.js';
 import { drawBookings } from './hotel-bookings.js';
 import { drawMap } from './hotel-map.js';
 import { drawLost } from './hotel-lost.js';
+import { planBadges, importPanel } from './arrivals.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 
@@ -21,6 +22,7 @@ export async function hotelPage(hotelId) {
   const isDirector = session.user?.role === 'director';
   let data;
   let filter = store('hotelops.filter') || 'all';
+  let importing = false; // panneau d'import CSV des arrivées ouvert
   let tab = new URLSearchParams(location.search).get('tab') || 'rooms';
   let timer = null;
   let conn = null; // connexion temps réel, ouverte après le premier chargement
@@ -285,8 +287,60 @@ export async function hotelPage(hotelId) {
     // Filtre « à contrôler » seulement quand le contrôle est activé (ou qu'il reste des chambres à contrôler).
     const withInspect = data.hotel.inspection || counts.inspect > 0;
     if (filter === 'inspect' && !withInspect) filter = 'all';
-    const rooms = data.rooms.filter((r) => filter === 'all' || (filter === 'inspect' ? r.inspection === 'pending' : r.status === filter));
+    // Arrivées / départs du jour (import CSV) : un résumé cliquable qui filtre les chambres.
+    const arriving = data.rooms.filter((r) => r.plan?.arrive);
+    const departing = data.rooms.filter((r) => r.plan?.depart);
+    const withPlan = arriving.length || departing.length;
+    if ((filter === 'arrive' || filter === 'depart') && !withPlan) filter = 'all';
+    const rooms = data.rooms.filter((r) =>
+      filter === 'all' ? true
+      : filter === 'inspect' ? r.inspection === 'pending'
+      : filter === 'arrive' ? r.plan?.arrive
+      : filter === 'depart' ? r.plan?.depart
+      : r.status === filter,
+    );
+    const setFilter = (f) => {
+      filter = filter === f ? 'all' : f;
+      store('hotelops.filter', filter);
+      drawRooms();
+    };
+    const guests = arriving.reduce((n, r) => n + (r.plan.arrive.guests || 0), 0);
+    const planBar =
+      withPlan || can(data.me, 'front')
+        ? h(
+            'div',
+            { class: 'plan-bar' },
+            withPlan ? h('strong', null, t('planTodayShort')) : null,
+            withPlan
+              ? h(
+                  'button',
+                  { class: 'plan-chip arrive' + (filter === 'arrive' ? ' active' : ''), 'aria-pressed': String(filter === 'arrive'), onClick: () => setFilter('arrive') },
+                  icon('bell', 16),
+                  `${t('planArrivals')} ${arriving.length}${guests ? ` · ${t('planGuests').replace('{n}', guests)}` : ''}`,
+                )
+              : null,
+            withPlan
+              ? h(
+                  'button',
+                  { class: 'plan-chip depart' + (filter === 'depart' ? ' active' : ''), 'aria-pressed': String(filter === 'depart'), onClick: () => setFilter('depart') },
+                  icon('door', 16),
+                  `${t('planDepartures')} ${departing.length}`,
+                )
+              : null,
+            can(data.me, 'front') && !importing
+              ? h('button', { class: 'btn-small btn-neutral plan-import', onClick: () => ((importing = true), drawRooms()) }, icon('plus', 16), t('importButton'))
+              : null,
+          )
+        : null;
     fill(body, 
+      importing
+        ? importPanel(hotelId, async (done) => {
+            importing = false;
+            if (done) data = await api(`hotels/${hotelId}`).catch(() => data);
+            drawRooms();
+          })
+        : null,
+      planBar,
       h(
         'div',
         { class: 'filters' + (withInspect ? ' five' : '') },
@@ -345,6 +399,7 @@ export async function hotelPage(hotelId) {
                 r.inspection === 'ok' ? h('span', { class: 'room-inspect ok' }, icon('check', 16), t('inspected')) : null,
                 r.redoNote ? h('span', { class: 'room-inspect redo' }, icon('undo', 16), t('inspectRedo')) : null,
                 r.occupied ? h('span', { class: 'room-badge' }, icon('user', 16), t('occupied')) : null,
+                planBadges(r.plan, r.status),
                 r.chatUnread ? h('span', { class: 'room-chat-badge', title: t('newMessages') }, icon('chat', 16), String(r.chatUnread)) : null,
                 h('span', { class: 'room-meta' }, ago(r.lastCleanedAt)),
               ),
