@@ -18,12 +18,27 @@ export function publicHotel(h) {
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',
     extension: h.extension || '',
+    alert: publicAlert(h),
   };
 }
 
-// Ce que le client voit de l'hôtel avant et après le code séjour : le nom et de quoi appeler la réception.
+// Annonce d'urgence en cours (voir functions/alerts.js), ou null.
+export function publicAlert(h) {
+  if (!h.alert) return null;
+  try {
+    const a = JSON.parse(h.alert);
+    return { id: a.id, kind: a.kind, text: a.text || '', lang: a.lang || null, tr: a.tr || {}, at: a.at, by: a.by || '' };
+  } catch {
+    return null;
+  }
+}
+
+// Ce que le client voit de l'hôtel avant et après le code séjour : le nom, de quoi appeler la
+// réception, et l'annonce d'urgence en cours.
 export function guestHotel(h) {
-  return { name: h.name, phone: h.phone || '', extension: h.extension || '' };
+  const alert = publicAlert(h);
+  if (alert) delete alert.by; // le nom de l'employé ne regarde pas le client
+  return { name: h.name, phone: h.phone || '', extension: h.extension || '', alert };
 }
 
 // Numéro de la réception : chiffres, espaces, tirets, parenthèses, « + » au début.

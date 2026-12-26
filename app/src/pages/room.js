@@ -1,7 +1,7 @@
 // Page ouverte par le QR de la chambre : vue staff si connecté à cet hôtel, sinon vue client.
 import { h, fill, mount } from '../dom.js';
 import { t, errText, ago, dateTime, lang as staffLang } from '../i18n/staff.js';
-import { gt, guestLang, setGuestLang, GUEST_LANGS, langShort, trIn } from '../i18n/guest.js';
+import { gt, guestLang, setGuestLang, GUEST_LANGS, langShort, trIn, alertTexts } from '../i18n/guest.js';
 import { api, guestToken } from '../api.js';
 import { topBar, loading, formatDuration } from './common.js';
 import { icon } from '../icons.js';
@@ -373,8 +373,46 @@ function guestRoom(code, data) {
   let mapFloor = null; // étage affiché sur l'écran de la carte
   let conn = null;
   let poll = null;
+  // Annonce d'urgence de l'hôtel : affichée en haut de chaque écran, même avant le code séjour.
+  let alert = data.hotel.alert || null;
+  const alertSlot = h('div');
+  let alertPoll = null;
   const seenKey = 'hotelops.chatseen.' + code;
   document.body.classList.add('guest-mode');
+
+  function renderAlert() {
+    if (!alert) return fill(alertSlot, null);
+    const gl = guestLang() || 'en';
+    const x = alertTexts(alert, gl);
+    fill(
+      alertSlot,
+      h(
+        'div',
+        { class: 'g-alert', role: 'alert', lang: gl },
+        icon('warning', 28),
+        h(
+          'div',
+          { class: 'g-alert-main' },
+          h('small', null, x.heading),
+          h('strong', null, x.title),
+          x.body ? h('p', null, x.body) : null,
+          x.extra ? h('p', { class: 'g-alert-extra', lang: x.extraLang }, x.extra) : null,
+        ),
+      ),
+    );
+  }
+
+  // Relit l'annonce (page publique de la chambre). Une nouvelle annonce fait vibrer le téléphone.
+  async function fetchAlert() {
+    try {
+      const next = (await api(`r/${code}`)).hotel?.alert || null;
+      if (next && next.id !== alert?.id) navigator.vibrate?.([300, 120, 300, 120, 300]);
+      alert = next;
+      renderAlert();
+    } catch {
+      /* on réessaiera */
+    }
+  }
 
   function chooseLang(k) {
     setGuestLang(k);
@@ -1212,11 +1250,13 @@ function guestRoom(code, data) {
     clearInterval(poll);
     document.documentElement.lang = guestLang() || 'en';
     const waves = h('div', { class: 'waves', 'aria-hidden': 'true' });
-    if (choosing) return mount(waves, header(), langChooser(), footer());
+    renderAlert();
+    if (choosing) return mount(waves, header(), alertSlot, langChooser(), footer());
     if (!token) {
       return mount(
         waves,
         header(),
+        alertSlot,
         h(
           'section',
           { class: 'g-shell' },
@@ -1229,7 +1269,7 @@ function guestRoom(code, data) {
       );
     }
     const container = h('section', { class: 'g-shell' }, loading());
-    mount(waves, header(), container, footer());
+    mount(waves, header(), alertSlot, container, footer());
     refresh(container);
 
     // Temps réel : réponse du staff, demande traitée, ou départ du client.
@@ -1238,6 +1278,7 @@ function guestRoom(code, data) {
       `r/${code}/live`,
       (ev) => {
         if (ev.type === 'stay_end') return stayEnded();
+        if (ev.type === 'alert' || ev.type === 'connected') fetchAlert();
         if (['connected', 'message', 'request', 'booking'].includes(ev.type)) refresh(container, { quiet: true });
       },
       { guest: token },
@@ -1247,8 +1288,11 @@ function guestRoom(code, data) {
   }
 
   draw();
+  // Sans temps réel (en local, ou avant le code séjour), l'annonce est relue toutes les 20 secondes.
+  alertPoll = setInterval(() => !conn?.connected && fetchAlert(), 20000);
   return () => {
     clearInterval(poll);
+    clearInterval(alertPoll);
     conn?.stop();
     document.body.classList.remove('guest-mode');
     document.documentElement.lang = staffLang;
