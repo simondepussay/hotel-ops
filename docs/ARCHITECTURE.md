@@ -18,7 +18,7 @@ Chaque compte staff a un **métier** (`job`), choisi par le director à la créa
 |---|---|:-:|:-:|:-:|
 | `clean` | changer l'état du ménage, commenter une chambre | ✓ | ✓ | ✓ |
 | `requests` | voir et traiter les demandes des clients | ✓ | ✓ | ✓ |
-| `front` | arrivée / départ, code séjour, chat, réservations, annonces d'urgence | ✓ | | ✓ |
+| `front` | arrivée / départ, code séjour, chat, réservations, annonces d'urgence, contrôle après le ménage | ✓ | | ✓ |
 | `manage` | modifier infos, installations et carte, voir les statistiques | | | ✓ |
 
 - Le director a tous les droits. Créer des chambres, gérer l'équipe et les réglages de l'hôtel restent réservés au director.
@@ -111,6 +111,16 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Contrairement aux infos, ces numéros sont visibles **avant** le code séjour (`GET r/{code}` les renvoie dans `hotel`) : un client qui n'a pas son code doit pouvoir joindre la réception, et ce numéro est public.
 - Le bouton du portable est un lien `tel:` (les séparateurs sont retirés). Le numéro interne est affiché en grand, parce que beaucoup de touristes ont une carte SIM sans appels.
 
+## Contrôle après le ménage (点検)
+
+- Réglage de l'hôtel `inspection`, activé par le director dans « 設定 » (désactivé par défaut : rien ne change pour un hôtel qui ne l'utilise pas).
+- Une chambre marquée « 清掃済 » passe alors en **点検待ち** (`inspection: 'pending'`) : tuile en pointillés, filtre « 点検待ち » dans l'onglet 客室.
+- La réception, le responsable ou le director (droit `front`) la contrôle sur la page de la chambre (`POST r/{code}/inspect`) :
+  - **点検OK** → `inspection: 'ok'` (« 点検済 ») ;
+  - **やり直し** → la chambre revient à « 未清掃 », avec la raison obligatoire (`redoNote`), affichée en rouge jusqu'au ménage suivant. L'employé qui avait fait le ménage reçoit une notification push.
+- Le ménage ne peut pas contrôler (pas de droit `front`) : il voit « 点検を待っています ».
+- Chaque contrôle est dans l'historique de la chambre (`inspect_ok`, `inspect_redo` avec la raison). Remettre la chambre à faire, commencer un ménage ou faire le départ du client efface l'état du contrôle.
+
 ## Annonces d'urgence
 
 - La réception (droit `front`) envoie une annonce à **tous les clients de l'hôtel** : séisme, incendie, évacuation, coupure d'électricité ou d'eau, ou « autre ». Bouton en haut de l'onglet « 客室 », puis confirmation.
@@ -164,7 +174,8 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Envoyées quand l'employé n'a pas l'app à l'écran (`public/sw.js` n'affiche rien si une page est visible : l'app a déjà son son et son bandeau) :
   - nouvelle demande → droit `requests` ;
   - message d'un client → droit `front` (le ménage ne voit pas le chat) ;
-  - annonce d'urgence → tout le staff, sauf l'employé qui l'a envoyée.
+  - annonce d'urgence → tout le staff, sauf l'employé qui l'a envoyée ;
+  - contrôle « やり直し » → seulement l'employé qui avait fait le ménage.
 - Le titre est dans la langue choisie par l'employé dans l'app ; le texte du client y est traduit quand la traduction existe. Une notification par chambre et par sorte (`tag`) : le dernier message remplace le précédent au lieu de s'empiler.
 - Appui sur la notification → page de la chambre (ou de l'hôtel pour une annonce).
 - **Activation** : la cloche de la barre du haut (même bouton que le son dans l'app). Le navigateur ne demande la permission qu'après un appui. L'abonnement est ensuite réenregistré à chaque ouverture d'une page de l'hôtel (`POST hotels/{id}/push`), avec la langue actuelle ; couper la cloche le supprime (`POST hotels/{id}/push/remove`).

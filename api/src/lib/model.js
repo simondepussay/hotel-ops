@@ -15,6 +15,7 @@ export function publicHotel(h) {
     id: h.rowKey,
     name: h.name,
     timingMode: !!h.timingMode,
+    inspection: !!h.inspection,
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',
     extension: h.extension || '',
@@ -53,6 +54,8 @@ export function cleanExtension(v) {
 }
 
 // Statuts possibles d'une chambre : todo (à faire), cleaning (en cours), done (faite).
+// `inspection` : '' (pas de contrôle), 'pending' (faite, à contrôler) ou 'ok' (contrôlée).
+// `redoNote` : raison d'un contrôle « à refaire », montrée jusqu'au ménage suivant.
 // Avec `user` : le code séjour n'est envoyé qu'à ceux qui ont le droit « front » (arrivée / départ).
 export function publicRoom(r, user) {
   return {
@@ -61,6 +64,8 @@ export function publicRoom(r, user) {
     floor: r.floor ?? null,
     code: r.code,
     status: r.status || 'todo',
+    inspection: r.status === 'done' ? r.inspection || '' : '',
+    redoNote: r.status !== 'done' ? r.redoNote || '' : '',
     lastCleanedAt: r.lastCleanedAt || null,
     lastCleanedBy: r.lastCleanedBy || null,
     cleaningStartedAt: r.cleaningStartedAt || null,

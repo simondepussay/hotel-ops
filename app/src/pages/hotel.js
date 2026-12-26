@@ -252,8 +252,8 @@ export async function hotelPage(hotelId) {
               {
                 href: `/r/${r.code}`,
                 'data-link': true,
-                class: `map-cell room status-${r.status}` + (shown.has(r.id) ? '' : ' dim'),
-                'aria-label': `${t('room')} ${r.number} · ${t(r.status)}${r.occupied ? ' · ' + t('occupied') : ''}`,
+                class: `map-cell room status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (shown.has(r.id) ? '' : ' dim'),
+                'aria-label': `${t('room')} ${r.number} · ${t(r.status)}${r.inspection === 'pending' ? ' · ' + t('inspectPending') : ''}${r.occupied ? ' · ' + t('occupied') : ''}`,
               },
               h('strong', null, r.number),
               r.occupied ? icon('user', 12) : null,
@@ -269,14 +269,20 @@ export async function hotelPage(hotelId) {
   }
 
   function drawRooms() {
-    const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0 };
-    data.rooms.forEach((r) => counts[r.status]++);
-    const rooms = data.rooms.filter((r) => filter === 'all' || r.status === filter);
+    const counts = { all: data.rooms.length, todo: 0, cleaning: 0, done: 0, inspect: 0 };
+    data.rooms.forEach((r) => {
+      counts[r.status]++;
+      if (r.inspection === 'pending') counts.inspect++;
+    });
+    // Filtre « à contrôler » seulement quand le contrôle est activé (ou qu'il reste des chambres à contrôler).
+    const withInspect = data.hotel.inspection || counts.inspect > 0;
+    if (filter === 'inspect' && !withInspect) filter = 'all';
+    const rooms = data.rooms.filter((r) => filter === 'all' || (filter === 'inspect' ? r.inspection === 'pending' : r.status === filter));
     fill(body, 
       h(
         'div',
-        { class: 'filters' },
-        ['all', 'todo', 'cleaning', 'done'].map((f) =>
+        { class: 'filters' + (withInspect ? ' five' : '') },
+        ['all', 'todo', 'cleaning', 'done', ...(withInspect ? ['inspect'] : [])].map((f) =>
           h(
             'button',
             {
@@ -287,7 +293,7 @@ export async function hotelPage(hotelId) {
                 drawRooms();
               },
             },
-            `${t(f)} (${counts[f]})`,
+            `${f === 'inspect' ? t('inspectPending') : t(f)} (${counts[f]})`,
           ),
         ),
       ),
@@ -324,9 +330,12 @@ export async function hotelPage(hotelId) {
             const grid = h('div', { class: 'room-grid', hidden: many && !open }, list.map((r) =>
               h(
                 'a',
-                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` },
+                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') },
                 h('span', { class: 'room-number' }, r.number),
                 h('span', { class: 'room-state' }, icon(r.status, 20), t(r.status)),
+                r.inspection === 'pending' ? h('span', { class: 'room-inspect' }, icon('clock', 16), t('inspectPending')) : null,
+                r.inspection === 'ok' ? h('span', { class: 'room-inspect ok' }, icon('check', 16), t('inspected')) : null,
+                r.redoNote ? h('span', { class: 'room-inspect redo' }, icon('undo', 16), t('inspectRedo')) : null,
                 r.occupied ? h('span', { class: 'room-badge' }, icon('user', 16), t('occupied')) : null,
                 r.chatUnread ? h('span', { class: 'room-chat-badge', title: t('newMessages') }, icon('chat', 16), String(r.chatUnread)) : null,
                 h('span', { class: 'room-meta' }, ago(r.lastCleanedAt)),
@@ -761,6 +770,27 @@ export async function hotelPage(hotelId) {
       ),
     );
 
+    // Contrôle après le ménage : une chambre faite attend la validation de la réception ou du responsable.
+    const inspection = h(
+      'div',
+      { class: 'card stack' },
+      h('h2', null, t('inspectionMode')),
+      h('p', null, t('inspectionHelp')),
+      h(
+        'button',
+        {
+          class: 'btn-big ' + (data.hotel.inspection ? 'btn-success' : 'btn-neutral'),
+          onClick: async () => {
+            const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { inspection: !data.hotel.inspection } });
+            data.hotel = hotel;
+            drawSettings();
+          },
+        },
+        icon('check'),
+        data.hotel.inspection ? t('on') : t('off'),
+      ),
+    );
+
     // Téléphone de la réception : le client voit un bouton d'appel et le numéro interne.
     const phoneErr = errorBox();
     const phoneOk = h('p', { class: 'ok', hidden: true }, t('saved'));
@@ -795,6 +825,7 @@ export async function hotelPage(hotelId) {
       h('a', { href: `/h/${hotelId}/qr`, 'data-link': true, class: 'btn-big btn-tile' }, icon('printer'), t('printQr')),
       phoneForm,
       timing,
+      inspection,
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(

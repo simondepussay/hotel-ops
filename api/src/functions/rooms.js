@@ -5,6 +5,7 @@ import { requireUser, currentUser, canAccessHotel, requireRight, can } from '../
 import { loadHotel, publicHotel, publicRoom, roomByCode, guestHotel } from '../lib/model.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { cancelStayBookings } from './bookings.js';
+import { pushToHotel, pushText } from '../lib/push.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans 0/O ni 1/I
 const STATUSES = ['todo', 'cleaning', 'done'];
@@ -124,12 +125,13 @@ async function staffRoom(request, code, right) {
 }
 
 // Changement de statut. En mode chronométré : « cleaning » démarre le chrono, « done » l'arrête.
+// Avec le point de contrôle (réglage « inspection » de l'hôtel), une chambre faite attend le contrôle.
 route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, params, body }) => {
   const { user, room, hotel } = await staffRoom(request, params.code, 'clean');
   const status = need(body.status);
   if (!STATUSES.includes(status)) throw new HttpError(400, 'bad_status');
   const now = new Date();
-  const patch = { partitionKey: room.partitionKey, rowKey: room.rowKey, status };
+  const patch = { partitionKey: room.partitionKey, rowKey: room.rowKey, status, inspection: '' };
 
   if (status === 'cleaning') {
     patch.cleaningStartedAt = now.toISOString();
@@ -143,6 +145,9 @@ route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, par
     }
     patch.lastCleanedAt = now.toISOString();
     patch.lastCleanedBy = user.name || user.sub;
+    patch.lastCleanedById = user.sub;
+    patch.inspection = hotel.inspection ? 'pending' : '';
+    patch.redoNote = ''; // la raison d'une « à refaire » précédente ne sert plus
     patch.cleaningStartedAt = '';
     patch.cleaningBy = '';
     await addEvent(room, user, { kind: 'cleaning_done', durationSec, difficulty });
@@ -166,6 +171,36 @@ route('room-status', ['POST'], 'r/{code}/status', async ({ request, context, par
   await merge('rooms', patch);
   await publish(hotelGroup(hotel.rowKey), { type: 'room', roomId: room.rowKey }, context.log);
   return { room: publicRoom({ ...room, ...patch }, user), timingMode: !!hotel.timingMode };
+});
+
+// Point de contrôle après le ménage (réception, responsable, director) :
+// « ok » valide la chambre ; « redo » la remet à faire, avec la raison, et prévient l'employé du ménage.
+route('room-inspect', ['POST'], 'r/{code}/inspect', async ({ request, context, params, body }) => {
+  const { user, room, hotel } = await staffRoom(request, params.code, 'front');
+  const result = need(body.result);
+  if (!['ok', 'redo'].includes(result)) throw new HttpError(400, 'bad_request');
+  if (room.status !== 'done' || room.inspection !== 'pending') throw new HttpError(409, 'not_pending');
+  const text = str(body.text, 500);
+  const patch = { partitionKey: room.partitionKey, rowKey: room.rowKey };
+  if (result === 'ok') {
+    patch.inspection = 'ok';
+    await addEvent(room, user, { kind: 'inspect_ok', ...(text ? { text } : {}) });
+  } else {
+    if (!text) throw new HttpError(400, 'redo_reason_needed');
+    Object.assign(patch, { status: 'todo', inspection: '', redoNote: text });
+    await addEvent(room, user, { kind: 'inspect_redo', text });
+  }
+  await merge('rooms', patch);
+  await publish(hotelGroup(hotel.rowKey), { type: 'room', roomId: room.rowKey }, context.log);
+  if (result === 'redo' && room.lastCleanedById) {
+    await pushToHotel(
+      hotel.rowKey,
+      'clean',
+      (l) => ({ title: `${pushText(l).room(room.number)} · ${pushText(l).redo}`, body: text, url: `/r/${String(params.code).toUpperCase()}`, tag: `redo-${room.rowKey}` }),
+      { only: room.lastCleanedById, log: context.log },
+    );
+  }
+  return { room: publicRoom({ ...room, ...patch }, user) };
 });
 
 route('room-comment', ['POST'], 'r/{code}/comments', async ({ request, params, body }) => {
@@ -206,6 +241,7 @@ route('room-checkout', ['POST'], 'r/{code}/checkout', async ({ request, context,
     stayPin: '',
     stayStartedAt: '',
     status: 'todo',
+    inspection: '',
     guestLang: '',
     chatUnread: 0,
   };

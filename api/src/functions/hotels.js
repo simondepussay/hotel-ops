@@ -53,6 +53,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   const patch = { partitionKey: 'hotel', rowKey: hotel.rowKey };
   if (body.name !== undefined) patch.name = str(body.name, 80);
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
+  if (body.inspection !== undefined) patch.inspection = !!body.inspection;
   // Un champ vide efface le numéro ; un numéro mal formé est refusé plutôt qu'enregistré en silence.
   if (body.phone !== undefined) {
     patch.phone = cleanPhone(body.phone);
