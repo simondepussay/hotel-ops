@@ -106,7 +106,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 ## Infos de l'hôtel
 
 - Le director écrit des infos pour les clients (petit-déjeuner, Wi-Fi, bain, départ…), en partant de 9 modèles qui remplissent l'icône et le titre. Il peut les modifier, les supprimer et changer leur ordre (40 au maximum). Le staff les lit seulement.
-- Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 8 langues client (dont le chinois simplifié et le traditionnel). Une modification ne relance la traduction que si le titre ou le texte change.
+- Comme le chat, chaque info est traduite **une seule fois, à l'enregistrement**, dans les 11 langues client (dont le chinois simplifié et le traditionnel). Une modification ne relance la traduction que si le titre ou le texte change.
 - Les « codes » ne sont pas traduits : un mot qui mélange chiffres et lettres ou signes (`abc12345`, `15:00`), ou tout en majuscules (`HOTEL-GUEST`), est protégé par la balise de dictionnaire de Translator. Sans ça, un nom de réseau Wi-Fi pouvait être modifié. Un nombre seul n'est pas protégé : sinon « 45分 » perdait son unité.
 - Le client ne voit les infos qu'**après avoir tapé son code séjour** (le mot de passe Wi-Fi n'est pas public). Il les lit dans sa langue, avec un bouton « original ».
 
@@ -137,7 +137,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 - Réglage de l'hôtel `survey`, activé par le director dans « 設定 » (désactivé par défaut ; activé dans la démo).
 - Le client répond **pendant son séjour** (`GET/PUT r/{code}/survey`, jeton client), puisque le départ coupe son accès. Une carte « ご滞在のご感想 » est sur l'accueil ; **le jour du départ** (d'après l'import des arrivées), elle passe en haut et en évidence tant qu'il n'a pas répondu.
-- 3 questions en étoiles : séjour (obligatoire), propreté, accueil, plus un commentaire libre (500 caractères). Questions écrites à l'avance dans les 8 langues ; seul le commentaire est traduit (japonais, anglais, français), et seulement s'il change.
+- 3 questions en étoiles : séjour (obligatoire), propreté, accueil, plus un commentaire libre (500 caractères). Questions écrites à l'avance dans les 11 langues ; seul le commentaire est traduit (japonais, anglais, français), et seulement s'il change.
 - **Une réponse par séjour** (clé = `stayId`) : le client peut la corriger jusqu'au départ. Les réponses restent après le départ, sans nom de client.
 - Une note « séjour » de 2 ou moins envoie une notification push au responsable et au director (droit `manage`), une fois par séjour ; elle ouvre directement les résultats (`?tab=stats&stats=survey`).
 - Résultats dans 統計 → **アンケート** (droit `manage`, `GET hotels/{id}/surveys?days=`) : nombre de réponses, moyennes des 3 notes, répartition des étoiles, langues, et les commentaires traduits (avec l'original). Export CSV (`surveys-export`). Le responsable peut supprimer une réponse (commentaire déplacé ou donnée personnelle).
@@ -145,10 +145,17 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 ## Affluence (大浴場, sauna…)
 
 - Les concurrents utilisent des caméras ; ici le staff déclare l'état d'un bouton en passant : **空き / やや混雑 / 混雑 / 休止中**.
-- Lieux prédéfinis (`api/src/lib/crowd.js`) : 大浴場, 大浴場（男湯）, 大浴場（女湯）, 露天風呂, サウナ, ランドリー, 朝食会場. Leurs noms sont écrits à la main dans les 8 langues (pas de traduction automatique). Le director choisit ceux de son hôtel dans « 設定 » (`PATCH hotels/{id}` avec `crowdPlaces`).
+- Lieux prédéfinis (`api/src/lib/crowd.js`) : 大浴場, 大浴場（男湯）, 大浴場（女湯）, 露天風呂, サウナ, ランドリー, 朝食会場. Leurs noms sont écrits à la main dans les 11 langues (pas de traduction automatique). Le director choisit ceux de son hôtel dans « 設定 » (`PATCH hotels/{id}` avec `crowdPlaces`).
 - Rangé sur l'hôtel (`crowd`, JSON : lieu, état, heure, auteur). Tout le staff (droit `clean`) le change depuis le panneau repliable « 混雑状況 » de l'onglet 客室 (`PUT hotels/{id}/crowd/{lieu}`).
 - Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
 - Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
+
+## Langues des clients
+
+- 11 langues : japonais, anglais, chinois simplifié (`zh`) et traditionnel (`zh-Hant`), coréen, français, espagnol, allemand, **thaï (`th`), vietnamien (`vi`), indonésien (`id`)** — les trois dernières pour les clients d'Asie du Sud-Est, en forte hausse. Liste dans `api/src/functions/guest.js` (`GUEST_LANGS`) et `app/src/i18n/guest.js`.
+- Textes de l'interface, consignes d'urgence, enquête et affluence : écrits à la main dans chaque langue.
+- Les textes déjà traduits avant l'ajout d'une langue (infos, lieux, carte) restent dans leur langue d'origine pour cette langue jusqu'à leur prochain enregistrement.
+- **Heures protégées** : dans toute traduction, une heure (« 6:30 ») est transmise telle quelle à Translator (`protectTimes`, lib/translate.js). Sans ça, Translator a rendu « 6:30〜10:00 » par « 18:30 ถึง 10:00 » en thaï.
 
 ## Dictionnaire de noms propres (traduction)
 
@@ -210,7 +217,7 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 ## Annonces d'urgence
 
 - La réception (droit `front`) envoie une annonce à **tous les clients de l'hôtel** : séisme, incendie, évacuation, coupure d'électricité ou d'eau, ou « autre ». Bouton en haut de l'onglet « 客室 », puis confirmation.
-- Le **titre et la consigne type** de chaque sorte sont écrits à l'avance dans les 8 langues (`alertT_*`, `alertB_*` dans `app/src/i18n/guest.js`). L'annonce reste donc lisible même si Translator ne répond pas. Seul le message ajouté par le staff (point de rassemblement, durée…) est traduit, une fois, à l'envoi. Pour « autre », ce message est obligatoire (`alert_text_needed`).
+- Le **titre et la consigne type** de chaque sorte sont écrits à l'avance dans les 11 langues (`alertT_*`, `alertB_*` dans `app/src/i18n/guest.js`). L'annonce reste donc lisible même si Translator ne répond pas. Seul le message ajouté par le staff (point de rassemblement, durée…) est traduit, une fois, à l'envoi. Pour « autre », ce message est obligatoire (`alert_text_needed`).
 - **Une seule annonce à la fois**, rangée sur l'hôtel (champ `alert`, JSON). `PUT hotels/{id}/alert` la crée ou la remplace, `DELETE hotels/{id}/alert` la termine. Le ménage voit l'annonce, mais ne peut ni l'envoyer ni la terminer.
 - Le client la voit **en haut de chaque écran, même avant le code séjour** (`GET r/{code}` la renvoie dans `hotel.alert`, sans le nom de l'employé) : en cas d'incendie, un client sans code doit être prévenu aussi. Une nouvelle annonce fait vibrer le téléphone.
 - Le staff voit un bandeau rouge sur tous les onglets tant qu'elle est en cours, avec « 終了する ».
