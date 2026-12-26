@@ -100,6 +100,14 @@ const ASAKUSA = {
       { name: '東京スカイツリー', minutes: 20, text: '夕方の展望デッキは予約をおすすめします。', en: ['Tokyo Skytree', 'Book the observation deck in advance for sunset.'] },
     ]],
   ],
+  // Catalogue « sur la note » (room service, boutique) : prix en yens TTC, anglais écrit à la main.
+  products: [
+    { icon: 'bottle', name: '生ビール（中）', text: 'お部屋までお持ちします。', price: 700, en: ['Draft beer (medium)', 'Brought to your room.'] },
+    { icon: 'cup', name: 'ほうじ茶ラテ', text: '温かい・冷たいをお選びください。', price: 500, en: ['Hojicha latte', 'Hot or iced, your choice.'] },
+    { icon: 'utensils', name: '人形焼（5個入り）', text: '仲見世の老舗の人形焼です。', price: 600, en: ['Ningyo-yaki (5 pcs)', 'From a long-established shop on Nakamise.'] },
+    { icon: 'shop', name: '手ぬぐい（桜柄）', text: 'おみやげに人気です。', price: 1200, en: ['Tenugui towel (cherry blossom)', 'A popular souvenir.'] },
+    { icon: 'sparkle', name: 'ズボンプレッサー貸出', text: '1泊につき。', price: 300, en: ['Trouser press rental', 'Per night.'] },
+  ],
   facilities: [
     { icon: 'sparkle', name: '着物レンタル体験', text: 'スタッフが着付けをします。着物で浅草散策へどうぞ。', en: ['Kimono rental', 'Our staff will dress you. Enjoy a walk around Asakusa in kimono.'], from: '10:00', to: '16:00', slotMin: 120, capacity: 4 },
     { icon: 'clock', name: 'フィットネスルーム', text: '2 階。ランニングマシン 2 台とダンベルがあります。', en: ['Fitness room', '2nd floor. Two treadmills and dumbbells.'], from: '06:00', to: '22:00', slotMin: 60, capacity: 3 },
@@ -182,6 +190,13 @@ const TSUKIMIAN = {
       { name: '温泉神社', minutes: 12, text: '石段の上から温泉街を見渡せます。', en: ['Onsen Shrine', 'View over the onsen town from the top of the stone steps.'] },
     ]],
   ],
+  products: [
+    { icon: 'bottle', name: '地ビール', text: '箱根の地ビールです。', price: 800, en: ['Local craft beer', 'Craft beer from Hakone.'] },
+    { icon: 'cup', name: '日本酒（一合）', text: '冷酒・熱燗をお選びください。', price: 900, en: ['Sake (180 ml)', 'Chilled or warm, your choice.'] },
+    { icon: 'utensils', name: '温泉まんじゅう（6個）', text: '宿の売店で人気の品です。', price: 900, en: ['Onsen manju (6 pcs)', 'A favourite from our shop.'] },
+    { icon: 'bath', name: '入浴剤セット', text: '温泉の香りをご自宅で。', price: 1100, en: ['Bath salts set', 'Take the onsen scent home.'] },
+    { icon: 'star', name: '販売用の浴衣', text: '館内でお使いの浴衣をお買い求めいただけます。サイズはフロントにお伝えください。', price: 4500, en: ['Yukata (to buy)', 'Buy the yukata you wear at the inn. Tell the front desk your size.'] },
+  ],
   facilities: [
     { icon: 'bath', name: '貸切風呂「月」', text: '檜の内風呂です。ご家族やお二人で 45 分間ご利用いただけます。', en: ['Private bath "Tsuki"', 'Indoor hinoki-wood bath, for families or couples, 45 minutes.'], from: '15:00', to: '23:00', slotMin: 45, capacity: 1 },
     { icon: 'bath', name: '貸切風呂「花」', text: '岩造りの露天風呂です。45 分間の貸切です。', en: ['Private bath "Hana"', 'Open-air rock bath, private for 45 minutes.'], from: '15:00', to: '23:00', slotMin: 45, capacity: 1 },
@@ -258,6 +273,12 @@ const KOMOREBI = {
       { name: '二年坂・三年坂', minutes: 8, text: '石畳の坂道。お店は10時ごろから開きます。', en: ['Ninenzaka & Sannenzaka', 'Stone-paved slopes. Shops open around 10 am.'] },
       { name: '清水寺', minutes: 15, text: '6時から参拝できます。朝の舞台は空いています。', en: ['Kiyomizu-dera', 'Opens at 6 am; the stage is quiet in the morning.'] },
     ]],
+  ],
+  products: [
+    { icon: 'cup', name: '抹茶ラテ', text: '宇治抹茶を使っています。', price: 550, en: ['Matcha latte', 'Made with Uji matcha.'] },
+    { icon: 'bottle', name: 'クラフトビール（京都）', text: '冷蔵庫にお入れします。', price: 750, en: ['Kyoto craft beer', 'We put it in your fridge.'] },
+    { icon: 'utensils', name: '八ツ橋（10枚）', text: '京都の定番おみやげです。', price: 650, en: ['Yatsuhashi (10 pcs)', 'Classic Kyoto souvenir.'] },
+    { icon: 'sparkle', name: '洗濯洗剤（1回分）', text: 'コインランドリー用です。', price: 100, en: ['Laundry detergent (1 load)', 'For the coin laundry.'] },
   ],
   facilities: [
     { icon: 'cup', name: '茶道体験', text: '町家の和室で、お抹茶と和菓子をどうぞ。', en: ['Tea ceremony', 'Matcha and Japanese sweets in a tatami room of the townhouse.'], from: '10:00', to: '16:00', slotMin: 60, capacity: 6 },

@@ -8,7 +8,7 @@ import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel } from '../lib/model.js';
 
 const TIME_ZONE = 'Asia/Tokyo';
-const KINDS = ['towels', 'cleaning', 'amenities', 'problem', 'other'];
+const KINDS = ['towels', 'cleaning', 'amenities', 'problem', 'order', 'other'];
 // Une demande traitée plus de 24 h après veut dire qu'on a oublié de la marquer : hors moyennes.
 const MAX_RESPONSE_SEC = 24 * 3600;
 
@@ -80,11 +80,22 @@ route('hotel-requests-stats', ['GET'], 'hotels/{hotelId}/requests-stats', async 
     byLang,
     byRoom,
     byDay,
+    // Commandes du catalogue (« ajoutées à la note ») de la période, annulées exclues.
+    orders: (() => {
+      const xs = items.filter((r) => r.kind === 'order' && r.status !== 'cancelled');
+      const top = new Map();
+      for (const r of xs) for (const i of JSON.parse(r.items || '[]')) top.set(i.name, (top.get(i.name) || 0) + i.qty);
+      return {
+        count: xs.length,
+        total: xs.reduce((n, r) => n + (r.total || 0), 0),
+        top: [...top].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty).slice(0, 5),
+      };
+    })(),
   };
 });
 
 // Export CSV de la période (une ligne par demande), avec BOM UTF-8 pour qu'Excel lise le japonais.
-const KIND_JA = { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', other: 'メッセージ' };
+const KIND_JA = { towels: 'タオル', cleaning: '清掃', amenities: 'アメニティ', problem: '不具合', order: 'ご注文', other: 'メッセージ' };
 const cell = (v) => {
   const s = String(v ?? '');
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -93,7 +104,7 @@ const localDateTime = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE', { ti
 
 route('hotel-requests-export', ['GET'], 'hotels/{hotelId}/requests-export', async ({ request, params }) => {
   const { days, items } = await load(request, params);
-  const head = ['日時', 'お部屋', '種類', '内容（原文）', '内容（日本語）', '言語', '状態', '完了日時', '対応者', '対応時間（分）'];
+  const head = ['日時', 'お部屋', '種類', '内容（原文）', '内容（日本語）', '言語', '状態', '完了日時', '対応者', '対応時間（分）', '注文内容', '金額（円）'];
   const rows = [...items].reverse().map((r) => {
     const tr = r.tr ? JSON.parse(r.tr) : {};
     const sec = responseSec(r);
@@ -104,10 +115,12 @@ route('hotel-requests-export', ['GET'], 'hotels/{hotelId}/requests-export', asyn
       r.text,
       r.lang === 'ja' ? r.text : tr.ja || '',
       r.lang || '',
-      r.status === 'done' ? '完了' : '対応中',
+      r.status === 'done' ? '完了' : r.status === 'cancelled' ? '取消' : '対応中',
       localDateTime(r.doneAt),
       r.doneBy || '',
       sec == null ? '' : Math.round(sec / 60),
+      r.items ? JSON.parse(r.items).map((i) => `${i.name}×${i.qty}`).join(' / ') : '',
+      r.kind === 'order' && r.status !== 'cancelled' ? r.total ?? '' : '',
     ];
   });
   const csv = '﻿' + [head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';

@@ -167,7 +167,7 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs', 'products']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -190,10 +190,10 @@ let cacheChanged = false;
 const COMPLETE = 5; // au moins 5 des 6 langues hors japonais (une traduction ratée ne va pas dans le cache)
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function cachedInfo(title, text) {
+async function cachedInfo(title, text, glossary) {
   const key = `${title}\n---\n${text}`;
   if (!cache.info[key] && translationEnabled()) {
-    const { tr } = await translateInfo(title, text, console.warn);
+    const { tr } = await translateInfo(title, text, console.warn, glossary);
     delete tr.ja;
     if (Object.keys(tr).length >= COMPLETE) {
       cache.info[key] = tr;
@@ -385,8 +385,41 @@ async function seedHotel(H, staffHash) {
     const start = Date.parse(room.stayStartedAt);
     addRequest(room, R.pick(REQUESTS), R.int(start, Math.max(start, DAYTIME - 5 * MIN)), false);
   }
+  // Commandes du catalogue (« sur la note ») : un peu chaque soir, pour les ventes du tableau de bord.
+  const productIds = (H.products || []).map((p, i) => ({ ...p, id: `pdemo-${H.slug}-${i + 1}` }));
+  const addOrder = (room, ts, open, picks) => {
+    const items = picks.map(([p, qty]) => ({ id: p.id, name: p.name, price: p.price, qty }));
+    requests.push({
+      partitionKey: H.id,
+      rowKey: recentKey(ts, R.salt()),
+      roomId: room.rowKey,
+      roomNumber: room.number,
+      stayId: room.stayId,
+      kind: 'order',
+      items: JSON.stringify(items),
+      total: items.reduce((n, i) => n + i.price * i.qty, 0),
+      text: '',
+      lang: room.guestLang || 'ja',
+      tr: '{}',
+      status: open ? 'open' : 'done',
+      at: iso(ts),
+      doneBy: open ? '' : R.pick(staff).name,
+      doneAt: open ? '' : iso(Math.min(ts + R.int(5, 25) * MIN, NOW)),
+    });
+  };
+  if (productIds.length) {
+    for (let d = 45; d >= 1; d--) {
+      for (let i = 0, n = R.int(0, 3); i < n; i++) {
+        const picks = [[R.pick(productIds), R.int(1, 3)]];
+        if (R.chance(0.3)) picks.push([R.pick(productIds), 1]);
+        addOrder({ ...R.pick(rooms), stayId: '' }, jst(d, R.pick([17, 18, 19, 20, 21, 22]), R.int(0, 59)), false, picks);
+      }
+    }
+  }
   requests.sort((a, b) => b.at.localeCompare(a.at));
   requests.slice(0, 3).forEach((r) => Object.assign(r, { status: 'open', doneBy: '' }));
+  // Chambre vitrine : une commande déjà livrée (note de la chambre non vide).
+  if (productIds.length) addOrder(showRoom, Math.max(Date.parse(showRoom.stayStartedAt) + 90 * MIN, DAYTIME - 18 * 60 * MIN), false, [[productIds[0], 2], [productIds[2], 1]]);
   addRequest(showRoom, REQUESTS[1], Math.max(Date.parse(showRoom.stayStartedAt) + 40 * MIN, DAYTIME - 20 * 60 * MIN), false);
   addRequest(showRoom, REQUESTS[0], DAYTIME - 12 * MIN, true);
 
@@ -458,6 +491,13 @@ async function seedHotel(H, staffHash) {
       order: i + 1,
       updatedAt: iso(NOW),
     });
+  }
+  // Catalogue : mêmes traductions en cache que les infos, anglais écrit à la main.
+  const products = [];
+  for (const [i, p] of productIds.entries()) {
+    const tr = await cachedInfo(p.name, p.text, H.glossary); // noms propres de l'hôtel, comme dans l'app
+    tr.en = { title: p.en[0], text: p.en[1] };
+    products.push({ partitionKey: H.id, rowKey: p.id, icon: p.icon, name: p.name, text: p.text, price: p.price, active: true, lang: 'ja', tr: JSON.stringify(tr), order: i + 1 });
   }
   const bookings = [];
   const now = local(NOW);
@@ -549,6 +589,7 @@ async function seedHotel(H, staffHash) {
   await save('messages', messages);
   await save('hotelinfo', info);
   await save('facilities', facilities);
+  await save('products', products);
 
   // Arrivées prévues (comme un import CSV du PMS) : départs du jour parmi les chambres occupées,
   // arrivées du jour dans les chambres libres. Sans nom de client.

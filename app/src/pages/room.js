@@ -16,6 +16,7 @@ import { store } from '../dom.js';
 import { planCard } from './arrivals.js';
 import { fillGuestCrowd } from './crowd.js';
 import { photoPicker, loadPhoto, thumb } from '../photos.js';
+import { shopView, orderLines, yen } from './shop.js';
 
 export async function roomPage(code) {
   mount(loading());
@@ -43,6 +44,31 @@ function staffRoom(code, data) {
   let guestLangCode = room.guestLang;
   const threadBox = h('div', { class: 'chat-scroll' });
   const langLabel = h('small', { class: 'with-icon' });
+
+  // Note du séjour (commandes du catalogue), à encaisser au départ.
+  const billBox = h('div', { class: 'bill-box' });
+  let bill = { orders: [], total: 0 };
+  async function loadBill() {
+    if (!room.occupied || !front) return fill(billBox, null);
+    try {
+      bill = await api(`r/${code}/bill`);
+    } catch {
+      return;
+    }
+    fill(
+      billBox,
+      bill.orders.length
+        ? h(
+            'div',
+            { class: 'bill' },
+            h('p', { class: 'with-icon' }, icon('shop', 20), h('strong', null, t('bill'))),
+            bill.orders.map((o) => orderLines(o.items, 'order-lines')),
+            h('p', { class: 'bill-total' }, h('span', null, t('billTotal')), h('strong', null, yen(bill.total))),
+            h('small', { class: 'muted' }, t('billHelp')),
+          )
+        : null,
+    );
+  }
 
   async function loadChat() {
     if (!room.occupied || !front) return;
@@ -121,6 +147,7 @@ function staffRoom(code, data) {
     if (!room.occupied) messages = null;
     draw();
     if (room.occupied && !wasOccupied) loadChat();
+    loadBill();
   }
 
   async function setStatus(status, difficulty) {
@@ -248,12 +275,15 @@ function staffRoom(code, data) {
         { class: 'card stack' },
         h('p', { class: 'with-icon' }, icon('key', 20), t('stayPin')),
         h('p', { class: 'pin' }, room.stayPin),
+        billBox,
         h(
           'button',
           {
             class: 'btn-big btn-neutral',
             onClick: async () => {
-              if (!confirm(t('confirmCheckout'))) return;
+              // Une note non vide est rappelée avant le départ : c'est le moment de l'encaisser.
+              const msg = bill.total ? `${t('billBeforeCheckout').replace('{n}', yen(bill.total))}\n\n${t('confirmCheckout')}` : t('confirmCheckout');
+              if (!confirm(msg)) return;
               await api(`r/${code}/checkout`, { method: 'POST' });
               reload();
             },
@@ -393,6 +423,7 @@ function staffRoom(code, data) {
   draw();
   if (messages) renderThread();
   loadChat();
+  loadBill();
 
   // Temps réel : un nouveau message de cette chambre recharge le fil.
   setPushHotel(hotel.id, alertsEnabled());
@@ -400,6 +431,7 @@ function staffRoom(code, data) {
     // Message de la chambre déjà ouverte : le son suffit, il s'affiche dans le fil.
     staffAlert(ev, undefined, { banner: !(ev.type === 'message' && ev.roomId === room.id), chat: front });
     if (ev.type === 'connected' || (ev.type === 'message' && ev.roomId === room.id)) loadChat();
+    if (ev.type === 'connected' || (ev.type === 'request' && (!ev.roomId || ev.roomId === room.id))) loadBill();
   });
   // Sans temps réel (en local), on recharge le fil toutes les 15 secondes.
   const chatPoll = setInterval(() => !conn.connected && loadChat(), 15000);
@@ -416,9 +448,9 @@ function staffRoom(code, data) {
 /* bordeaux pour l'action principale, vagues pâles en arrière-plan.    */
 /* ------------------------------------------------------------------ */
 
-export const KIND_ICONS = { towels: 'towel', cleaning: 'sparkle', amenities: 'bottle', problem: 'wrench', other: 'chat' };
-// Le message libre passe maintenant par le chat : les tuiles de demande gardent les 4 premiers types.
-const KINDS = Object.entries(KIND_ICONS).filter(([k]) => k !== 'other');
+export const KIND_ICONS = { towels: 'towel', cleaning: 'sparkle', amenities: 'bottle', problem: 'wrench', order: 'shop', other: 'chat' };
+// Le message libre passe maintenant par le chat, et une commande par le catalogue : les tuiles gardent les 4 premiers types.
+const KINDS = Object.entries(KIND_ICONS).filter(([k]) => k !== 'other' && k !== 'order');
 const WELCOME = ['ようこそ', 'Welcome', '欢迎', '환영합니다'];
 
 function guestRoom(code, data) {
@@ -433,6 +465,7 @@ function guestRoom(code, data) {
   let messages = [];
   let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
   let facilities = []; // installations réservables (bain privé, activité…)
+  let products = []; // catalogue (commandes ajoutées à la note)
   let bkDays = []; // [{ date, mine, slots: { facilityId: [{ start, end, free }] } }] : aujourd'hui et demain
   let bkDay = 0; // jour affiché : 0 = aujourd'hui, 1 = demain
   let bkPending = null; // créneau choisi, en attente de confirmation : { facilityId, date, start, end }
@@ -690,6 +723,14 @@ function guestRoom(code, data) {
     }
   }
 
+  async function fetchProducts() {
+    try {
+      ({ products } = await api(`r/${code}/products`, { guest: token }));
+    } catch {
+      /* on garde la liste précédente */
+    }
+  }
+
   async function fetchBookings() {
     try {
       ({ facilities, days: bkDays } = await api(`r/${code}/bookings`, { guest: token }));
@@ -716,7 +757,7 @@ function guestRoom(code, data) {
     } catch (e) {
       if (e.code === 'stay_expired') return stayEnded();
     }
-    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings(), fetchMap(), fetchSurvey()]);
+    await Promise.all([fetchMessages(), fetchInfo(), fetchBookings(), fetchMap(), fetchSurvey(), fetchProducts()]);
     if (!token || screen !== 'home') return;
     // Le jour du départ (import des arrivées), l'enquête passe en haut tant qu'elle n'a pas de réponse.
     const surveyFirst = survey.enabled && survey.departToday && !survey.answer;
@@ -817,6 +858,23 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
+      products.length
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'shop';
+                notice = '';
+                selected = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('shop', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('shop')), h('small', null, gt('shopLead'))),
+            icon('next', 20),
+          )
+        : null,
       survey.enabled && !surveyFirst ? surveyCard(container, false) : null,
       h(
         'div',
@@ -897,14 +955,16 @@ function guestRoom(code, data) {
                   'div',
                   { class: 'g-request-main' },
                   h('strong', null, gt(r.kind)),
+                  r.items ? orderLines(r.items, 'g-order-lines', products) : null,
+                  r.items ? h('small', null, `${gt('shopTotal')} ${yen(r.total)}`) : null,
                   r.text ? h('p', null, r.text) : null,
                   r.hasPhoto ? thumb(() => loadPhoto(`r/${code}/requests/${r.id}/photo`, { 'x-guest-token': token || '' }), { alt: gt('photo'), cls: 'g-request-photo', size: 22 }) : null,
                 ),
                 h(
                   'span',
                   { class: 'g-pill ' + r.status },
-                  r.status === 'done' ? icon('check', 14) : icon('clock', 14),
-                  r.status === 'done' ? gt('statusDone') : gt('statusOpen'),
+                  r.status === 'done' ? icon('check', 14) : r.status === 'cancelled' ? icon('close', 14) : icon('clock', 14),
+                  r.status === 'done' ? gt('statusDone') : r.status === 'cancelled' ? gt('statusCancelled') : gt('statusOpen'),
                 ),
               ),
             ),
@@ -1489,6 +1549,27 @@ function guestRoom(code, data) {
     if (screen === 'map') return quiet ? undefined : mapView(container);
     if (screen === 'book') return quiet && (bkPending || menuOpen) ? undefined : bookView(container);
     if (screen === 'info') return quiet ? undefined : infoView(container);
+    // Pendant la commande, un rafraîchissement viderait le panier.
+    if (screen === 'shop') {
+      if (quiet) return;
+      await fetchProducts();
+      return shopView(container, {
+        code,
+        token,
+        products,
+        hero,
+        back: () => {
+          screen = 'home';
+          refresh(container);
+        },
+        onOrdered: (msg) => {
+          screen = 'home';
+          notice = msg;
+          refresh(container);
+        },
+        onStayEnded: stayEnded,
+      });
+    }
     // Pendant l'enquête, un rafraîchissement effacerait les étoiles déjà choisies.
     if (screen === 'survey') return quiet ? undefined : surveyView(container);
     if (screen === 'chat') {
@@ -1533,7 +1614,7 @@ function guestRoom(code, data) {
       (ev) => {
         if (ev.type === 'stay_end') return stayEnded();
         if (ev.type === 'alert' || ev.type === 'crowd' || ev.type === 'connected') fetchAlert();
-        if (['connected', 'message', 'request', 'booking'].includes(ev.type)) refresh(container, { quiet: true });
+        if (['connected', 'message', 'request', 'booking', 'catalog'].includes(ev.type)) refresh(container, { quiet: true });
       },
       { guest: token },
     );
