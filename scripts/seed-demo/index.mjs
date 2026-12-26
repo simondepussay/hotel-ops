@@ -567,9 +567,18 @@ async function seedHotel(H, staffHash) {
     }
   }
   await save('surveys', surveys);
+
+  // Affluence déclarée par le staff (大浴場…) : quelques lieux mis à jour il y a peu, un autre trop ancien.
+  const CROWD = {
+    'hdemo-asakusa': [['bath_m', 'some', 25], ['bath_f', 'free', 40], ['laundry', 'busy', 10], ['breakfast', 'free', 300]],
+    'hdemo-komorebi': [['bath', 'free', 15]],
+  };
+  const crowd = (CROWD[H.id] || [['bath_m', 'free', 20], ['bath_f', 'some', 35], ['outdoor', 'busy', 12], ['sauna', 'closed', 90]]).map(
+    ([kind, status, minAgo]) => ({ kind, status, at: iso(NOW - minAgo * MIN), by: R.pick(staff).name }),
+  );
   await save('bookings', bookings);
   await save('hotels', [
-    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, survey: true, phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
+    { partitionKey: 'hotel', rowKey: H.id, name: H.name, ownerId: DIRECTOR, timingMode: H.timingMode, survey: true, crowd: JSON.stringify(crowd), phone: H.phone || '', extension: H.extension || '', plan: planJson, createdAt: iso(NOW - 60 * 864e5), demo: true },
   ]);
 
   return {

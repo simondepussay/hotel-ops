@@ -141,6 +141,14 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Une note « séjour » de 2 ou moins envoie une notification push au responsable et au director (droit `manage`), une fois par séjour ; elle ouvre directement les résultats (`?tab=stats&stats=survey`).
 - Résultats dans 統計 → **アンケート** (droit `manage`, `GET hotels/{id}/surveys?days=`) : nombre de réponses, moyennes des 3 notes, répartition des étoiles, langues, et les commentaires traduits (avec l'original). Export CSV (`surveys-export`). Le responsable peut supprimer une réponse (commentaire déplacé ou donnée personnelle).
 
+## Affluence (大浴場, sauna…)
+
+- Les concurrents utilisent des caméras ; ici le staff déclare l'état d'un bouton en passant : **空き / やや混雑 / 混雑 / 休止中**.
+- Lieux prédéfinis (`api/src/lib/crowd.js`) : 大浴場, 大浴場（男湯）, 大浴場（女湯）, 露天風呂, サウナ, ランドリー, 朝食会場. Leurs noms sont écrits à la main dans les 8 langues (pas de traduction automatique). Le director choisit ceux de son hôtel dans « 設定 » (`PATCH hotels/{id}` avec `crowdPlaces`).
+- Rangé sur l'hôtel (`crowd`, JSON : lieu, état, heure, auteur). Tout le staff (droit `clean`) le change depuis le panneau repliable « 混雑状況 » de l'onglet 客室 (`PUT hotels/{id}/crowd/{lieu}`).
+- Le client le voit sur son accueil, avec l'heure de la mise à jour (sans le nom de l'employé). **Au bout de 3 h** sans mise à jour, il voit « pas d'information » plutôt qu'un état périmé.
+- Temps réel : signal `crowd` aux groupes du staff et des clients ; sans temps réel, la page client relit l'état toutes les 20 secondes avec l'annonce d'urgence.
+
 ## Arrivées prévues (import CSV)
 
 - Pour **coexister avec un PMS** sans l'intégrer : la réception (droit `front`) importe le CSV des arrivées exporté par son PMS ou un tableur (bouton « 到着予定を取り込む » de l'onglet 客室).

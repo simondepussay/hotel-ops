@@ -14,6 +14,7 @@ import { staffAlert, alertsEnabled } from '../alerts.js';
 import { setPushHotel } from '../push.js';
 import { store } from '../dom.js';
 import { planCard } from './arrivals.js';
+import { fillGuestCrowd } from './crowd.js';
 
 export async function roomPage(code) {
   mount(loading());
@@ -421,6 +422,9 @@ function guestRoom(code, data) {
   // Annonce d'urgence de l'hôtel : affichée en haut de chaque écran, même avant le code séjour.
   let alert = data.hotel.alert || null;
   const alertSlot = h('div');
+  // Affluence (大浴場…) : relue avec l'annonce, et redessinée sans recharger tout l'accueil.
+  let crowd = data.hotel.crowd || [];
+  const crowdSlot = h('div');
   let alertPoll = null;
   const seenKey = 'hotelops.chatseen.' + code;
   document.body.classList.add('guest-mode');
@@ -450,10 +454,13 @@ function guestRoom(code, data) {
   // Relit l'annonce (page publique de la chambre). Une nouvelle annonce fait vibrer le téléphone.
   async function fetchAlert() {
     try {
-      const next = (await api(`r/${code}`)).hotel?.alert || null;
+      const hotel = (await api(`r/${code}`)).hotel || {};
+      const next = hotel.alert || null;
       if (next && next.id !== alert?.id) navigator.vibrate?.([300, 120, 300, 120, 300]);
       alert = next;
       renderAlert();
+      crowd = hotel.crowd || [];
+      fillGuestCrowd(crowdSlot, crowd);
     } catch {
       /* on réessaiera */
     }
@@ -691,6 +698,7 @@ function guestRoom(code, data) {
     if (!token || screen !== 'home') return;
     // Le jour du départ (import des arrivées), l'enquête passe en haut tant qu'elle n'a pas de réponse.
     const surveyFirst = survey.enabled && survey.departToday && !survey.answer;
+    fillGuestCrowd(crowdSlot, crowd);
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
     fill(
@@ -713,6 +721,7 @@ function guestRoom(code, data) {
         h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('chat')), h('small', null, gt('chatLead'))),
         unread ? h('span', { class: 'g-badge', 'aria-label': String(unread) }, String(unread)) : icon('next', 20),
       ),
+      crowdSlot,
       infoItems.length
         ? h(
             'button',
@@ -1480,7 +1489,7 @@ function guestRoom(code, data) {
       `r/${code}/live`,
       (ev) => {
         if (ev.type === 'stay_end') return stayEnded();
-        if (ev.type === 'alert' || ev.type === 'connected') fetchAlert();
+        if (ev.type === 'alert' || ev.type === 'crowd' || ev.type === 'connected') fetchAlert();
         if (['connected', 'message', 'request', 'booking'].includes(ev.type)) refresh(container, { quiet: true });
       },
       { guest: token },
