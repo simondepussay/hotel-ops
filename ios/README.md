@@ -24,6 +24,14 @@ npm run dev         # premier terminal : Azurite + API (7071) + site (5180)
 npm run seed:demo   # second terminal : crée les 3 hôtels de démo
 ```
 
+Pour tester une autre API locale (une branche lancée sur un autre port), en Debug seulement :
+
+```bash
+xcrun simctl spawn booted defaults write com.simondepussay.HotelOps localAPI http://localhost:7072/api/
+```
+
+(`defaults delete com.simondepussay.HotelOps localAPI` pour revenir au port 7071.)
+
 Puis, dans l'app, choisir « Local » et se connecter avec un compte de [scripts/seed-demo/README.md](../scripts/seed-demo/README.md) : `demo` (director, 3 hôtels), `demo-asakusa-hk1` (清掃), `demo-komorebi-front` (フロント)…
 
 Pour voir le temps réel, changer une chambre sur le web (`localhost:5180`) ou envoyer un message depuis la vue client (`127.0.0.1:5180/r/…`) : l'iPhone se met à jour tout seul et affiche une alerte.
@@ -33,8 +41,8 @@ Pour voir le temps réel, changer une chambre sur le web (`localhost:5180`) ou e
 | Écran | Qui le voit | Contenu |
 |---|---|---|
 | マイホテル | director | Tous ses hôtels sur un écran : chambres faites / restantes, en cours, occupées, demandes à traiter, messages non lus |
-| 客室 | tout le monde | Chambres par étage (repliables) ou sur la carte, filtres par état, bouton d'action sur chaque ligne, scanner de QR |
-| Chambre | tout le monde | Gros boutons de ménage, chrono, code séjour, arrivée / départ, chat, commentaires, historique |
+| 客室 | tout le monde | Chambres par étage (repliables) ou sur la carte, filtres par état (dont 点検待ち et 使用不可), bouton d'action sur chaque ligne, étiquettes 使用不可 / 着 2名 / 発 et raison d'une やり直し, arrivées et départs du jour, annonce d'urgence (envoyer, terminer : droit `front`), scanner de QR |
+| Chambre | tout le monde | Gros boutons de ménage, chrono, contrôle après le ménage (点検OK / やり直し avec raison : droit `front`), chambre hors service, arrivée ou départ prévu aujourd'hui (dates, personnes, langue, remarque), code séjour, arrivée / départ, chat, commentaires, historique |
 | リクエスト | droit `requests` | Demandes à traiter / traitées, texte traduit avec « 原文 » |
 | 予約 | droit `front` | Planning d'aujourd'hui et demain, réserver pour une chambre occupée, annuler |
 | 統計 | droit `manage` | Chambres faites par jour (graphique), temps moyen par employé et par chambre, sur 7, 30 ou 90 jours |
@@ -62,7 +70,7 @@ Créer un compte director ou un hôtel, ajouter des chambres, imprimer les QR, d
 
 - **Pas de changement d'API.** Le web envoie déjà le jeton dans l'en-tête `x-hotel-token` (pas de cookie), donc une app native peut faire exactement pareil. Un seul code serveur pour les deux clients, et les mêmes contrôles de droits.
 - **Le jeton est dans le trousseau (Keychain)**, pas dans `UserDefaults` : c'est l'endroit prévu par iOS pour un secret. L'identifiant et le mot de passe ne sont jamais gardés.
-- **Temps réel** : comme `app/src/live.js`. L'app demande une adresse WebSocket à `GET hotels/{id}/live` (Web PubSub, écoute seulement), reçoit de petits signaux (`room`, `request`, `message`, `booking`) et recharge ce qui a changé par l'API. Sans WebSocket, elle recharge toutes les 15 secondes, et tout de suite au retour au premier plan.
+- **Temps réel** : comme `app/src/live.js`. L'app demande une adresse WebSocket à `GET hotels/{id}/live` (Web PubSub, écoute seulement), reçoit de petits signaux (`room`, `request`, `message`, `booking`, `alert`) et recharge ce qui a changé par l'API. Sans WebSocket, elle recharge toutes les 15 secondes, et tout de suite au retour au premier plan.
 - **Alertes** : nouvelle demande ou nouveau message client → vibration, son et bandeau, comme les alertes du site. Ce ne sont pas des notifications push : elles marchent quand l'app est ouverte. Le push (APNs) demanderait un service de plus côté Azure.
 - **`http://localhost`** est autorisé seulement pour le réseau local (`NSAllowsLocalNetworking` dans `Info.plist`) ; l'API en ligne reste en https.
 - **Projet décrit en texte** : `project.yml` (XcodeGen) génère `HotelOps.xcodeproj`. Le `.xcodeproj` est aussi versionné, pour ouvrir le projet sans rien installer. Après avoir ajouté un fichier Swift, on peut soit l'ajouter dans Xcode, soit relancer `xcodegen` dans `ios/` (`brew install xcodegen`).

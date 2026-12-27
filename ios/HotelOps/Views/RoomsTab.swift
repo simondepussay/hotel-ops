@@ -12,19 +12,48 @@ struct RoomsTab: View {
     @AppStorage("roomsView") private var mode = "list"
     @State private var folded: Set<String> = []
     @State private var scanning = false
+    @State private var sendingAlert = false
+    @State private var confirmEnd = false
 
     private var hotel: Hotel? { store.hotel }
     private var timing: Bool { hotel?.timingMode ?? false }
     private var hasMap: Bool { !(hotel?.plan?.floors.isEmpty ?? true) }
 
-    private var shown: [Room] {
-        filter == "all" ? store.rooms : store.rooms.filter { $0.status.rawValue == filter }
+    private var shown: [Room] { store.rooms.filter { Self.matches($0, filter) } }
+
+    /// Filtres : états du ménage, puis « 点検待ち » et « 使用不可 » quand ils servent.
+    static func matches(_ r: Room, _ f: String) -> Bool {
+        switch f {
+        case "all": true
+        case "inspect": r.toInspect
+        case "oos": r.isOutOfService
+        default: r.status.rawValue == f
+        }
+    }
+
+    private var filterKeys: [String] {
+        var keys = ["all", "todo", "cleaning", "done"]
+        if hotel?.inspection == true || store.rooms.contains(where: \.toInspect) { keys.append("inspect") }
+        if store.rooms.contains(where: \.isOutOfService) { keys.append("oos") }
+        return keys
     }
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                if let alert = hotel?.alert {
+                    Section { alertCard(alert) }
+                } else if store.can("front") {
+                    Section {
+                        Button { sendingAlert = true } label: {
+                            Label(t("alertSend"), systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline.bold())
+                                .foregroundStyle(RoomStatus.todo.color)
+                        }
+                    }
+                }
                 Section {
+                    if let plan = todayPlan { plan }
                     filters
                     if hasMap {
                         Picker(t("viewMap"), selection: $mode) {
@@ -69,6 +98,10 @@ struct RoomsTab: View {
             }
             .refreshable { await store.loadAll() }
             .navigationDestination(for: RoomRef.self) { RoomDetailView(store: store, code: $0.code) }
+            .sheet(isPresented: $sendingAlert) { AlertSheet(store: store) }
+            .confirmationDialog(t("alertEndConfirm"), isPresented: $confirmEnd, titleVisibility: .visible) {
+                Button(t("alertEnd"), role: .destructive) { Task { await store.endAlert() } }
+            }
             .sheet(isPresented: $scanning) {
                 QRScannerSheet { code in
                     scanning = false
@@ -83,9 +116,9 @@ struct RoomsTab: View {
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(["all", "todo", "cleaning", "done"], id: \.self) { f in
-                    let count = f == "all" ? store.rooms.count : store.rooms.filter { $0.status.rawValue == f }.count
-                    let color = RoomStatus(rawValue: f)?.color ?? .accentColor
+                ForEach(filterKeys, id: \.self) { f in
+                    let count = store.rooms.filter { Self.matches($0, f) }.count
+                    let color = f == "oos" ? RoomStatus.todo.color : f == "inspect" ? Color.purple : RoomStatus(rawValue: f)?.color ?? .accentColor
                     Button {
                         filter = f
                     } label: {
@@ -101,6 +134,42 @@ struct RoomsTab: View {
                 }
             }
         }
+    }
+
+    // MARK: - Annonce d'urgence et arrivées du jour
+
+    private func alertCard(_ a: HotelAlert) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(t("alertActive"), systemImage: "exclamationmark.triangle.fill").font(.headline)
+            Text(t("alertK_" + a.kind)).font(.title3.bold())
+            let extra = a.tr[Prefs.shared.lang.rawValue] ?? a.text
+            if !extra.isEmpty { Text(extra) }
+            HStack {
+                Text("\(a.by) · \(Fmt.ago(a.at))").font(.caption).opacity(0.85)
+                Spacer()
+                if store.can("front") {
+                    Button(t("alertEnd")) { confirmEnd = true }
+                        .buttonStyle(.bordered)
+                        .tint(.white)
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.vertical, 4)
+        .listRowBackground(RoomStatus.todo.color)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// « 本日 到着 17 · 37名 / 出発 6 » : un toucher filtre rien, c'est un résumé (les lignes portent 着 / 発).
+    private var todayPlan: Text? {
+        let arrivals = store.rooms.compactMap { $0.plan?.arrive }
+        let departures = store.rooms.filter { $0.plan?.depart != nil }.count
+        guard !arrivals.isEmpty || departures > 0 else { return nil }
+        let guests = arrivals.compactMap(\.guests).reduce(0, +)
+        var s = "\(t("today"))  \(t("planArrivals")) \(arrivals.count)"
+        if guests > 0 { s += " · " + t("planGuests", guests) }
+        s += "  /  \(t("planDepartures")) \(departures)"
+        return Text(s).font(.subheadline.weight(.semibold).monospacedDigit())
     }
 
     // MARK: - Étages
@@ -165,6 +234,13 @@ struct RoomRow: View {
                                 if room.occupied {
                                     Image(systemName: "person.fill").foregroundStyle(.secondary).accessibilityLabel(t("occupied"))
                                 }
+                                if room.isOutOfService { Badge(text: t("oos"), color: RoomStatus.todo.color, filled: true) }
+                                if let a = room.plan?.arrive {
+                                    // Arrivée aujourd'hui : en rouge tant que la chambre n'est pas faite (à préparer en priorité).
+                                    Badge(text: t("planArriveShort") + (a.guests.map { " " + t("planGuests", $0) } ?? ""),
+                                          color: room.status == .done ? .accentColor : RoomStatus.todo.color, filled: room.status != .done)
+                                }
+                                if room.plan?.depart != nil { Badge(text: t("planDepartShort"), color: .secondary, filled: false) }
                                 if showUnread && room.chatUnread > 0 {
                                     HStack(spacing: 3) {
                                         Image(systemName: "bubble.left.fill")
@@ -177,6 +253,15 @@ struct RoomRow: View {
                                 }
                             }
                             subtitle
+                            if let note = room.redoNote, !note.isEmpty {
+                                Label("\(t("redoNote")) : \(note)", systemImage: "arrow.uturn.backward.circle.fill")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(RoomStatus.todo.color)
+                                    .lineLimit(2)
+                            }
+                            if room.isOutOfService && room.plan?.arrive != nil {
+                                Text(t("oosArrival")).font(.caption.bold()).foregroundStyle(RoomStatus.todo.color)
+                            }
                         }
                         Spacer(minLength: 0)
                     }
@@ -231,7 +316,13 @@ struct RoomRow: View {
             }
         } else {
             HStack(spacing: 4) {
-                Text(room.status.label).foregroundStyle(room.status.color).bold()
+                if room.toInspect {
+                    HStack(spacing: 3) { Image(systemName: "eye"); Text(t("inspect")) }.foregroundStyle(.purple).bold()
+                } else if room.inspected {
+                    HStack(spacing: 3) { Image(systemName: "checkmark.seal.fill"); Text(t("inspected")) }.foregroundStyle(room.status.color).bold()
+                } else {
+                    Text(room.status.label).foregroundStyle(room.status.color).bold()
+                }
                 Text("· \(Fmt.ago(room.lastCleanedAt))").foregroundStyle(.secondary)
             }
             .font(.subheadline)
@@ -272,6 +363,76 @@ struct RoomRow: View {
         } else {
             Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(RoomStatus.done.color)
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Petite étiquette sur la ligne d'une chambre (使用不可, 着 2名, 発).
+struct Badge: View {
+    let text: String
+    let color: Color
+    let filled: Bool
+
+    var body: some View {
+        Text(text)
+            .font(.caption.bold())
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .foregroundStyle(filled ? .white : color)
+            .background(filled ? AnyShapeStyle(color) : AnyShapeStyle(color.opacity(0.12)), in: Capsule())
+    }
+}
+
+/// Envoyer une annonce d'urgence : le type (texte type déjà écrit dans les 11 langues), un message facultatif, confirmation.
+struct AlertSheet: View {
+    let store: HotelStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var kind = "earthquake"
+    @State private var text = ""
+    @State private var confirm = false
+    @State private var busy = false
+
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var ready: Bool { kind != "other" || !trimmed.isEmpty }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section { Text(t("alertSendLead")).font(.subheadline) }
+                Section(t("alertKind")) {
+                    Picker(t("alertKind"), selection: $kind) {
+                        ForEach(HotelAlert.kinds, id: \.self) { Text(t("alertK_" + $0)).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                if kind != "other" {
+                    Section(t("alertTemplate")) { Text(t("alertB_" + kind)).foregroundStyle(.secondary) }
+                }
+                Section {
+                    TextField(t("alertExtra"), text: $text, axis: .vertical).lineLimit(2...5)
+                    if kind == "other" && trimmed.isEmpty {
+                        Text(t("alertExtraNeeded")).font(.caption).foregroundStyle(RoomStatus.todo.color)
+                    }
+                }
+                Section {
+                    Button(role: .destructive) { confirm = true } label: {
+                        Label(t("alertDo"), systemImage: "megaphone.fill").font(.headline).frame(maxWidth: .infinity)
+                    }
+                    .disabled(!ready || busy)
+                }
+            }
+            .navigationTitle(t("alertSend"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("cancel")) { dismiss() } } }
+            .confirmationDialog(t("alertConfirm"), isPresented: $confirm, titleVisibility: .visible) {
+                Button(t("alertDo"), role: .destructive) {
+                    Task {
+                        busy = true
+                        if await store.sendAlert(kind: kind, text: trimmed) { dismiss() }
+                        busy = false
+                    }
+                }
+            }
         }
     }
 }
