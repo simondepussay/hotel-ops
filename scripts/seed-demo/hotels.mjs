@@ -95,7 +95,7 @@ const ASAKUSA = {
     ['phone', 'フロント', '客室の電話で「9」を押すとフロントにつながります（24 時間）。', 'Front desk', 'Press "9" on the room phone to reach the front desk (24 hours).'],
     ['pin', '周辺観光', '浅草寺や仲見世まで歩いてすぐです。スタッフのおすすめをまとめました。', 'Nearby', 'Sensō-ji and Nakamise are a short walk away. Here are our staff picks.', [
       { name: '浅草寺', minutes: 5, text: '朝7時前なら人が少なく、ゆっくりお参りできます。', en: ['Sensō-ji Temple', 'Come before 7 am for a quiet visit.'] },
-      { name: '仲見世通り', minutes: 4, text: '人形焼きと揚げまんじゅうの食べ歩きがおすすめです。', en: ['Nakamise Street', 'Try ningyo-yaki and fried manju as you walk.'], coupon: ['人形焼を1個サービスいたします。', 'We will give you one extra ningyo-yaki.'], couponUntil: '2027-03-31' },
+      { name: '仲見世通り', minutes: 4, text: '人形焼きと揚げまんじゅうの食べ歩きがおすすめです。', en: ['Nakamise Street', 'Try ningyo-yaki and fried manju as you walk.'], coupon: ['人形焼を1個サービスいたします。', 'We will give you one extra ningyo-yaki.'], couponUntil: '2027-03-31', shopPin: '1234' },
       { name: '隅田公園', minutes: 7, text: '川沿いの散歩道からスカイツリーがよく見えます。', en: ['Sumida Park', 'Great view of the Skytree from the riverside path.'] },
       { name: '東京スカイツリー', minutes: 20, text: '夕方の展望デッキは予約をおすすめします。', en: ['Tokyo Skytree', 'Book the observation deck in advance for sunset.'] },
     ]],
@@ -192,7 +192,7 @@ const TSUKIMIAN = {
     ['car', '送迎', '最寄り駅から無料送迎があります（14:00〜18:00、30 分ごと）。\n住所：神奈川県足柄下郡箱根町 9-99（架空の住所）', 'Shuttle', 'Free shuttle from the nearest station (14:00-18:00, every 30 minutes).\nAddress: 9-99 Hakone, Ashigarashimo-gun, Kanagawa (fictional address)'],
     ['phone', 'フロント', '客室の電話で「0」番です。23:00 以降は夜間スタッフが対応します。', 'Front desk', 'Dial "0" on the room phone. After 23:00, our night staff will answer.'],
     ['pin', '周辺観光', '温泉街は歩いて回れます。浴衣と下駄でどうぞ。', 'Nearby', 'The onsen town is easy to explore on foot. Go in your yukata and geta.', [
-      { name: '月見の足湯', minutes: 3, text: '無料の足湯です。タオルはお部屋のものをお使いください。', en: ['Tsukimi Foot Bath', 'Free foot bath. Bring the towel from your room.'], coupon: ['隣の売店で温泉たまごを1個プレゼントします。', 'One free onsen egg at the kiosk next door.'] },
+      { name: '月見の足湯', minutes: 3, text: '無料の足湯です。タオルはお部屋のものをお使いください。', en: ['Tsukimi Foot Bath', 'Free foot bath. Bring the towel from your room.'], coupon: ['隣の売店で温泉たまごを1個プレゼントします。', 'One free onsen egg at the kiosk next door.'], shopPin: '2580' },
       { name: '湯けむり橋', minutes: 6, text: '夜はライトアップされます（21時まで）。', en: ['Yukemuri Bridge', 'Lit up at night until 9 pm.'] },
       { name: '温泉神社', minutes: 12, text: '石段の上から温泉街を見渡せます。', en: ['Onsen Shrine', 'View over the onsen town from the top of the stone steps.'] },
     ]],
@@ -284,7 +284,7 @@ const KOMOREBI = {
     ['car', 'アクセス', '市バス「東山安井」から徒歩 4 分。\n住所：京都府京都市東山区 9-99（架空の住所）', 'Access', '4-minute walk from the Higashiyama Yasui bus stop.\nAddress: 9-99 Higashiyama-ku, Kyoto (fictional address)'],
     ['pin', '周辺観光', '東山の名所は歩いて回れます。朝早い時間がおすすめです。', 'Nearby', 'Higashiyama sights are within walking distance. Early morning is best.', [
       { name: '八坂神社', minutes: 6, text: '夜も境内に入れます。提灯がきれいです。', en: ['Yasaka Shrine', 'Open at night too; the lanterns are beautiful.'] },
-      { name: '二年坂・三年坂', minutes: 8, text: '石畳の坂道。お店は10時ごろから開きます。', en: ['Ninenzaka & Sannenzaka', 'Stone-paved slopes. Shops open around 10 am.'], coupon: ['茶店で抹茶ソフトクリームを50円引きでご提供します。', '¥50 off matcha soft-serve at the tea shop.'], couponUntil: '2027-02-28' },
+      { name: '二年坂・三年坂', minutes: 8, text: '石畳の坂道。お店は10時ごろから開きます。', en: ['Ninenzaka & Sannenzaka', 'Stone-paved slopes. Shops open around 10 am.'], coupon: ['茶店で抹茶ソフトクリームを50円引きでご提供します。', '¥50 off matcha soft-serve at the tea shop.'], couponUntil: '2027-02-28', shopPin: '3456' },
       { name: '清水寺', minutes: 15, text: '6時から参拝できます。朝の舞台は空いています。', en: ['Kiyomizu-dera', 'Opens at 6 am; the stage is quiet in the morning.'] },
     ]],
     ['chat', 'よくある質問', 'お客様からよくいただくご質問です。', 'FAQ', 'Questions our guests often ask.', null, [

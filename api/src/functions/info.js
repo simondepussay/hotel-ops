@@ -4,11 +4,12 @@
 // Table `hotelinfo` : une ligne par info, rangée dans le tiroir de l'hôtel (PartitionKey = hotelId).
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, put, list, remove, newId } from '../lib/db.js';
-import { requireUser, requireRight } from '../lib/auth.js';
+import { requireUser, requireRight, can } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 import { local } from '../lib/time.js';
+import { readPin, syncShops, getShop, listShops } from '../lib/shops.js';
 
 export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin', 'chat'];
 const MAX_ITEMS = 40;
@@ -33,7 +34,10 @@ function readPlaces(raw) {
     const coupon = str(p?.coupon ?? '', 80);
     const couponUntil = coupon ? String(p?.couponUntil ?? '').trim() : '';
     if (couponUntil && !/^\d{4}-\d{2}-\d{2}$/.test(couponUntil)) throw new HttpError(400, 'bad_date');
-    return { name, nameEn, text, minutes: m, url, coupon, couponUntil };
+    // Commerce lié (validation du coupon par son code PIN). shopPin absent = inchangé.
+    const shopId = typeof p?.shopId === 'string' && /^s[0-9a-f]{12}$/.test(p.shopId) ? p.shopId : undefined;
+    const shopPin = p?.shopPin === undefined ? undefined : readPin(p.shopPin);
+    return { name, nameEn, text, minutes: m, url, coupon, couponUntil, shopId, shopPin };
   });
 }
 
@@ -165,6 +169,7 @@ route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, contex
     translatePlaces(places || [], context.log, glossaryOf(hotel)),
     translateQa(qa || [], [], context.log, glossaryOf(hotel)),
   ]);
+  await syncShops(hotel.rowKey, placesTr);
   const item = {
     partitionKey: hotel.rowKey,
     rowKey: newId('i'),
@@ -192,9 +197,8 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
   if (places) {
     // Lieux : on garde les traductions si les noms et les phrases n'ont pas changé (minutes ou lien seulement).
     const old = current.places ? JSON.parse(current.places) : [];
-    patch.places = JSON.stringify(
-      samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log, glossaryOf(hotel)),
-    );
+    const next = samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log, glossaryOf(hotel));
+    patch.places = JSON.stringify(await syncShops(hotel.rowKey, next));
   }
   if (qa) patch.qa = JSON.stringify(await translateQa(qa, current.qa ? JSON.parse(current.qa) : [], context.log, glossaryOf(hotel)));
   if (fields.title !== current.title || fields.text !== (current.text || '')) {
@@ -231,11 +235,21 @@ route('info-order', ['POST'], 'hotels/{hotelId}/info-order', async ({ request, p
 // Client : seulement avec un séjour en cours (certaines infos, comme le Wi-Fi, ne sont pas publiques).
 // Les coupons arrivés à leur date de fin ne sont plus montrés.
 route('guest-info', ['GET'], 'r/{code}/info', async ({ request, params }) => {
-  const { hotel } = await guestStay(request, params.code);
+  const { hotel, stayId } = await guestStay(request, params.code);
   const today = local().date;
   const items = (await list('hotelinfo', hotel.rowKey)).map(publicInfo).sort(byOrder);
-  for (const it of items)
-    it.places = it.places.map((p) => (p.coupon && p.couponUntil && p.couponUntil < today ? { ...p, coupon: '', couponUntil: '' } : p));
+  for (const it of items) {
+    it.places = await Promise.all(
+      it.places.map(async ({ shopId, ...p }) => {
+        if (!p.coupon || (p.couponUntil && p.couponUntil < today)) return { ...p, coupon: '', couponUntil: '' };
+        // Coupon validé par le commerçant : le client sait s'il peut le faire valider et s'il l'a déjà utilisé.
+        const shop = await getShop(shopId);
+        if (!shop?.pin || shop.hotelId !== hotel.rowKey) return p;
+        const use = await get('couponuses', hotel.rowKey, `${shopId}|${stayId}`);
+        return { ...p, validate: true, usedAt: use?.at || null };
+      }),
+    );
+  }
   return { items };
 });
 
@@ -247,7 +261,7 @@ route('guest-coupon-view', ['POST'], 'r/{code}/coupon-view', async ({ request, p
   const place = info?.places ? JSON.parse(info.places)[Number(body.i)] : null;
   if (!place?.coupon) throw new HttpError(404, 'not_found');
   const date = local().date;
-  await put('couponviews', { partitionKey: hotel.rowKey, rowKey: `${date}|${stayId}|${info.rowKey}|${place.name}`.slice(0, 200), date, info: info.rowKey, name: place.name });
+  await put('couponviews', { partitionKey: hotel.rowKey, rowKey: `${date}|${stayId}|${info.rowKey}|${place.name}`.slice(0, 200), date, info: info.rowKey, name: place.name, shopId: place.shopId || '' });
   return { ok: true };
 });
 
@@ -258,5 +272,11 @@ route('coupon-stats', ['GET'], 'hotels/{hotelId}/coupon-stats', async ({ request
   const since = local(Date.now() - 30 * 864e5).date;
   const counts = {};
   for (const v of await list('couponviews', hotel.rowKey)) if (v.date >= since) counts[`${v.info}|${v.name}`] = (counts[`${v.info}|${v.name}`] || 0) + 1;
-  return { days: 30, counts };
+  // Coupons utilisés (validés par le code PIN du commerce), par commerce.
+  const uses = {};
+  for (const u of await list('couponuses', hotel.rowKey)) if (u.date >= since) uses[u.shopId] = (uses[u.shopId] || 0) + 1;
+  // Code PIN et lien de la page commerçant : seulement pour qui gère les infos.
+  const shops = {};
+  if (can(user, 'manage')) for (const sh of await listShops(hotel.rowKey)) shops[sh.rowKey] = { pin: sh.pin || '', key: `${sh.rowKey}.${sh.key}` };
+  return { days: 30, counts, uses, shops };
 });

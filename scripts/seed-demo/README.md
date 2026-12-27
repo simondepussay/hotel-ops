@@ -69,3 +69,8 @@ Les codes des chambres ne changent pas d'une exécution à l'autre : un QR impri
 - `hotels.mjs` : les 3 hôtels (chambres, carte, employés, infos, installations).
 - `phrases.mjs` : demandes, chats et commentaires, écrits à la main dans les 7 langues des clients.
 - `translations.json` : traductions déjà faites par Translator.
+
+## Pages commerçant (coupons)
+
+Le script affiche à la fin le lien de chaque page commerçant de la démo, avec son code PIN :
+仲見世通り (PIN 1234), 月見の足湯 (PIN 2580), 二年坂・三年坂 (PIN 3456).

@@ -167,7 +167,8 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs', 'products', 'couponviews']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs', 'products', 'couponviews', 'couponuses', 'couponfails']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  await wipe('shops', odata`PartitionKey eq ${'shop'} and hotelId eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -457,6 +458,7 @@ async function seedHotel(H, staffHash) {
 
   // Infos de l'hôtel : écrites en japonais, traduites comme dans l'app ; l'anglais écrit à la main est gardé.
   const info = [];
+  const shops = [];
   for (const [i, [icon, title, text, enTitle, enText, places, qa]] of H.info.entries()) {
     const tr = await cachedInfo(title, text);
     tr.en = { title: enTitle, text: enText };
@@ -471,7 +473,13 @@ async function seedHotel(H, staffHash) {
         for (const [l, v] of Object.entries(await cachedInfo(p.coupon[0], '', H.glossary))) (ptr[l] ||= {}).coupon = v.title;
         ptr.en.coupon = p.coupon[1];
       }
-      placeRows.push({ name: p.name, nameEn: p.en[0], text: p.text, minutes: p.minutes, url: '', lang: 'ja', tr: ptr, coupon: p.coupon?.[0] || '', couponUntil: p.couponUntil || '' });
+      // Commerce du coupon : code PIN et lien de démo fixes (la démo ne tourne que sur Azurite).
+      let shopId;
+      if (p.coupon && p.shopPin) {
+        shopId = 's' + createHash('sha256').update(`${H.id}|${p.name}`).digest('hex').slice(0, 12);
+        shops.push({ partitionKey: 'shop', rowKey: shopId, hotelId: H.id, name: p.name, pin: p.shopPin, key: `demo${shopId.slice(1, 9)}`, createdAt: iso(NOW - 40 * 864e5) });
+      }
+      placeRows.push({ name: p.name, nameEn: p.en[0], text: p.text, minutes: p.minutes, url: '', lang: 'ja', tr: ptr, coupon: p.coupon?.[0] || '', couponUntil: p.couponUntil || '', ...(shopId ? { shopId } : {}) });
     }
     // Questions fréquentes (よくある質問) : question et réponse traduites ensemble, anglais écrit à la main.
     const qaRows = [];
@@ -600,6 +608,29 @@ async function seedHotel(H, staffHash) {
   await save('requests', requests);
   await save('messages', messages);
   await save('hotelinfo', info);
+  // Coupons : ouvertures et utilisations des 30 derniers jours (une par séjour et par jour, comme dans l'app).
+  const views = [];
+  const uses = [];
+  const LANGS = ['en', 'en', 'zh', 'zh-Hant', 'ko', 'fr', 'th', 'en', 'es', 'de'];
+  for (const it of info) {
+    for (const p of JSON.parse(it.places)) {
+      if (!p.coupon) continue;
+      for (let d = 29; d >= 0; d--) {
+        for (let k = R.int(0, 5); k > 0; k--) {
+          const stayId = `demo-${R.int(100000, 999999)}`;
+          const at = jst(d, R.int(9, 20), R.int(0, 59));
+          if (at > NOW) continue;
+          const date = local(at).date;
+          views.push({ partitionKey: H.id, rowKey: `${date}|${stayId}|${it.rowKey}|${p.name}`, date, info: it.rowKey, name: p.name, shopId: p.shopId || '' });
+          if (p.shopId && R.chance(0.45)) uses.push({ partitionKey: H.id, rowKey: `${p.shopId}|${stayId}`, shopId: p.shopId, stayId, date, at: iso(at + R.int(5, 90) * 60e3), info: it.rowKey, name: p.name, lang: LANGS[R.int(0, LANGS.length - 1)] });
+        }
+      }
+    }
+  }
+  await save('shops', shops);
+  await save('couponviews', views);
+  await save('couponuses', uses);
+  merchantLinks.push(...shops.map((sh) => `${sh.name} (PIN ${sh.pin}) → http://localhost:5180/m/${sh.rowKey}.${sh.key}`));
   await save('facilities', facilities);
   await save('products', products);
 
@@ -704,6 +735,7 @@ await save('users', [
 ]);
 const staffHash = hashPassword(STAFF_PASSWORD);
 const results = [];
+const merchantLinks = [];
 for (const H of HOTELS) results.push(await seedHotel(H, staffHash));
 
 if (cacheChanged) writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2) + '\n');
@@ -715,4 +747,5 @@ for (const r of results) {
   console.log(`  ${r.requests} demandes (${r.open} ouvertes), ${r.messages} messages, ${r.bookings} réservations`);
   console.log(`  vue client : chambre ${r.show.number} → ${r.show.url} (code séjour ${r.show.pin})`);
 }
+if (merchantLinks.length) console.log(`\nPages commerçant :\n  ${merchantLinks.join('\n  ')}`);
 console.log('\nDémo prête. Identifiants : scripts/seed-demo/README.md');
