@@ -897,3 +897,22 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .chat-msg.ai .chat-bubble { border: 2px dashed var(--primary); background: var(--blue-50); color: var(--text); }
 .chat-msg.ai .chat-bubble .chat-toggle { color: var(--primary); }
 .g-ai-writing { margin: 0; display: flex; align-items: center; gap: 0.35em; font-size: 0.9em; color: var(--g-muted); }
+
+/* Coupons des commerces voisins */
+.place-coupon { grid-template-columns: 1fr 10em; }
+.info-coupon { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 0 18px; font-size: 0.92em; color: var(--primary); }
+.info-coupon small { color: var(--muted); }
+.info-coupon.expired { color: var(--muted); text-decoration: line-through; }
+.info-coupon.expired small { text-decoration: none; }
+.g-place-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-place-coupon { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 2px dashed var(--primary); background: #fff; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+.g-coupon-line { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.g-coupon-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, 0.72); }
+.g-coupon-ticket { width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 20px; border-radius: 18px; border: 3px dashed var(--primary); background: #fff; color: #1f2937; text-align: center; }
+.g-coupon-ticket h2 { margin: 0; font-size: 1.6rem; }
+.g-coupon-kicker { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em; }
+.g-coupon-offer { margin: 4px 0 0; font-size: 1.35rem; font-weight: 800; line-height: 1.4; }
+.g-coupon-tr { margin: 0; font-size: 1.05rem; opacity: 0.85; }
+.g-coupon-hotel { margin: 10px 0 0; font-weight: 700; }
+.g-coupon-date, .g-coupon-until, .g-coupon-hint { margin: 0; font-size: 0.92rem; opacity: 0.8; }
+.g-coupon-close { margin-top: 8px; min-height: 48px; padding: 10px 28px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

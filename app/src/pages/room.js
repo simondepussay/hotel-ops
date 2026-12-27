@@ -578,6 +578,8 @@ function guestRoom(code, data) {
   let stopGame = null; // annule un retournement de carte en attente quand on quitte le jeu
   let messages = [];
   let infoItems = []; // infos de l'hôtel (petit-déjeuner, Wi-Fi…), déjà traduites par l'API
+  let jumpToCoupon = false; // ouvrir les infos sur le premier coupon (carte « coupons » de l'accueil)
+  const couponCount = () => infoItems.reduce((n, it) => n + (it.places || []).filter((p) => p.coupon).length, 0);
   let facilities = []; // installations réservables (bain privé, activité…)
   let products = []; // catalogue (commandes ajoutées à la note)
   let bkDays = []; // [{ date, mine, slots: { facilityId: [{ start, end, free }] } }] : aujourd'hui et demain
@@ -917,6 +919,24 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
+      couponCount()
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open g-coupons-open',
+              onClick: () => {
+                screen = 'info';
+                notice = '';
+                selected = null;
+                jumpToCoupon = true;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('ticket', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('couponsHome')), h('small', null, (couponCount() === 1 ? gt('couponsHomeLeadOne') : gt('couponsHomeLead').replace('{n}', couponCount())))),
+            icon('next', 20),
+          )
+        : null,
       mapFloors.length
         ? h(
             'button',
@@ -1217,11 +1237,11 @@ function guestRoom(code, data) {
 
   // Lieux des alentours : nom traduit, nom d'origine (à montrer au chauffeur de taxi), minutes à pied,
   // une phrase, et un bouton qui ouvre la carte (lien de l'hôtel, sinon recherche Google Maps sur le nom d'origine).
-  function placesList(places, gl) {
+  function placesList(places, gl, infoId) {
     return h(
       'ul',
       { class: 'g-places' },
-      places.map((p) => {
+      places.map((p, i) => {
         const tr = p.lang && p.lang !== gl ? trIn(p.tr, gl) : null;
         // Nom : celui d'origine en japonais et en chinois (lisible en kanji), sinon le nom anglais s'il y en a un.
         const shownName = ['ja', 'zh', 'zh-Hant'].includes(gl) || !p.nameEn ? p.name : p.nameEn;
@@ -1237,10 +1257,50 @@ function guestRoom(code, data) {
           ),
           shownName !== p.name ? h('span', { class: 'g-place-orig', lang: 'ja', title: gt('showToDriver') }, p.name) : null,
           p.text ? h('p', { lang: tr ? gl : p.lang || null }, tr ? tr.text : p.text) : null,
-          h('a', { class: 'g-place-map', href: url, target: '_blank', rel: 'noopener' }, icon('map', 16), gt('openMap')),
+          h(
+            'div',
+            { class: 'g-place-actions' },
+            h('a', { class: 'g-place-map', href: url, target: '_blank', rel: 'noopener' }, icon('map', 16), gt('openMap')),
+            p.coupon
+              ? h('button', { type: 'button', class: 'g-place-coupon', onClick: () => showCoupon(p, tr, gl, infoId, i) }, icon('ticket', 16), gt('showCoupon'))
+              : null,
+          ),
+          p.coupon ? h('p', { class: 'g-coupon-line', lang: tr?.coupon ? gl : p.lang || null }, icon('ticket', 14), tr?.coupon || p.coupon) : null,
         );
       }),
     );
+  }
+
+  // Coupon en plein écran, à montrer au commerçant : nom du commerce et coupon en japonais (pour lui),
+  // la traduction pour le client, le nom de l'hôtel et la date du jour. L'ouverture est comptée pour l'hôtel.
+  function showCoupon(p, tr, gl, infoId, i) {
+    const close = () => {
+      el.remove();
+      document.removeEventListener('keydown', onKey);
+    };
+    const onKey = (e) => e.key === 'Escape' && close();
+    const today = new Intl.DateTimeFormat(gl, { timeZone: 'Asia/Tokyo', dateStyle: 'long' }).format(new Date());
+    const el = h(
+      'div',
+      { class: 'g-coupon-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': gt('coupon') },
+      h(
+        'div',
+        { class: 'g-coupon-ticket' },
+        h('p', { class: 'g-coupon-kicker' }, icon('ticket', 18), gt('coupon')),
+        h('h2', { lang: 'ja' }, p.name),
+        h('p', { class: 'g-coupon-offer', lang: p.lang || 'ja' }, p.coupon),
+        tr?.coupon ? h('p', { class: 'g-coupon-tr', lang: gl }, tr.coupon) : null,
+        h('p', { class: 'g-coupon-hotel', lang: 'ja' }, `${data.hotel.name} ご宿泊のお客様`),
+        h('p', { class: 'g-coupon-date' }, today),
+        p.couponUntil ? h('p', { class: 'g-coupon-until' }, gt('couponValidUntil').replace('{d}', new Intl.DateTimeFormat(gl, { timeZone: 'UTC', dateStyle: 'long' }).format(new Date(`${p.couponUntil}T00:00:00Z`)))) : null,
+        h('p', { class: 'g-coupon-hint' }, gt('couponHint')),
+        h('button', { type: 'button', class: 'g-coupon-close', onClick: close }, gt('back')),
+      ),
+    );
+    document.addEventListener('keydown', onKey);
+    document.body.append(el);
+    el.querySelector('.g-coupon-close').focus();
+    api(`r/${code}/coupon-view`, { method: 'POST', guest: token, body: { info: infoId, i } }).catch(() => {});
   }
 
   // Carte d'accueil de l'enquête. `first` : le jour du départ, en haut et mise en avant.
@@ -1419,11 +1479,15 @@ function guestRoom(code, data) {
             'li',
             { class: 'g-card g-info-item' },
             h('span', { class: 'g-kind-icon small' }, icon(it.icon, 20)),
-            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle, it.places?.length ? placesList(it.places, gl) : null, it.qa?.length ? faqList(it.qa, gl) : null),
+            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle, it.places?.length ? placesList(it.places, gl, it.id) : null, it.qa?.length ? faqList(it.qa, gl) : null),
           );
         }),
       ),
     );
+    if (jumpToCoupon) {
+      jumpToCoupon = false;
+      container.querySelector('.g-place-coupon')?.closest('.g-place')?.scrollIntoView({ block: 'center' });
+    }
   }
 
   // Écran de la carte : l'étage de sa chambre d'abord, sa chambre en couleur, puis la légende des lieux.
