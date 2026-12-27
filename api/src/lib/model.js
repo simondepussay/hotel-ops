@@ -1,3 +1,4 @@
+import { readAi, aiAvailable } from './ai.js';
 import { extraStaffLangs } from './translate.js';
 import { readCrowd, guestCrowd } from './crowd.js';
 // Fonctions partagées entre les routes : chargement et forme publique des objets.
@@ -26,6 +27,7 @@ export function publicHotel(h) {
     phone: h.phone || '',
     extension: h.extension || '',
     alert: publicAlert(h),
+    ai: { ...readAi(h), available: aiAvailable() },
   };
 }
 

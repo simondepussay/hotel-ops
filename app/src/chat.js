@@ -32,7 +32,8 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
     { class: 'chat-thread' },
     messages.map((m) => {
       const mine = m.from === me;
-      const picked = mine ? null : pickTr(m.tr, m.lang, viewLang);
+      // Les réponses de l'IA sont écrites dans la langue du client : le staff les lit traduites.
+      const picked = mine && !m.ai ? null : pickTr(m.tr, m.lang, viewLang);
       const translated = picked?.[0];
       const trLang = picked?.[1];
       const textEl = h('p', { class: 'chat-text', lang: translated ? trLang : m.lang || null }, translated || m.text);
@@ -54,10 +55,10 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
             h('span', null, labels.original),
           )
         : null;
-      const who = m.from === 'staff' ? m.byName || labels.staff : labels.guest;
+      const who = m.ai ? labels.ai || 'AI' : m.from === 'staff' ? m.byName || labels.staff : labels.guest;
       return h(
         'li',
-        { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') },
+        { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') + (m.ai ? ' ai' : '') },
         h(
           'div',
           { class: 'chat-bubble' + (m.hasPhoto ? ' with-photo' : '') },
@@ -65,7 +66,7 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
           m.text ? textEl : null,
           m.text ? toggle : null,
         ),
-        h('small', { class: 'chat-meta' }, mine ? time(m.at) : `${who} · ${time(m.at)}`),
+        h('small', { class: 'chat-meta' }, mine && !m.ai ? time(m.at) : `${who} · ${time(m.at)}`),
       );
     }),
   );

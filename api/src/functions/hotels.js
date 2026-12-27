@@ -1,3 +1,4 @@
+import { cleanAi, readAi } from '../lib/ai.js';
 import { glossaryOf, cleanGlossary, translate, GLOSSARY_MAX, EXTRA_STAFF_LANGS } from '../lib/translate.js';
 import { setPlaces } from '../lib/crowd.js';
 import { announceCrowd } from './crowd.js';
@@ -60,6 +61,8 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
   if (body.inspection !== undefined) patch.inspection = !!body.inspection;
   if (body.survey !== undefined) patch.survey = !!body.survey;
+  // Réponses de l'IA dans le chat (voir lib/ai.js) : mode, délai le jour, plage de nuit.
+  if (body.ai !== undefined) patch.ai = cleanAi(body.ai, readAi(hotel));
   if (Array.isArray(body.staffLangs)) patch.staffLangs = JSON.stringify(EXTRA_STAFF_LANGS.filter((l) => body.staffLangs.includes(l)));
   // Noms propres de l'hôtel pour la traduction (voir lib/translate.js). Valent pour les textes traduits ensuite.
   if (body.glossary !== undefined) patch.glossary = JSON.stringify(cleanGlossary(body.glossary));

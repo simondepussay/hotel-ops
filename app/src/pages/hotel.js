@@ -981,6 +981,59 @@ export async function hotelPage(hotelId) {
       }),
     );
 
+    // Réponses de l'IA dans le chat (voir api/src/lib/ai.js). Désactivé par défaut.
+    const ai = data.hotel.ai || { mode: 'off', afterMin: 5, nightFrom: '22:00', nightTo: '07:00', available: false };
+    const aiErr = errorBox();
+    const aiOk = h('p', { class: 'ok', hidden: true }, t('saved'));
+    const saveAi = async (patch) => {
+      aiErr.hidden = true;
+      aiOk.hidden = true;
+      try {
+        const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { ai: patch } });
+        data.hotel = hotel;
+        drawSettings();
+      } catch (ex) {
+        showError(aiErr, errText(ex));
+      }
+    };
+    const aiCard = h(
+      'div',
+      { class: 'card stack' },
+      h('h2', { class: 'with-icon' }, icon('sparkle', 22), t('aiTitle')),
+      h('p', null, t('aiHelp')),
+      ai.available ? null : h('p', { class: 'error' }, t('aiUnavailable')),
+      h(
+        'div',
+        { class: 'segmented', role: 'radiogroup', 'aria-label': t('aiTitle') },
+        ['off', 'draft', 'auto'].map((m) =>
+          h('button', { type: 'button', role: 'radio', 'aria-checked': String(ai.mode === m), class: ai.mode === m ? 'active' : '', disabled: !ai.available && m !== 'off', onClick: () => saveAi({ mode: m }) }, t('aiMode_' + m)),
+        ),
+      ),
+      h('p', { class: 'hint' }, t('aiModeHelp_' + ai.mode)),
+      ai.mode === 'auto'
+        ? h(
+            'div',
+            { class: 'stack-tight' },
+            h(
+              'label',
+              { class: 'ai-delay' },
+              t('aiAfter'),
+              h('select', { onChange: (e) => saveAi({ afterMin: Number(e.target.value) }) }, [3, 5, 10, 15].map((n) => h('option', { value: n, selected: n === ai.afterMin }, t('aiMinutes').replace('{n}', n)))),
+            ),
+            h(
+              'div',
+              { class: 'time-range' },
+              h('label', null, t('aiNightFrom'), h('input', { type: 'time', value: ai.nightFrom, onChange: (e) => saveAi({ nightFrom: e.target.value }) })),
+              h('label', null, t('aiNightTo'), h('input', { type: 'time', value: ai.nightTo, onChange: (e) => saveAi({ nightTo: e.target.value }) })),
+            ),
+            h('p', { class: 'hint' }, t('aiNightHelp')),
+          )
+        : null,
+      h('p', { class: 'hint with-icon' }, icon('info', 16), t('aiPrivacy')),
+      aiErr,
+      aiOk,
+    );
+
     // Téléphone de la réception : le client voit un bouton d'appel et le numéro interne.
     const phoneErr = errorBox();
     const phoneOk = h('p', { class: 'ok', hidden: true }, t('saved'));
@@ -1020,6 +1073,7 @@ export async function hotelPage(hotelId) {
       crowdSettings(data, hotelId, drawSettings),
       glossarySettings(data, hotelId),
       staffLangs,
+      aiCard,
       catalogSettings(hotelId),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
