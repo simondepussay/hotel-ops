@@ -314,3 +314,54 @@ struct LiveSignal: Decodable {
     let new: Bool?
     let kind: String?
 }
+
+/// Panne (修理) : api/src/functions/repairs.js.
+struct Repair: Codable, Identifiable, Equatable {
+    let id: String
+    let text: String
+    let roomId: String?
+    let roomNumber: String?
+    let place: String
+    let hasPhoto: Bool
+    let status: String // open / doing / done
+    let outOfService: Bool
+    let reportedAt: String
+    let reportedBy: String
+    let history: [RepairStep]
+    let fromRequest: Bool
+
+    static let statuses = ["open", "doing", "done"]
+}
+
+struct RepairStep: Codable, Equatable {
+    let status: String
+    let at: String
+    let by: String
+    let note: String?
+}
+
+struct RepairsResponse: Decodable {
+    let items: [Repair]
+}
+
+/// Objet trouvé (忘れ物) : api/src/functions/lostfound.js.
+struct LostItem: Codable, Identifiable, Equatable {
+    let id: String
+    let text: String
+    let roomId: String?
+    let roomNumber: String?
+    let place: String
+    let hasPhoto: Bool
+    let foundAt: String
+    let foundBy: String
+    let status: String // stored / returned / police / disposed
+    let note: String
+    let closedAt: String?
+    let closedBy: String
+
+    static let closedStatuses = ["returned", "police", "disposed"]
+}
+
+struct LostResponse: Decodable {
+    let items: [LostItem]
+}

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		07E41A46006099C47F843C7F /* TeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E563317DF29F804EB12C301 /* TeamView.swift */; };
 		07F61FE0B79A005CB5418997 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7938A24E98F2F238DDCEA9 /* API.swift */; };
+		0BAD1FC94A256D3C396FE266 /* RepairsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7990E3AD38FD01857AB546 /* RepairsView.swift */; };
 		1F12D3328A9C9C909F5DCEC8 /* HotelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA311B9101A12FD00E30961C /* HotelStore.swift */; };
 		2C87D55909ACE142FC8FDDA0 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23504F61257BA4D10DC4B9E7 /* MoreView.swift */; };
 		36CABB83054B327EBD2C338E /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCCCCB14F3CA09E0D48E93F5 /* L10n.swift */; };
@@ -18,12 +19,14 @@
 		4CED83EEFE9AA0E1667BF492 /* RoomDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E76DC651F02F727E393C225 /* RoomDetailView.swift */; };
 		51C07BFADC25E56E1069C9B1 /* HotelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3EE746EE41B4112553A667 /* HotelView.swift */; };
 		5500B43EBE80800929E20C68 /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995D0A2DFC2075CBFCCD0BDC /* Live.swift */; };
+		5F3060EBA1D5254CF8678E0F /* PhotoTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF19780AFC87A429910BD4B9 /* PhotoTools.swift */; };
 		6D4C55FE0DA925B4618A73A7 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAD5C9A0A48085C1A326ECF /* ChatView.swift */; };
 		6E720EDD2F2613C90FE6F659 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 94964A6C04D56D986DEF5DE5 /* Assets.xcassets */; };
 		6FB216642F587527FC095022 /* RoomsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBAB7C11E15DC35057E388A /* RoomsMapView.swift */; };
 		76D37CC7B16BB11986790D3D /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2CCCAECFFF6F6D8BD863A5A /* Session.swift */; };
 		7C03400AF6187E5E69E9DEEE /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36818DE55BDB4EAF0DB6E6A /* StatsView.swift */; };
 		9568587844436E1B39B01011 /* BookingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24CC6BF7FCCFCAF99137471A /* BookingsView.swift */; };
+		AAA007D2FF11C72A3FD71C44 /* LostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72557D0EB9980D6302A7E1C8 /* LostView.swift */; };
 		B01209CF2842F7EE6546F844 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B17DC6534E0315C35539C5C /* Format.swift */; };
 		B58D2C4A75EF3A49D95F1FAF /* HotelsOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */; };
 		C3738B40819151C7CD950AF4 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */; };
@@ -40,6 +43,8 @@
 		3E3EE746EE41B4112553A667 /* HotelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelView.swift; sourceTree = "<group>"; };
 		4E563317DF29F804EB12C301 /* TeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamView.swift; sourceTree = "<group>"; };
 		5CCA72B8EFFABB65321FD57B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		72557D0EB9980D6302A7E1C8 /* LostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LostView.swift; sourceTree = "<group>"; };
+		7A7990E3AD38FD01857AB546 /* RepairsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepairsView.swift; sourceTree = "<group>"; };
 		7E76DC651F02F727E393C225 /* RoomDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomDetailView.swift; sourceTree = "<group>"; };
 		87320F0045C4A8506C62164B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		94964A6C04D56D986DEF5DE5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -54,6 +59,7 @@
 		C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelsOverviewView.swift; sourceTree = "<group>"; };
 		CCCCCB14F3CA09E0D48E93F5 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		DA7938A24E98F2F238DDCEA9 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		DF19780AFC87A429910BD4B9 /* PhotoTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTools.swift; sourceTree = "<group>"; };
 		EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		F47A8485B37078AFFA2642A2 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -109,8 +115,11 @@
 				C6BE1D456741EFD186F8EEDE /* HotelsOverviewView.swift */,
 				3E3EE746EE41B4112553A667 /* HotelView.swift */,
 				EEBF6C40C1AE8A8E8B49C08E /* LoginView.swift */,
+				72557D0EB9980D6302A7E1C8 /* LostView.swift */,
 				23504F61257BA4D10DC4B9E7 /* MoreView.swift */,
+				DF19780AFC87A429910BD4B9 /* PhotoTools.swift */,
 				A20D45F4256CB2F822891F70 /* QRScannerView.swift */,
+				7A7990E3AD38FD01857AB546 /* RepairsView.swift */,
 				F47A8485B37078AFFA2642A2 /* RequestsView.swift */,
 				7E76DC651F02F727E393C225 /* RoomDetailView.swift */,
 				9BBAB7C11E15DC35057E388A /* RoomsMapView.swift */,
@@ -203,9 +212,12 @@
 				36CABB83054B327EBD2C338E /* L10n.swift in Sources */,
 				5500B43EBE80800929E20C68 /* Live.swift in Sources */,
 				C3738B40819151C7CD950AF4 /* LoginView.swift in Sources */,
+				AAA007D2FF11C72A3FD71C44 /* LostView.swift in Sources */,
 				3DDA126DCF99804085228982 /* Models.swift in Sources */,
 				2C87D55909ACE142FC8FDDA0 /* MoreView.swift in Sources */,
+				5F3060EBA1D5254CF8678E0F /* PhotoTools.swift in Sources */,
 				42D885A0F87F6724123D250E /* QRScannerView.swift in Sources */,
+				0BAD1FC94A256D3C396FE266 /* RepairsView.swift in Sources */,
 				396ABF4A8D5E3F88377511C9 /* RequestsView.swift in Sources */,
 				4CED83EEFE9AA0E1667BF492 /* RoomDetailView.swift in Sources */,
 				6FB216642F587527FC095022 /* RoomsMapView.swift in Sources */,
@@ -230,7 +242,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HotelOps/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Hotel Ops";
-				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードを読み取るためにカメラを使います。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードの読み取りと、不具合・忘れ物の写真の撮影にカメラを使います。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -379,7 +391,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HotelOps/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Hotel Ops";
-				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードを読み取るためにカメラを使います。";
+				INFOPLIST_KEY_NSCameraUsageDescription = "客室のQRコードの読み取りと、不具合・忘れ物の写真の撮影にカメラを使います。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

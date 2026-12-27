@@ -87,6 +87,7 @@ struct HotelView: View {
             }
             NavigationStack { MoreView(store: store) }
                 .tabItem { Label(t("tabMore"), systemImage: "ellipsis.circle") }
+                .badge(store.openRepairCount)
         }
         .alert(t("error"), isPresented: .init(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
             Button("OK") { store.error = nil }
