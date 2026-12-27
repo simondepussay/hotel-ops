@@ -7,7 +7,7 @@ import { route, str, HttpError } from '../lib/http.js';
 import { list, get, put, remove } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
-import { translate, STAFF_LANGS, glossaryOf } from '../lib/translate.js';
+import { translate, staffLangsOf, glossaryOf } from '../lib/translate.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
 import { departsToday } from './arrivals.js';
 import { GUEST_LANGS } from './guest.js';
@@ -57,7 +57,7 @@ route('guest-survey-put', ['PUT'], 'r/{code}/survey', async ({ request, context,
   // Le commentaire est traduit pour le staff ; inutile de le refaire s'il n'a pas changé.
   let from = before?.lang || lang || null;
   let tr = before?.tr ? JSON.parse(before.tr) : {};
-  if (comment && comment !== before?.comment) ({ from, tr } = await translate(comment, STAFF_LANGS, { log: context.log, glossary: glossaryOf(hotel) }));
+  if (comment && comment !== before?.comment) ({ from, tr } = await translate(comment, staffLangsOf(hotel), { log: context.log, glossary: glossaryOf(hotel) }));
   if (!comment) tr = {};
   const entity = {
     partitionKey: hotel.rowKey,

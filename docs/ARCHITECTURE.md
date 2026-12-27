@@ -96,8 +96,9 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 - Un fil par **séjour** (`stayId`). Au départ du client, les messages sont **effacés** (vie privée, loi APPI). Les demandes restent, car elles servent au suivi du travail.
 - La traduction se fait **une seule fois, à l'envoi**, et elle est enregistrée avec le message :
-  - un message du client est traduit en japonais, anglais et français, les langues du staff ;
-  - un message du staff est traduit dans la langue du client, et aussi en ja/en/fr pour les autres employés.
+  - un message du client est traduit en japonais, anglais et français, les langues du staff, plus le vietnamien et l'indonésien si le director les a activés (`staffLangs` sur l'hôtel, voir « Langues ») ;
+  - un message du staff est traduit dans la langue du client, et aussi dans les langues du staff pour les autres employés.
+- Le staff qui lit en vietnamien ou en indonésien voit l'anglais quand cette langue manque (langue pas activée, message plus ancien) : `pickTr` dans `app/src/chat.js`, `inLang` pour les notifications push.
 - Le client a deux chinois : simplifié (`zh`, Chine continentale) et traditionnel (`zh-Hant`, Taïwan et Hong Kong). Translator les distingue aussi à la détection. Un texte traduit avant l'ajout du traditionnel n'a que le simplifié : le client en traditionnel voit alors le simplifié plutôt que l'original japonais, jusqu'au prochain enregistrement du texte.
 - Translator détecte la langue réellement écrite. Si un client a choisi l'anglais mais écrit en chinois, la traduction reste juste.
 - Chacun voit le message dans sa langue, avec un bouton « original ». Une erreur de traduction se repère toujours.
@@ -286,8 +287,9 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 
 ## Langues
 
-- Staff et director : 日本語 (par défaut), EN, FR. Le japonais est choisi sauf si le navigateur est en français ou en anglais.
-- Client : FR, EN, JA, 中文, 한국어, ES, DE.
+- Staff et director : 日本語 (par défaut), EN, FR, VI, ID. Le japonais est choisi sauf si le navigateur est dans une de ces autres langues. Le vietnamien et l'indonésien sont traduits depuis l'anglais par Translator puis corrigés à la main pour les textes courts : à faire relire par quelqu'un dont c'est la langue.
+- Le director active dans 設定 les langues du staff en plus (« スタッフの言語（追加） ») : les messages, demandes, remarques de commande et commentaires d'enquête des clients sont alors aussi traduits en vietnamien ou en indonésien. Désactivé par défaut, car chaque langue ajoutée augmente le volume de traduction.
+- Client : 11 langues (voir « Langues des clients »).
 
 ## Phases
 

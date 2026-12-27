@@ -11,6 +11,17 @@ const FROM_AZURE = { 'zh-Hans': 'zh' };
 
 // Langues que le staff peut lire : chaque message client est traduit dans ces trois langues.
 export const STAFF_LANGS = ['ja', 'en', 'fr'];
+// Langues du staff en plus, choisies par le director (employés vietnamiens, indonésiens…) :
+// seulement si l'hôtel en a besoin, car chaque langue ajoutée augmente le coût de traduction.
+export const EXTRA_STAFF_LANGS = ['vi', 'id'];
+export const extraStaffLangs = (hotel) => {
+  try {
+    return (hotel?.staffLangs ? JSON.parse(hotel.staffLangs) : []).filter((l) => EXTRA_STAFF_LANGS.includes(l));
+  } catch {
+    return [];
+  }
+};
+export const staffLangsOf = (hotel) => [...STAFF_LANGS, ...extraStaffLangs(hotel)];
 
 export const translationEnabled = () => !!KEY;
 

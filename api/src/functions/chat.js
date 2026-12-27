@@ -5,7 +5,7 @@ import { route, need, str, HttpError } from '../lib/http.js';
 import { list, merge, insert, get, timeKey } from '../lib/db.js';
 import { currentUser, canAccessHotel, requireRight } from '../lib/auth.js';
 import { roomByCode, guestStay } from '../lib/model.js';
-import { translate, STAFF_LANGS, glossaryOf } from '../lib/translate.js';
+import { translate, staffLangsOf, glossaryOf } from '../lib/translate.js';
 import { publish, hotelGroup, stayGroup } from '../lib/realtime.js';
 import { GUEST_LANGS } from './guest.js';
 import { pushToHotel, pushText, inLang } from '../lib/push.js';
@@ -60,7 +60,7 @@ route('chat-send', ['POST'], 'r/{code}/messages', async ({ request, context, par
   const declared = GUEST_LANGS.includes(body.lang) ? body.lang : null;
   const guestLang = (who === 'guest' ? declared : null) || room.guestLang || 'en';
   // Translator détecte la langue réellement écrite ; on traduit vers les langues de l'autre côté.
-  const targets = who === 'guest' ? STAFF_LANGS : [guestLang, ...STAFF_LANGS];
+  const targets = who === 'guest' ? staffLangsOf(hotel) : [guestLang, ...staffLangsOf(hotel)];
   const { from, tr } = text ? await translate(text, targets, { log: context.log, glossary: glossaryOf(hotel) }) : { from: null, tr: {} };
 
   const rowKey = timeKey();

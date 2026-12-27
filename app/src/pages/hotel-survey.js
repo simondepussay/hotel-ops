@@ -2,6 +2,7 @@
 // répartition des étoiles, langues, et les commentaires traduits. Plus l'export CSV de la période.
 import { h, fill } from '../dom.js';
 import { icon } from '../icons.js';
+import { pickTr } from '../chat.js';
 import { t, errText, lang } from '../i18n/staff.js';
 import { GUEST_LANGS } from '../i18n/guest.js';
 import { api } from '../api.js';
@@ -20,7 +21,8 @@ const when = (iso) =>
   });
 
 function answerItem(a, onDelete) {
-  const translated = a.comment && a.lang !== lang && a.tr?.[lang];
+  const picked = a.comment ? pickTr(a.tr, a.lang, lang) : null;
+  const translated = picked?.[0];
   return h(
     'li',
     { class: 'card sv-answer' + (a.overall <= 2 ? ' low' : '') },
@@ -36,7 +38,7 @@ function answerItem(a, onDelete) {
       ? h(
           'div',
           { class: 'sv-comment' },
-          h('p', { lang: translated ? lang : a.lang || undefined }, translated ? a.tr[lang] : a.comment),
+          h('p', { lang: translated ? picked[1] : a.lang || undefined }, translated || a.comment),
           translated ? h('small', { class: 'request-original', lang: a.lang }, `${t('showOriginal')} (${a.lang}) : ${a.comment}`) : null,
         )
       : null,
