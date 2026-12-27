@@ -17,6 +17,7 @@ import { planCard } from './arrivals.js';
 import { fillGuestCrowd } from './crowd.js';
 import { photoPicker, loadPhoto, thumb } from '../photos.js';
 import { shopView, orderLines, yen } from './shop.js';
+import { faqEntries, matchFaq, faqIn } from '../faq.js';
 
 export async function roomPage(code) {
   mount(loading());
@@ -44,6 +45,10 @@ function staffRoom(code, data) {
   let guestLangCode = room.guestLang;
   const threadBox = h('div', { class: 'chat-scroll' });
   const langLabel = h('small', { class: 'with-icon' });
+  // Réponse de la FAQ proposée quand le dernier message du client ressemble à une question fréquente.
+  const faqBox = h('div', { class: 'faq-suggest', hidden: true });
+  let faq = null; // questions fréquentes de l'hôtel, chargées avec le chat
+  let replyBox = null; // zone de réponse du chat (pour y insérer une réponse de la FAQ)
 
   // Note du séjour (commandes du catalogue), à encaisser au départ.
   const billBox = h('div', { class: 'bill-box' });
@@ -77,7 +82,42 @@ function staffRoom(code, data) {
     } catch {
       return;
     }
+    if (!faq) {
+      try {
+        faq = faqEntries((await api(`hotels/${hotel.id}/info`)).items);
+      } catch {
+        faq = [];
+      }
+    }
     renderThread();
+  }
+
+  function showFaqSuggestion() {
+    const last = messages?.[messages.length - 1];
+    const found = last && last.from === 'guest' && last.text && faq?.length ? matchFaq(faq, { text: last.text, lang: last.lang, tr: last.tr }, { max: 1 }) : [];
+    faqBox.hidden = !found.length;
+    if (!found.length) return fill(faqBox, null);
+    const v = faqIn(found[0], staffLang);
+    fill(
+      faqBox,
+      h('p', { class: 'with-icon faq-title' }, icon('info', 16), h('strong', null, t('faqSuggest'))),
+      h('p', { class: 'faq-q', lang: v.lang }, v.q),
+      h('p', { class: 'faq-answer', lang: v.lang }, v.a),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn-small btn-neutral',
+          onClick: () => {
+            if (!replyBox) return;
+            replyBox.value = v.a;
+            replyBox.focus();
+          },
+        },
+        icon('pencil', 16),
+        t('faqUse'),
+      ),
+    );
   }
 
   function renderThread() {
@@ -100,6 +140,7 @@ function staffRoom(code, data) {
         : loading(),
     );
     fill(langLabel, guestLangCode ? [icon('globe', 14), `${t('guestSpeaks')} : ${GUEST_LANGS[guestLangCode] || guestLangCode}`] : null);
+    showFaqSuggestion();
     scrollToEnd(threadBox);
   }
 
@@ -108,6 +149,7 @@ function staffRoom(code, data) {
     const text = h('textarea', { rows: 2, placeholder: t('chatPlaceholder'), maxlength: 1000 });
     const send = h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('send'), t('send'));
     const pick = photoPicker({ label: t('chatPhoto'), cls: 'btn-small btn-neutral photo-pick' });
+    replyBox = text;
     return h(
       'form',
       {
@@ -135,6 +177,7 @@ function staffRoom(code, data) {
         langLabel,
       ),
       threadBox,
+      faqBox,
       pick.preview,
       text,
       h('div', { class: 'chat-send-row' }, pick.button, send),
@@ -1006,6 +1049,20 @@ function guestRoom(code, data) {
     const err = h('p', { class: 'g-error', role: 'alert', hidden: true });
     const pick = photoPicker({ label: gt('addPhoto'), changeLabel: gt('changePhoto'), cls: 'g-photo-pick', onError: () => ((err.textContent = gt('error')), (err.hidden = false)) });
     fill(threadBox, loading());
+    // Pendant que le client écrit : les questions fréquentes qui ressemblent à son message.
+    const faqBox = h('div', { class: 'g-faq-suggest', hidden: true, 'aria-live': 'polite' });
+    let faqTimer = null;
+    const suggest = () => {
+      const entries = faqEntries(infoItems);
+      const found = text.value.trim().length >= 4 && entries.length ? matchFaq(entries, { text: text.value, lang: guestLang() }) : [];
+      faqBox.hidden = !found.length;
+      fill(faqBox, found.length ? [h('p', { class: 'g-faq-title' }, icon('info', 16), gt('faqMaybe')), faqList(found, guestLang() || 'en', found.length === 1), h('small', null, gt('faqStill'))] : null);
+    };
+    text.addEventListener('input', () => {
+      clearTimeout(faqTimer);
+      faqTimer = setTimeout(suggest, 350);
+    });
+    if (!infoItems?.length) fetchInfo();
     fill(
       container,
       h(
@@ -1040,6 +1097,7 @@ function guestRoom(code, data) {
               if (!messages.some((m) => m.id === message.id)) messages = [...messages, message];
               text.value = '';
               pick.clear();
+              suggest();
               renderThread();
             } catch (ex) {
               if (ex.code === 'stay_expired') return stayEnded();
@@ -1053,6 +1111,7 @@ function guestRoom(code, data) {
         threadBox,
         pick.preview,
         text,
+        faqBox,
         err,
         h('div', { class: 'g-actions' }, pick.button, send),
       ),
@@ -1204,6 +1263,18 @@ function guestRoom(code, data) {
   }
 
   // Écran des infos de l'hôtel, dans la langue du client (le texte d'origine reste consultable).
+  // Questions fréquentes : une question par ligne, la réponse s'ouvre d'un appui.
+  function faqList(qa, gl, open = false) {
+    return h(
+      'div',
+      { class: 'g-faq' },
+      qa.map((x) => {
+        const v = faqIn(x, gl);
+        return h('details', { class: 'g-faq-item', open }, h('summary', { lang: v.lang || null }, v.q), h('p', { lang: v.lang || null }, v.a));
+      }),
+    );
+  }
+
   async function infoView(container) {
     await fetchInfo();
     if (screen !== 'info') return;
@@ -1252,7 +1323,7 @@ function guestRoom(code, data) {
             'li',
             { class: 'g-card g-info-item' },
             h('span', { class: 'g-kind-icon small' }, icon(it.icon, 20)),
-            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle, it.places?.length ? placesList(it.places, gl) : null),
+            h('div', { class: 'g-info-main' }, titleEl, it.text ? textEl : null, toggle, it.places?.length ? placesList(it.places, gl) : null, it.qa?.length ? faqList(it.qa, gl) : null),
           );
         }),
       ),

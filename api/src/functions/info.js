@@ -9,9 +9,10 @@ import { loadHotel, guestStay } from '../lib/model.js';
 import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
 
-export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin'];
+export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin', 'chat'];
 const MAX_ITEMS = 40;
 const MAX_PLACES = 12;
+const MAX_QA = 30;
 
 // Lieux d'une info « 周辺観光 » (alentours) : nom, nom en anglais / rōmaji (facultatif), minutes à pied,
 // une phrase, lien de carte. Sans lien, l'app du client ouvre une recherche Google Maps sur le nom.
@@ -45,6 +46,37 @@ async function translatePlaces(places, log, glossary) {
 }
 const samePlaces = (a, b) => a.length === b.length && a.every((p, i) => p.text === b[i].text);
 
+// Questions fréquentes d'une info « よくある質問 » : une question et sa réponse, écrites par l'hôtel.
+// Les deux sont traduites dans les langues des clients. L'app s'en sert aussi pour proposer une réponse :
+// au client pendant qu'il écrit dans le chat, et au staff quand un message du client y ressemble.
+function readQa(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, MAX_QA)
+    .map((x) => ({ q: str(x?.q ?? '', 120), a: str(x?.a ?? '', 600) }))
+    .filter((x) => x.q && x.a);
+}
+
+// Traduit chaque question et sa réponse. On garde les traductions d'une entrée qui n'a pas changé.
+// tr = { en: { q, a }, … }. Quelques entrées à la fois : le plan gratuit de Translator répond vite « 429 ».
+async function translateQa(qa, old, log, glossary) {
+  const kept = new Map((old || []).map((x) => [`${x.q}\n${x.a}`, x]));
+  const out = [];
+  for (let i = 0; i < qa.length; i += 4) {
+    out.push(
+      ...(await Promise.all(
+        qa.slice(i, i + 4).map(async (x) => {
+          const k = kept.get(`${x.q}\n${x.a}`);
+          if (k) return { q: x.q, a: x.a, lang: k.lang, tr: k.tr };
+          const { lang, tr } = await translateInfo(x.q, x.a, log, glossary);
+          return { q: x.q, a: x.a, lang, tr: Object.fromEntries(Object.entries(tr).map(([l, v]) => [l, { q: v.title, a: v.text }])) };
+        }),
+      )),
+    );
+  }
+  return out;
+}
+
 function publicInfo(e) {
   return {
     id: e.rowKey,
@@ -55,6 +87,7 @@ function publicInfo(e) {
     tr: e.tr ? JSON.parse(e.tr) : {},
     order: e.order ?? 0,
     places: e.places ? JSON.parse(e.places) : [],
+    qa: e.qa ? JSON.parse(e.qa) : [],
   };
 }
 
@@ -96,7 +129,8 @@ function readFields(body, current = {}) {
   const text = body.text !== undefined ? str(body.text, 1000) : current.text || '';
   if (!title) throw new HttpError(400, 'bad_request');
   const places = body.places !== undefined ? readPlaces(body.places) : null; // null = inchangés
-  return { icon, title, text, places };
+  const qa = body.qa !== undefined ? readQa(body.qa) : null; // null = inchangées
+  return { icon, title, text, places, qa };
 }
 
 // Staff et director : lecture (le staff s'en sert pour répondre aux clients).
@@ -113,13 +147,18 @@ route('info-create', ['POST'], 'hotels/{hotelId}/info', async ({ request, contex
   requireRight(user, 'manage');
   const existing = await list('hotelinfo', hotel.rowKey);
   if (existing.length >= MAX_ITEMS) throw new HttpError(400, 'too_many_items');
-  const { places, ...fields } = readFields(body);
-  const [{ lang, tr }, placesTr] = await Promise.all([translateInfo(fields.title, fields.text, context.log, glossaryOf(hotel)), translatePlaces(places || [], context.log, glossaryOf(hotel))]);
+  const { places, qa, ...fields } = readFields(body);
+  const [{ lang, tr }, placesTr, qaTr] = await Promise.all([
+    translateInfo(fields.title, fields.text, context.log, glossaryOf(hotel)),
+    translatePlaces(places || [], context.log, glossaryOf(hotel)),
+    translateQa(qa || [], [], context.log, glossaryOf(hotel)),
+  ]);
   const item = {
     partitionKey: hotel.rowKey,
     rowKey: newId('i'),
     ...fields,
     places: JSON.stringify(placesTr),
+    qa: JSON.stringify(qaTr),
     lang: lang || '',
     tr: JSON.stringify(tr),
     order: existing.reduce((m, e) => Math.max(m, e.order ?? 0), 0) + 1,
@@ -136,7 +175,7 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
   requireRight(user, 'manage');
   const current = await get('hotelinfo', hotel.rowKey, params.id);
   if (!current) throw new HttpError(404, 'not_found');
-  const { places, ...fields } = readFields(body, current);
+  const { places, qa, ...fields } = readFields(body, current);
   const patch = { partitionKey: hotel.rowKey, rowKey: current.rowKey, ...fields, updatedAt: new Date().toISOString() };
   if (places) {
     // Lieux : on garde les traductions si les noms et les phrases n'ont pas changé (minutes ou lien seulement).
@@ -145,6 +184,7 @@ route('info-update', ['PATCH'], 'hotels/{hotelId}/info/{id}', async ({ request, 
       samePlaces(places, old) ? places.map((p, i) => ({ ...p, lang: old[i].lang, tr: old[i].tr })) : await translatePlaces(places, context.log, glossaryOf(hotel)),
     );
   }
+  if (qa) patch.qa = JSON.stringify(await translateQa(qa, current.qa ? JSON.parse(current.qa) : [], context.log, glossaryOf(hotel)));
   if (fields.title !== current.title || fields.text !== (current.text || '')) {
     const { lang, tr } = await translateInfo(fields.title, fields.text, context.log, glossaryOf(hotel));
     patch.lang = lang || '';

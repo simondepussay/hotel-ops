@@ -598,7 +598,7 @@ button.map-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px;
 .alert-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 14px; border: 2px solid var(--danger); border-radius: 999px; background: none; color: var(--danger); font-weight: 700; }
 .alert-form { margin-top: 12px; border: 2px solid var(--danger); display: flex; flex-direction: column; gap: 10px; }
 .alert-form h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--danger); font-size: 1.15rem; }
-.alert-lead { margin: 0; color: var(--muted, #666); font-size: 0.95rem; }
+.alert-lead { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .alert-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
 .alert-kind { padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); font-weight: 700; }
 .alert-kind[aria-pressed='true'] { border-color: var(--danger); background: var(--danger); color: #fff; }
@@ -868,3 +868,21 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 @media (max-width: 480px) { .product-row { grid-template-columns: auto 1fr auto; } .product-row-actions { grid-column: 1 / -1; justify-content: flex-end; } }
 .request-main > .btn-small { justify-self: start; align-self: flex-start; width: auto; }
 .product-row-actions { align-items: center; } .product-toggle { white-space: nowrap; }
+
+/* Questions fréquentes (FAQ) */
+.info-qa summary { cursor: pointer; color: var(--muted); font-size: 0.9em; }
+.info-qa dl { margin: 0.4em 0 0; }
+.info-qa dt { font-weight: 600; margin-top: 0.5em; }
+.info-qa dd { margin: 0.15em 0 0; white-space: pre-line; }
+.faq-suggest { border: 1px dashed var(--primary); border-radius: 10px; padding: 0.6em 0.8em; background: color-mix(in srgb, var(--primary) 7%, transparent); display: grid; gap: 0.4em; }
+.faq-suggest p { margin: 0; }
+.faq-suggest .faq-q { font-weight: 600; }
+.faq-suggest .faq-answer { white-space: pre-line; color: var(--muted); }
+.faq-suggest button { justify-self: start; }
+.g-faq { display: grid; gap: 0.4em; margin-top: 0.6em; }
+.g-faq-item { border: 1px solid var(--g-line, #e3e3e3); border-radius: 10px; padding: 0.55em 0.75em; background: var(--blue-50); }
+.g-faq-item summary { cursor: pointer; font-weight: 600; }
+.g-faq-item p { margin: 0.4em 0 0; white-space: pre-line; }
+.g-faq-suggest { display: grid; gap: 0.3em; }
+.g-faq-suggest .g-faq-title { margin: 0; display: flex; align-items: center; gap: 0.35em; font-weight: 600; font-size: 0.92em; }
+.g-faq-suggest small { color: var(--g-muted, #777); }
