@@ -49,6 +49,9 @@ function staffRoom(code, data) {
   const faqBox = h('div', { class: 'faq-suggest', hidden: true });
   let faq = null; // questions fréquentes de l'hôtel, chargées avec le chat
   let replyBox = null; // zone de réponse du chat (pour y insérer une réponse de la FAQ)
+  let aiInfo = null; // { mode, paused, handoff } : réponses de l'IA pour cette chambre
+  const aiBar = h('div', { class: 'ai-bar', hidden: true });
+  let draftBtn = null; // bouton « AIで下書き » du chat (visible si l'IA est activée)
 
   // Note du séjour (commandes du catalogue), à encaisser au départ.
   const billBox = h('div', { class: 'bill-box' });
@@ -78,7 +81,7 @@ function staffRoom(code, data) {
   async function loadChat() {
     if (!room.occupied || !front) return;
     try {
-      ({ messages, guestLang: guestLangCode } = await api(`r/${code}/messages`));
+      ({ messages, guestLang: guestLangCode, ai: aiInfo } = await api(`r/${code}/messages`));
     } catch {
       return;
     }
@@ -90,6 +93,37 @@ function staffRoom(code, data) {
       }
     }
     renderThread();
+  }
+
+  // Barre de l'IA au-dessus du fil : état, demande de reprise par le staff, pause / reprise.
+  function drawAiBar() {
+    const on = aiInfo && aiInfo.mode !== 'off';
+    aiBar.hidden = !on;
+    if (draftBtn) draftBtn.hidden = !on;
+    if (!on) return fill(aiBar, null);
+    fill(
+      aiBar,
+      aiInfo.handoff ? h('p', { class: 'ai-handoff with-icon', role: 'status' }, icon('alert', 16), h('strong', null, t('aiHandoffBanner'))) : null,
+      aiInfo.mode === 'auto'
+        ? h(
+            'div',
+            { class: 'ai-state' },
+            h('span', { class: 'with-icon' }, icon('sparkle', 16), aiInfo.paused ? t('aiStatePaused') : t('aiStateAuto')),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn-small btn-neutral',
+                onClick: async () => {
+                  ({ ai: aiInfo } = await api(`r/${code}/ai-pause`, { method: 'POST', body: { paused: !aiInfo.paused } }));
+                  drawAiBar();
+                },
+              },
+              aiInfo.paused ? t('aiResume') : t('aiPause'),
+            ),
+          )
+        : null,
+    );
   }
 
   function showFaqSuggestion() {
@@ -133,6 +167,7 @@ function staffRoom(code, data) {
               empty: t('chatEmpty'),
               staff: t('team'),
               guest: t('guestLabel'),
+              ai: t('aiLabel'),
             },
             time: dateTime,
             photo: (m) => loadPhoto(`r/${code}/messages/${m.id}/photo`, { 'x-hotel-token': session.token || '' }),
@@ -141,6 +176,7 @@ function staffRoom(code, data) {
     );
     fill(langLabel, guestLangCode ? [icon('globe', 14), `${t('guestSpeaks')} : ${GUEST_LANGS[guestLangCode] || guestLangCode}`] : null);
     showFaqSuggestion();
+    drawAiBar();
     scrollToEnd(threadBox);
   }
 
@@ -150,6 +186,39 @@ function staffRoom(code, data) {
     const send = h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('send'), t('send'));
     const pick = photoPicker({ label: t('chatPhoto'), cls: 'btn-small btn-neutral photo-pick' });
     replyBox = text;
+    const draftNote = h('p', { class: 'hint ai-draft-note', hidden: true });
+    const draft = h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn-small btn-neutral ai-draft',
+        hidden: !aiInfo || aiInfo.mode === 'off',
+        onClick: async () => {
+          draft.disabled = true;
+          const label = draft.lastChild.textContent;
+          draft.lastChild.textContent = t('aiDrafting');
+          draftNote.hidden = true;
+          try {
+            const r = await api(`r/${code}/ai-draft`, { method: 'POST', body: { lang: staffLang } });
+            text.value = r.text;
+            text.focus();
+            if (r.handoff) {
+              draftNote.textContent = `${t('aiDraftHandoff')}${r.reason ? ` (${r.reason})` : ''}`;
+              draftNote.hidden = false;
+            }
+          } catch (ex) {
+            draftNote.textContent = errText(ex);
+            draftNote.hidden = false;
+          } finally {
+            draft.disabled = false;
+            draft.lastChild.textContent = label;
+          }
+        },
+      },
+      icon('sparkle', 16),
+      h('span', null, t('aiDraft')),
+    );
+    draftBtn = draft;
     return h(
       'form',
       {
@@ -176,11 +245,13 @@ function staffRoom(code, data) {
         h('h2', { class: 'with-icon' }, icon('chat', 22), t('chat')),
         langLabel,
       ),
+      aiBar,
       threadBox,
       faqBox,
       pick.preview,
       text,
-      h('div', { class: 'chat-send-row' }, pick.button, send),
+      draftNote,
+      h('div', { class: 'chat-send-row' }, pick.button, draft, send),
     );
   }
 
@@ -1034,6 +1105,7 @@ function guestRoom(code, data) {
           staff: gt('staff'),
           guest: gt('you'),
           photo: gt('photo'),
+          ai: gt('aiReply'),
         },
         time,
         photo: (m) => loadPhoto(`r/${code}/messages/${m.id}/photo`, { 'x-guest-token': token || '' }),
@@ -1041,6 +1113,28 @@ function guestRoom(code, data) {
     );
     markSeen();
     scrollToEnd(threadBox);
+  }
+
+  // Réponse automatique de l'IA (si l'hôtel l'a activée) : l'app la demande après le délai donné par
+  // le serveur (tout de suite la nuit). Le serveur revérifie que personne n'a répondu entre-temps.
+  let aiTimer = null;
+  function askAi(afterSec) {
+    clearTimeout(aiTimer);
+    if (afterSec == null) return;
+    aiTimer = setTimeout(async () => {
+      const note = document.querySelector('.g-ai-writing');
+      if (note) note.hidden = false;
+      try {
+        const r = await api(`r/${code}/ai-reply`, { method: 'POST', guest: token });
+        if (r.message && !messages.some((m) => m.id === r.message.id)) messages = [...messages, r.message];
+        if (r.message && screen === 'chat') renderThread();
+      } catch {
+        /* pas de réponse automatique : le staff répondra */
+      } finally {
+        const n = document.querySelector('.g-ai-writing');
+        if (n) n.hidden = true;
+      }
+    }, afterSec * 1000);
   }
 
   async function chatView(container) {
@@ -1088,11 +1182,12 @@ function guestRoom(code, data) {
             send.disabled = true;
             err.hidden = true;
             try {
-              const { message } = await api(`r/${code}/messages`, {
+              const { message, aiAfterSec } = await api(`r/${code}/messages`, {
                 method: 'POST',
                 guest: token,
                 body: { text: text.value, lang: guestLang(), photo: pick.get() },
               });
+              askAi(aiAfterSec);
               // Le temps réel a peut-être déjà rechargé le fil pendant l'envoi : pas de doublon.
               if (!messages.some((m) => m.id === message.id)) messages = [...messages, message];
               text.value = '';
@@ -1109,6 +1204,7 @@ function guestRoom(code, data) {
           },
         },
         threadBox,
+        h('p', { class: 'g-ai-writing', hidden: true, 'aria-live': 'polite' }, icon('sparkle', 14), gt('aiWriting')),
         pick.preview,
         text,
         faqBox,

@@ -134,6 +134,20 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - **Proposition au staff** : quand le dernier message du chat d'une chambre vient du client et ressemble à une question, la réponse est montrée au-dessus de la zone de réponse, dans la langue du staff. « この回答を入れる » la copie dans la zone de réponse ; le staff la relit et l'envoie, et elle est traduite comme tout message.
 - La comparaison se fait dans une langue que le message et la question ont tous les deux (original ou traduction).
 
+## Réponses de l'IA dans le chat
+
+- Fournisseur : **Azure OpenAI**, ressource « AI services » `hotelops-ai` (rg-hotel-ops, Korea Central), déploiement `gpt-4.1-mini` en **Global Standard**. Le traitement peut avoir lieu dans toute région Azure (l'abonnement étudiant n'a de quota ni pour la Data Zone APAC ni pour les modèles plus récents). Réglages : `AI_ENDPOINT`, `AI_KEY`, `AI_DEPLOYMENT`. Sans clé, l'IA est indisponible et le chat marche comme avant.
+- Réglage de l'hôtel `ai` (director, carte « AI応答 » dans 設定), **désactivé par défaut** :
+  - `off` ;
+  - `draft` : bouton « AIで下書き » dans le chat de la chambre ; le brouillon arrive dans la langue du staff, qui le relit et l'envoie (`POST r/{code}/ai-draft`) ;
+  - `auto` : l'IA répond seule **la nuit** (plage `nightFrom`–`nightTo`, heure du Japon) tout de suite, et **le jour** si personne n'a répondu après `afterMin` minutes (3, 5, 10 ou 15). Les brouillons restent disponibles.
+- Pas de minuterie côté serveur (les Functions d'une Static Web App n'ont que des déclencheurs HTTP) : la réponse à un message du client donne `aiAfterSec`, et l'app du client demande `POST r/{code}/ai-reply` après ce délai. Le serveur revérifie tout (mode, pause, dernier message toujours du client, délai écoulé), puis encore une fois après la réponse de l'IA, au cas où le staff aurait répondu entre-temps.
+- L'IA ne connaît que ce que l'hôtel a écrit : infos (avec FAQ et lieux), installations réservables, téléphone de la réception. Réponse imposée en JSON (`reply`, `handoff`, `reason`) : quand il faut une action ou une décision du staff, quand la réponse n'est pas dans les infos ou en cas d'urgence (119 / 110), elle le dit au client et passe `handoff` à vrai → bandeau « AIがスタッフの対応を依頼しました » dans le chat de la chambre et notification push à la réception.
+- **Reprise humaine** : « 自分で対応する » met l'IA en pause pour ce séjour (`aiPaused = stayId`) ; « AIに戻す » la relance. Une réponse du staff efface le bandeau de reprise.
+- Le message de l'IA est enregistré comme un message du staff avec `ai: true` : le client voit « Réponse automatique (IA) », le staff le lit traduit avec l'étiquette « AI自動応答 ». Les codes (Wi-Fi, mots de passe, numéros) restent tels quels dans la traduction.
+- Filtre de contenu d'Azure : si un message du fil le déclenche (tentative de détourner l'IA, message déplacé), on réessaie avec le dernier message seul ; s'il bloque encore, pas de réponse automatique, et la réception est prévenue.
+- Garde-fou de coût : 30 réponses automatiques par séjour au plus. Le nom des clients n'est jamais envoyé.
+
 ## Contrôle après le ménage (点検)
 
 - Réglage de l'hôtel `inspection`, activé par le director dans « 設定 » (désactivé par défaut : rien ne change pour un hôtel qui ne l'utilise pas).

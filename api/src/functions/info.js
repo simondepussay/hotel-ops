@@ -102,7 +102,7 @@ const byOrder = (a, b) => a.order - b.order;
 // On entoure chaque code de la balise de dictionnaire de Translator, qui impose sa « traduction » : lui-même.
 const CODE = /[A-Za-z0-9][A-Za-z0-9._@#:\/+-]*[A-Za-z0-9]|[0-9]/g;
 const isCode = (w) => (/[0-9]/.test(w) && !/^[0-9]+$/.test(w)) || (w.length >= 3 && /[A-Z]/.test(w) && /^[A-Z0-9._@#:\/+-]+$/.test(w));
-function protectCodes(text) {
+export function protectCodes(text) {
   return text.replace(CODE, (w) => (isCode(w) ? `<mstrans:dictionary translation="${w}">${w}</mstrans:dictionary>` : w));
 }
 

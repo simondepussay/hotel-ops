@@ -9,6 +9,9 @@
     "TRANSLATOR_REGION": "koreacentral",
     "WEBPUBSUB_CONNECTION": "",
     "VAPID_PUBLIC_KEY": "",
-    "VAPID_PRIVATE_KEY": ""
+    "VAPID_PRIVATE_KEY": "",
+    "AI_ENDPOINT": "",
+    "AI_KEY": "",
+    "AI_DEPLOYMENT": "gpt-4.1-mini"
   }
 }
