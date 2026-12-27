@@ -35,11 +35,13 @@ export const mapSearch = (name) => `https://www.google.com/maps/search/?api=1&qu
  */
 export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
   let items = [];
+  let couponCounts = {}; // « infoId|nom du lieu » → clients qui ont ouvert le coupon (30 jours)
   let editing = null; // { id: null | string, icon, title, text, hint }
 
   fill(body, loading());
   try {
     ({ items } = await api(`hotels/${hotelId}/info`));
+    couponCounts = (await api(`hotels/${hotelId}/coupon-stats`).catch(() => ({ counts: {} }))).counts;
   } catch (e) {
     fill(body, h('p', { class: 'error' }, errText(e)));
     return;
@@ -61,7 +63,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
       text: '',
       hint: t('h_' + name),
       // Alentours : on commence avec un lieu vide.
-      places: name === 'sights' ? [{ name: '', nameEn: '', minutes: '', url: '', text: '' }] : null,
+      places: name === 'sights' ? [{ name: '', nameEn: '', minutes: '', url: '', text: '', coupon: '', couponUntil: '' }] : null,
       // Questions fréquentes : on commence avec une question vide.
       qa: name === 'faq' ? [{ q: '', a: '' }] : null,
     };
@@ -91,6 +93,12 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
             h('label', null, t('placeUrl'), h('input', { value: p.url, type: 'url', maxlength: 500, placeholder: 'https://maps.app.goo.gl/…', onInput: (e) => (p.url = e.target.value) })),
             h(
               'div',
+              { class: 'place-line place-coupon' },
+              h('label', { class: 'place-name' }, h('span', { class: 'with-icon' }, icon('ticket', 16), t('placeCoupon')), h('input', { value: p.coupon || '', maxlength: 80, placeholder: t('placeCouponPh'), onInput: (e) => (p.coupon = e.target.value) })),
+              h('label', { class: 'place-until' }, t('placeCouponUntil'), h('input', { value: p.couponUntil || '', type: 'date', onInput: (e) => (p.couponUntil = e.target.value) })),
+            ),
+            h(
+              'div',
               { class: 'place-actions' },
               h('a', { class: 'btn-small btn-neutral', href: p.url || mapSearch(p.name || ''), target: '_blank', rel: 'noopener' }, icon('map', 16), t('placeCheck')),
               h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.splice(i, 1), draw()) }, icon('trash', 16), t('delete')),
@@ -98,7 +106,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
           ),
         ),
         state.places.length < 12
-          ? h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.push({ name: '', nameEn: '', minutes: '', url: '', text: '' }), draw()) }, icon('plus', 16), t('placeAdd'))
+          ? h('button', { type: 'button', class: 'btn-small btn-neutral', onClick: () => (state.places.push({ name: '', nameEn: '', minutes: '', url: '', text: '', coupon: '', couponUntil: '' }), draw()) }, icon('plus', 16), t('placeAdd'))
           : null,
       );
     draw();
@@ -239,6 +247,22 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
     }
   }
 
+  // Coupon d'un lieu dans la liste : texte, date de fin (« 期限切れ » si passée) et nombre de clients
+  // qui l'ont ouvert sur 30 jours (à montrer au commerçant).
+  function couponLine(it, p) {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const expired = p.couponUntil && p.couponUntil < today;
+    const views = couponCounts[`${it.id}|${p.name}`] || 0;
+    return h(
+      'div',
+      { class: 'info-coupon' + (expired ? ' expired' : '') },
+      icon('ticket', 14),
+      h('span', null, p.coupon),
+      p.couponUntil ? h('small', null, expired ? t('couponExpired') : t('couponUntil').replace('{d}', p.couponUntil)) : null,
+      h('small', { class: 'info-coupon-views' }, t('couponViews').replace('{n}', views)),
+    );
+  }
+
   function itemCard(it, i) {
     if (editing && editing.id === it.id) return h('li', null, editor());
     const s = shown(it);
@@ -252,7 +276,19 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
         h('strong', null, s.title),
         s.text ? h('p', { class: 'info-text' }, s.text) : null,
         it.places?.length
-          ? h('ul', { class: 'info-places' }, it.places.map((p) => h('li', null, h('a', { href: p.url || mapSearch(p.name), target: '_blank', rel: 'noopener' }, icon('map', 14), p.nameEn ? `${p.name} (${p.nameEn})` : p.name), p.minutes != null ? h('small', null, ` · ${t('placeWalk').replace('{n}', p.minutes)}`) : null)))
+          ? h(
+              'ul',
+              { class: 'info-places' },
+              it.places.map((p) =>
+                h(
+                  'li',
+                  null,
+                  h('a', { href: p.url || mapSearch(p.name), target: '_blank', rel: 'noopener' }, icon('map', 14), p.nameEn ? `${p.name} (${p.nameEn})` : p.name),
+                  p.minutes != null ? h('small', null, ` · ${t('placeWalk').replace('{n}', p.minutes)}`) : null,
+                  p.coupon ? couponLine(it, p) : null,
+                ),
+              ),
+            )
           : null,
         it.qa?.length
           ? h('details', { class: 'info-qa' }, h('summary', null, t('faqCount').replace('{n}', it.qa.length)), h('dl', null, it.qa.map((x) => { const v = faqIn(x, lang); return [h('dt', { lang: v.lang }, v.q), h('dd', { lang: v.lang }, v.a)]; })))
@@ -278,7 +314,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
                     title: it.title,
                     text: it.text,
                     hint: '',
-                    places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text })) : null,
+                    places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text, coupon, couponUntil }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text, coupon: coupon || '', couponUntil: couponUntil || '' })) : null,
                     qa: it.qa?.length || it.icon === 'chat' ? (it.qa || []).map(({ q, a }) => ({ q, a })) : null,
                   };
                   render();

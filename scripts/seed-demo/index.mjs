@@ -167,7 +167,7 @@ async function wipeHotel(hotelId) {
     if (link && link.hotelId === hotelId) await batch('roomcodes', [link], 'delete');
   }
   await batch('rooms', rooms, 'delete');
-  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs', 'products']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
+  for (const t of ['requests', 'cleanings', 'hotelinfo', 'facilities', 'lostfound', 'arrivals', 'surveys', 'repairs', 'products', 'couponviews']) await wipe(t, odata`PartitionKey eq ${hotelId}`);
   // Photos des objets trouvés (conteneur « photos », dossier de l'hôtel).
   const photos = BlobServiceClient.fromConnectionString(CONN).getContainerClient('photos');
   if (await photos.exists()) {
@@ -466,7 +466,12 @@ async function seedHotel(H, staffHash) {
       // Seule la phrase est traduite (le nom ne l'est jamais, comme dans l'app) : on la met en « titre » du cache.
       const ptr = Object.fromEntries(Object.entries(await cachedInfo(p.text, '')).map(([l, v]) => [l, { text: v.title }]));
       ptr.en = { text: p.en[1] };
-      placeRows.push({ name: p.name, nameEn: p.en[0], text: p.text, minutes: p.minutes, url: '', lang: 'ja', tr: ptr });
+      // Coupon du commerce : traduit de la même façon, anglais écrit à la main.
+      if (p.coupon) {
+        for (const [l, v] of Object.entries(await cachedInfo(p.coupon[0], '', H.glossary))) (ptr[l] ||= {}).coupon = v.title;
+        ptr.en.coupon = p.coupon[1];
+      }
+      placeRows.push({ name: p.name, nameEn: p.en[0], text: p.text, minutes: p.minutes, url: '', lang: 'ja', tr: ptr, coupon: p.coupon?.[0] || '', couponUntil: p.couponUntil || '' });
     }
     // Questions fréquentes (よくある質問) : question et réponse traduites ensemble, anglais écrit à la main.
     const qaRows = [];

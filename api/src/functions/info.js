@@ -3,11 +3,12 @@
 // dans les 11 langues des clients : le client lit directement la version traduite.
 // Table `hotelinfo` : une ligne par info, rangée dans le tiroir de l'hôtel (PartitionKey = hotelId).
 import { route, need, str, HttpError } from '../lib/http.js';
-import { get, insert, merge, list, remove, newId } from '../lib/db.js';
+import { get, insert, merge, put, list, remove, newId } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
 import { loadHotel, guestStay } from '../lib/model.js';
 import { translate, glossaryOf } from '../lib/translate.js';
 import { GUEST_LANGS } from './guest.js';
+import { local } from '../lib/time.js';
 
 export const INFO_ICONS = ['info', 'cup', 'utensils', 'wifi', 'bath', 'clock', 'car', 'phone', 'key', 'bed', 'bell', 'door', 'pin', 'chat'];
 const MAX_ITEMS = 40;
@@ -28,23 +29,34 @@ function readPlaces(raw) {
     if (m !== null && !(Number.isInteger(m) && m >= 0 && m <= 300)) throw new HttpError(400, 'bad_minutes');
     const url = String(p?.url ?? '').trim();
     if (url && (!/^https:\/\/[^\s"<>]+$/.test(url) || url.length > 500)) throw new HttpError(400, 'bad_url');
-    return { name, nameEn, text, minutes: m, url };
+    // Coupon du commerce (facultatif) : le client montre l'écran en boutique. Date de fin facultative.
+    const coupon = str(p?.coupon ?? '', 80);
+    const couponUntil = coupon ? String(p?.couponUntil ?? '').trim() : '';
+    if (couponUntil && !/^\d{4}-\d{2}-\d{2}$/.test(couponUntil)) throw new HttpError(400, 'bad_date');
+    return { name, nameEn, text, minutes: m, url, coupon, couponUntil };
   });
 }
 
-// Traduit la phrase de chaque lieu (une requête par lieu, en parallèle). tr = { en: { text }, … }.
+// Traduit la phrase et le coupon de chaque lieu (en parallèle). tr = { en: { text, coupon }, … }.
 async function translatePlaces(places, log, glossary) {
   return Promise.all(
     places.map(async (p) => {
-      if (!p.text) return { ...p, lang: null, tr: {} };
-      const x = await translate(protectCodes(p.text), GUEST_LANGS, { log, glossary });
+      const fields = ['text', 'coupon'].filter((k) => p[k]);
+      if (!fields.length) return { ...p, lang: null, tr: {} };
+      const done = await Promise.all(fields.map((k) => translate(protectCodes(p[k]), GUEST_LANGS, { log, glossary })));
+      const from = done[0].from || null;
       const tr = {};
-      for (const l of GUEST_LANGS) if (l !== x.from && x.tr[l]) tr[l] = { text: x.tr[l] };
-      return { ...p, lang: x.from || null, tr };
+      for (const l of GUEST_LANGS) {
+        if (l === from) continue;
+        const v = {};
+        fields.forEach((k, i) => done[i].tr[l] && (v[k] = done[i].tr[l]));
+        if (Object.keys(v).length) tr[l] = v;
+      }
+      return { ...p, lang: from, tr };
     }),
   );
 }
-const samePlaces = (a, b) => a.length === b.length && a.every((p, i) => p.text === b[i].text);
+const samePlaces = (a, b) => a.length === b.length && a.every((p, i) => p.text === b[i].text && (p.coupon || '') === (b[i].coupon || ''));
 
 // Questions fréquentes d'une info « よくある質問 » : une question et sa réponse, écrites par l'hôtel.
 // Les deux sont traduites dans les langues des clients. L'app s'en sert aussi pour proposer une réponse :
@@ -217,8 +229,34 @@ route('info-order', ['POST'], 'hotels/{hotelId}/info-order', async ({ request, p
 });
 
 // Client : seulement avec un séjour en cours (certaines infos, comme le Wi-Fi, ne sont pas publiques).
+// Les coupons arrivés à leur date de fin ne sont plus montrés.
 route('guest-info', ['GET'], 'r/{code}/info', async ({ request, params }) => {
   const { hotel } = await guestStay(request, params.code);
+  const today = local().date;
   const items = (await list('hotelinfo', hotel.rowKey)).map(publicInfo).sort(byOrder);
+  for (const it of items)
+    it.places = it.places.map((p) => (p.coupon && p.couponUntil && p.couponUntil < today ? { ...p, coupon: '', couponUntil: '' } : p));
   return { items };
+});
+
+// Le client a ouvert un coupon : compté une fois par séjour, par coupon et par jour (table `couponviews`).
+// Sert à montrer au commerçant combien de clients l'hôtel lui envoie.
+route('guest-coupon-view', ['POST'], 'r/{code}/coupon-view', async ({ request, params, body }) => {
+  const { hotel, stayId } = await guestStay(request, params.code);
+  const info = await get('hotelinfo', hotel.rowKey, str(need(body.info), 40));
+  const place = info?.places ? JSON.parse(info.places)[Number(body.i)] : null;
+  if (!place?.coupon) throw new HttpError(404, 'not_found');
+  const date = local().date;
+  await put('couponviews', { partitionKey: hotel.rowKey, rowKey: `${date}|${stayId}|${info.rowKey}|${place.name}`.slice(0, 200), date, info: info.rowKey, name: place.name });
+  return { ok: true };
+});
+
+// Staff : nombre de clients qui ont ouvert chaque coupon sur les 30 derniers jours (par nom de commerce).
+route('coupon-stats', ['GET'], 'hotels/{hotelId}/coupon-stats', async ({ request, params }) => {
+  const user = await requireUser(request);
+  const hotel = await loadHotel(params.hotelId, user);
+  const since = local(Date.now() - 30 * 864e5).date;
+  const counts = {};
+  for (const v of await list('couponviews', hotel.rowKey)) if (v.date >= since) counts[`${v.info}|${v.name}`] = (counts[`${v.info}|${v.name}`] || 0) + 1;
+  return { days: 30, counts };
 });

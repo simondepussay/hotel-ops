@@ -3245,6 +3245,132 @@
         "title": "Apakah ada mesin cuci?",
         "text": "Ya, ada mesin cuci dan pengering di lantai pertama (masing-masing berharga 300 yen)."
       }
+    },
+    "人形焼を1個サービスいたします。\n---\n": {
+      "en": {
+        "title": "We will provide one ningyo-yaki for free.",
+        "text": ""
+      },
+      "zh": {
+        "title": "我们会免费提供一个人形焼。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "我們會提供一份免費的人形焼。",
+        "text": ""
+      },
+      "ko": {
+        "title": "저희가 ningyo-yaki 한 개를 무료로 제공하겠습니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Nous fournirons un ningyo-yaki gratuitement.",
+        "text": ""
+      },
+      "es": {
+        "title": "Proporcionaremos un ningyo-yaki gratis.",
+        "text": ""
+      },
+      "de": {
+        "title": "Wir stellen eine ningyo-yaki kostenlos zur Verfügung.",
+        "text": ""
+      },
+      "th": {
+        "title": "เราจะแจก ningyo-yaki หนึ่งชิ้นให้ฟรี",
+        "text": ""
+      },
+      "vi": {
+        "title": "Chúng tôi sẽ cung cấp miễn phí một ningyo-yaki.",
+        "text": ""
+      },
+      "id": {
+        "title": "Kami akan menyediakan satu ningyo-yaki secara gratis.",
+        "text": ""
+      }
+    },
+    "隣の売店で温泉たまごを1個プレゼントします。\n---\n": {
+      "en": {
+        "title": "At the shop next door, you will receive one hot spring egg as a gift.",
+        "text": ""
+      },
+      "zh": {
+        "title": "在隔壁的店里，你将收到一颗温泉蛋作为礼物。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "在隔壁的店裡，你會收到一顆溫泉蛋作為禮物。",
+        "text": ""
+      },
+      "ko": {
+        "title": "옆 가게에서는 온천 달걀 하나를 선물로 받게 됩니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Dans la boutique d’à côté, vous recevrez un œuf de source chaude en cadeau.",
+        "text": ""
+      },
+      "es": {
+        "title": "En la tienda de al lado, recibirás un huevo de aguas termales como regalo.",
+        "text": ""
+      },
+      "de": {
+        "title": "Im Nachbargeschäft erhalten Sie ein heißes Quellenei als Geschenk.",
+        "text": ""
+      },
+      "th": {
+        "title": "ที่ร้านข้างๆ คุณจะได้รับไข่น้ําพุร้อนหนึ่งฟองเป็นของขวัญ",
+        "text": ""
+      },
+      "vi": {
+        "title": "Tại cửa hàng bên cạnh, bạn sẽ nhận được một quả trứng suối nước nóng làm quà tặng.",
+        "text": ""
+      },
+      "id": {
+        "title": "Di toko sebelah, Anda akan menerima satu telur pemandian air panas sebagai hadiah.",
+        "text": ""
+      }
+    },
+    "茶店で抹茶ソフトクリームを50円引きでご提供します。\n---\n": {
+      "en": {
+        "title": "At the tea shop, matcha soft serve ice cream is offered at a 50 yen discount.",
+        "text": ""
+      },
+      "zh": {
+        "title": "茶馆提供抹茶软冰淇淋，折扣50日元。",
+        "text": ""
+      },
+      "zh-Hant": {
+        "title": "茶館提供抹茶軟冰淇淋，折扣50日圓。",
+        "text": ""
+      },
+      "ko": {
+        "title": "찻집에서는 말차 소프트 아이스크림을 50엔 할인으로 제공합니다.",
+        "text": ""
+      },
+      "fr": {
+        "title": "Au salon de thé, une glace soft-serve au matcha est proposée avec une réduction de 50 yens.",
+        "text": ""
+      },
+      "es": {
+        "title": "En la tetería, se ofrece helado suave de matcha con un descuento de 50 yenes.",
+        "text": ""
+      },
+      "de": {
+        "title": "Im Teeladen wird Matcha-Softeis mit 50 Yen Rabatt angeboten.",
+        "text": ""
+      },
+      "th": {
+        "title": "ที่ร้านชา มีไอศกรีมมัทฉะซอฟต์เสิร์ฟในราคาลด 50 เยน",
+        "text": ""
+      },
+      "vi": {
+        "title": "Tại quán trà, kem matcha mềm được bán với giá giảm 50 yên.",
+        "text": ""
+      },
+      "id": {
+        "title": "Di kedai teh, es krim matcha soft serve ditawarkan dengan diskon 50 yen.",
+        "text": ""
+      }
     }
   },
   "labels": {

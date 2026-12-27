@@ -84,6 +84,7 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre, lieux des alentours (`places`, JSON) |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
 | `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
+| `couponviews` | hotelId | `AAAA-MM-JJ\|stayId\|infoId\|nom du lieu` | ouvertures de coupons, une par séjour, coupon et jour : date, info, nom du commerce |
 | `surveys` | hotelId | stayId | enquête de fin de séjour : 3 notes de 1 à 5 (`overall`, `clean`, `staff`), commentaire traduit dans `tr`, chambre, langue (pas de nom) |
 | `repairs` | hotelId | horodatage inversé | pannes : texte, chambre ou lieu, photo (Blob), état `open`/`doing`/`done`, `outOfService`, historique des étapes avec notes (`history`) |
 | `lostfound` | hotelId | horodatage inversé | objets trouvés : description, chambre ou lieu, photo (nom du fichier Blob), qui l'a trouvé, ce qu'il est devenu |
@@ -123,7 +124,10 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - Modèle « 周辺観光 » (icône épingle) : en plus du titre et du texte, une liste de **lieux** (12 au plus) : nom, nom en anglais ou rōmaji (facultatif), minutes à pied, une phrase, lien de carte (facultatif, `https://` seulement).
 - **Le nom d'un lieu n'est pas traduit par Translator** : il se trompe trop sur les noms propres (浅草寺 → 仙草寺 en chinois traditionnel, 湯けむり橋 → « Pont à vapeur »). Le client en japonais ou en chinois lit le nom d'origine (lisible en kanji) ; les autres lisent le nom en anglais, avec le nom japonais dessous, à montrer au chauffeur de taxi. Seule la phrase est traduite.
 - Bouton « Open map » : le lien donné par l'hôtel, sinon une recherche Google Maps sur le nom d'origine (`https://www.google.com/maps/search/?api=1&query=…`). Pas de clé d'API, pas de carte intégrée.
-- Modifier seulement les minutes ou le lien ne relance pas la traduction.
+- Modifier seulement les minutes, le lien ou la date d'un coupon ne relance pas la traduction.
+- **Coupons des commerces voisins** : chaque lieu peut avoir un coupon (80 caractères, traduit comme la phrase ; une phrase complète se traduit mieux) et une date de fin facultative. Le client voit une carte « Coupons » à l'accueil, puis le coupon sous le lieu ; « Montrer le coupon » l'affiche en plein écran pour le commerçant : nom du commerce et coupon en japonais, traduction, nom de l'hôtel (« ご宿泊のお客様 »), date du jour. Pas de paiement ni de code à scanner : le commerçant regarde l'écran.
+- Les coupons arrivés à leur date de fin (heure du Japon) ne sont plus envoyés aux clients ; le staff les voit barrés « 期限切れ ».
+- Chaque ouverture est comptée une fois par séjour, par coupon et par jour (table `couponviews`, `POST r/{code}/coupon-view`). Le staff voit « 30日間でN人が表示 » sous chaque coupon (`GET hotels/{id}/coupon-stats`) : de quoi montrer au commerçant combien de clients l'hôtel lui envoie. Aucune donnée sur le client n'est enregistrée à part l'identifiant du séjour.
 
 ### Questions fréquentes (よくある質問)
 
