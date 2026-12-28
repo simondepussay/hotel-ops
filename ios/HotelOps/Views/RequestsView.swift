@@ -5,6 +5,7 @@ struct RequestsView: View {
     let store: HotelStore
     @State private var showDone = false
     @State private var original: Set<String> = []
+    @State private var repairFrom: GuestRequest?
 
     private var lang: String { Prefs.shared.lang.rawValue }
 
@@ -41,6 +42,7 @@ struct RequestsView: View {
         .navigationTitle(t("tabRequests"))
         .refreshable { await store.loadRequests() }
         .navigationDestination(for: RoomRef.self) { RoomDetailView(store: store, code: $0.code) }
+        .sheet(item: $repairFrom) { RepairForm(store: store, request: $0) }
     }
 
     private func row(_ r: GuestRequest) -> some View {
@@ -72,6 +74,13 @@ struct RequestsView: View {
                     .font(.caption.bold())
                     .buttonStyle(.borderless)
                 }
+            }
+            // Une demande « 不具合 » devient une panne d'un bouton (texte japonais et photo repris par l'API).
+            if r.kind == "problem" && r.status == "open" {
+                Button { repairFrom = r } label: {
+                    Label(t("repairFromRequestBtn"), systemImage: "wrench.and.screwdriver").font(.subheadline.bold())
+                }
+                .buttonStyle(.bordered)
             }
             if r.status == "open" {
                 Button {

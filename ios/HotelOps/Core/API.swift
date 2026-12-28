@@ -81,6 +81,17 @@ final class API {
         let _: Empty = try await send(path, method: "DELETE", body: nil)
     }
 
+    /// Octets bruts (photos des pannes et des objets trouvés : jamais publiques, le jeton est nécessaire).
+    func data(_ path: String) async throws -> Data {
+        guard let url = URL(string: path, relativeTo: session.server.baseURL) else { throw APIError(status: 0, code: "bad_request") }
+        var req = URLRequest(url: url, timeoutInterval: 20)
+        if let token = session.token { req.setValue(token, forHTTPHeaderField: "x-hotel-token") }
+        let (data, response) = try await URLSession.shared.data(for: req)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw APIError(status: status, code: "not_found") }
+        return data
+    }
+
     /// Pour les routes dont on n'utilise pas la réponse ({ ok: true }).
     struct Empty: Decodable {}
 

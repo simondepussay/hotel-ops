@@ -17,6 +17,8 @@ struct RoomDetailView: View {
     @State private var category = "cleaning"
     @State private var comment = ""
     @State private var redoText = ""
+    @State private var reporting = false
+    @State private var logging = false
 
     private var front: Bool { Rights.can(me, "front") }
     private var canClean: Bool { Rights.can(me, "clean") }
@@ -135,11 +137,19 @@ struct RoomDetailView: View {
                 }
             }
 
-            if canClean { commentSection }
+            if canClean {
+                Section {
+                    Button { reporting = true } label: { Label(t("repairReport"), systemImage: "wrench.and.screwdriver") }
+                    Button { logging = true } label: { Label(t("lostAdd"), systemImage: "bag") }
+                }
+                commentSection
+            }
 
             history
         }
         .disabled(busy)
+        .sheet(isPresented: $reporting) { RepairForm(store: store, roomId: room.id) }
+        .sheet(isPresented: $logging) { LostForm(store: store, roomId: room.id) }
         .confirmationDialog(t("confirmCheckout"), isPresented: $confirmCheckout, titleVisibility: .visible) {
             Button(t("checkout"), role: .destructive) {
                 Task { await run { let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/checkout") } }

@@ -6,6 +6,16 @@ struct MoreView: View {
 
     var body: some View {
         List {
+            if store.can("clean") {
+                Section {
+                    NavigationLink { RepairsView(store: store) } label: {
+                        Label(t("tabRepairs"), systemImage: "wrench.and.screwdriver").badge(store.openRepairCount)
+                    }
+                    NavigationLink { LostView(store: store) } label: {
+                        Label(t("tabLost"), systemImage: "bag").badge(store.storedLostCount)
+                    }
+                }
+            }
             Section {
                 NavigationLink { InfoView(store: store) } label: { Label(t("tabInfo"), systemImage: "info.circle") }
                 if Session.shared.isDirector {
