@@ -172,6 +172,7 @@ describe('ménage et réservations', () => {
 
   test('deux clients ne peuvent pas prendre le même créneau, même au même instant', async () => {
     const h = await hotel();
+    await ok('PATCH', `hotels/${h.id}`, { as: h.director, body: { features: ['bookings'] } });
     const { facility } = await ok('POST', `hotels/${h.id}/facilities`, {
       as: h.manager,
       body: { name: '貸切風呂', from: '10:00', to: '20:00', slotMin: 30, capacity: 1 },
@@ -185,5 +186,40 @@ describe('ménage et réservations', () => {
       call('POST', `r/${h.other.code}/bookings`, { guest: second.guest, body }),
     ]);
     assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  });
+});
+
+describe('fonctions au choix', () => {
+  test('un nouvel hôtel commence en simple ; éteindre cache sans rien effacer', async () => {
+    const h = await hotel();
+    const url = `r/${h.room.code}`;
+    const set = (features) => ok('PATCH', `hotels/${h.id}`, { as: h.director, body: { features } });
+    assert.deepEqual((await ok('GET', `hotels/${h.id}`, { as: h.front })).hotel.features, []);
+    const { product } = await ok('POST', `hotels/${h.id}/products`, { as: h.manager, body: { name: 'ビール', price: 600 } });
+    assert.deepEqual((await ok('GET', `${url}/products`, { guest: h.guest })).products, []);
+    await refused(409, 'POST', `${url}/orders`, { guest: h.guest, body: { items: [{ id: product.id, qty: 1 }] } });
+    assert.deepEqual((await set(['shop', 'game', 'inconnu'])).hotel.features, ['shop', 'game']);
+    assert.equal((await ok('GET', `${url}/products`, { guest: h.guest })).products.length, 1);
+    assert.equal((await ok('GET', url)).hotel.game, true);
+    await set([]);
+    assert.deepEqual((await ok('GET', `${url}/products`, { guest: h.guest })).products, []);
+    await set(['shop']);
+    assert.equal((await ok('GET', `${url}/products`, { guest: h.guest })).products.length, 1);
+  });
+
+  test('un hôtel créé avant ce réglage garde toutes ses fonctions', async () => {
+    const h = await hotel();
+    const { get, put } = await import('../src/lib/db.js');
+    const { FEATURES } = await import('../src/lib/features.js');
+    const { features, ...old } = await get('hotels', 'hotel', h.id);
+    await put('hotels', old);
+    assert.deepEqual((await ok('GET', `hotels/${h.id}`, { as: h.front })).hotel.features, FEATURES);
+  });
+
+  test('sans la fonction IA, aucune réponse automatique même si elle était réglée', async () => {
+    const { readAi } = await import('../src/lib/ai.js');
+    const ai = JSON.stringify({ mode: 'auto' });
+    assert.equal(readAi({ ai }).mode, 'auto');
+    assert.equal(readAi({ ai, features: '[]' }).mode, 'off');
   });
 });

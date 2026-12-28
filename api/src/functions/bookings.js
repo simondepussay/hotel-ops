@@ -12,6 +12,7 @@
 //   Table Storage n'accepte que le premier (l'autre reçoit 409). Pas de double réservation possible.
 //
 // On ne réserve que pour aujourd'hui et demain (heure du Japon) : l'app accompagne le séjour en cours.
+import { has } from '../lib/features.js';
 import { glossaryOf } from '../lib/translate.js';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { get, insert, merge, list, remove, newId } from '../lib/db.js';
@@ -251,6 +252,7 @@ route('hotel-bookings-delete', ['DELETE'], 'hotels/{hotelId}/bookings/{date}/{id
 // Le client ne voit jamais les autres réservations (ni numéro de chambre, ni qui a réservé).
 route('guest-bookings', ['GET'], 'r/{code}/bookings', async ({ request, params }) => {
   const { hotel, stayId } = await guestStay(request, params.code);
+  if (!has(hotel, 'bookings')) return { facilities: [], days: [] };
   const { facilities, days, now } = await planning(hotel.rowKey);
   return {
     facilities,
@@ -275,6 +277,7 @@ route('guest-bookings', ['GET'], 'r/{code}/bookings', async ({ request, params }
 
 route('guest-bookings-create', ['POST'], 'r/{code}/bookings', async ({ request, context, params, body }) => {
   const { room, hotel, stayId } = await guestStay(request, params.code);
+  if (!has(hotel, 'bookings')) throw new HttpError(409, 'feature_off');
   const booking = await book({ hotel, room, stayId, body, by: 'guest', log: context.log });
   return { booking };
 });

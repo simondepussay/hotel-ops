@@ -7,6 +7,7 @@
 // au client et prévient la réception (handoff) au lieu d'inventer.
 import { HttpError } from './http.js';
 import { list } from './db.js';
+import { has } from './features.js';
 
 const ENDPOINT = (process.env.AI_ENDPOINT || '').replace(/\/?$/, '/');
 const KEY = process.env.AI_KEY;
@@ -34,7 +35,7 @@ export function readAi(h) {
   }
   const hhmm = (v, d) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : d);
   return {
-    mode: AI_MODES.includes(x.mode) ? x.mode : 'off',
+    mode: has(h, 'ai') && AI_MODES.includes(x.mode) ? x.mode : 'off',
     afterMin: AI_DELAYS.includes(x.afterMin) ? x.afterMin : 5,
     nightFrom: hhmm(x.nightFrom, '22:00'),
     nightTo: hhmm(x.nightTo, '07:00'),
@@ -73,7 +74,7 @@ export async function hotelKnowledge(hotel) {
     for (const p of it.places ? JSON.parse(it.places) : []) lines.push(`- Place: ${p.name}${p.nameEn ? ` (${p.nameEn})` : ''}${p.minutes != null ? `, ${p.minutes} min walk` : ''}. ${p.text || ''}`);
     for (const x of it.qa ? JSON.parse(it.qa) : []) lines.push(`- Q: ${x.q}\n  A: ${x.a}`);
   }
-  const facilities = await list('facilities', hotel.rowKey).catch(() => []);
+  const facilities = has(hotel, 'bookings') ? await list('facilities', hotel.rowKey).catch(() => []) : [];
   if (facilities.length) {
     lines.push('\n## Bookable facilities (guests book them in this app)');
     for (const f of facilities) lines.push(`- ${f.name || f.rowKey}${f.from ? `, ${f.from}–${f.to}` : ''}${f.slotMin ? `, ${f.slotMin} min slots` : ''}. ${f.text || ''}`);

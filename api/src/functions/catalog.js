@@ -2,6 +2,7 @@
 // Pas de paiement en ligne : la commande devient une demande « order » (même alerte, même suivi que les
 // autres demandes), avec ses lignes et son total figés au moment de la commande. La réception voit la note
 // du séjour sur la page de la chambre et l'encaisse au départ, comme un minibar.
+import { has } from '../lib/features.js';
 import { route, need, str, HttpError } from '../lib/http.js';
 import { list, get, insert, merge, remove, newId, recentKey } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
@@ -110,12 +111,14 @@ route('products-delete', ['DELETE'], 'hotels/{hotelId}/products/{id}', async ({ 
 
 route('guest-products', ['GET'], 'r/{code}/products', async ({ request, params }) => {
   const { hotel } = await guestStay(request, params.code);
+  if (!has(hotel, 'shop')) return { products: [] };
   const products = (await list('products', hotel.rowKey)).map(publicProduct).filter((p) => p.active).sort(byOrder);
   return { products };
 });
 
 route('guest-order', ['POST'], 'r/{code}/orders', async ({ request, context, params, body }) => {
   const { room, hotel, stayId } = await guestStay(request, params.code);
+  if (!has(hotel, 'shop')) throw new HttpError(409, 'feature_off');
   const wanted = Array.isArray(body.items) ? body.items.slice(0, MAX_LINES) : [];
   const products = new Map((await list('products', hotel.rowKey)).map((p) => [p.rowKey, p]));
   const items = [];

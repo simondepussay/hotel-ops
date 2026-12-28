@@ -30,9 +30,12 @@ export const guestToken = {
   clear: (code) => store('hotelops.guest.' + code, null),
 };
 
+// « ?guest » : un membre du staff connecté voit la page de la chambre comme un client.
+const asGuest = () => new URLSearchParams(location.search).has('guest');
+
 export async function api(path, { method = 'GET', body, guest } = {}) {
   const headers = { 'content-type': 'application/json' };
-  if (session.token) headers['x-hotel-token'] = session.token;
+  if (session.token && !asGuest()) headers['x-hotel-token'] = session.token;
   if (guest) headers['x-guest-token'] = guest;
   const res = await fetch('/api/' + path, {
     method,

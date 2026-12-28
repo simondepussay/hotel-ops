@@ -5,6 +5,7 @@
 //   t = 'room' (r = roomId), 'hall' (couloir) ou un type de lieu ;
 //   label = nom libre pour 'other', ou destination pour 'exitTo' (« sortie vers l'annexe »).
 // Une seule lecture suffit donc pour afficher l'hôtel et sa carte.
+import { has } from '../lib/features.js';
 import { route, HttpError, str } from '../lib/http.js';
 import { list, merge } from '../lib/db.js';
 import { requireUser, requireRight } from '../lib/auth.js';
@@ -98,6 +99,7 @@ route('map-save', ['PUT'], 'hotels/{hotelId}/map', async ({ request, context, pa
 // (le client ne doit pas savoir quelles chambres sont occupées).
 route('guest-map', ['GET'], 'r/{code}/map', async ({ request, params }) => {
   const { room, hotel } = await guestStay(request, params.code);
+  if (!has(hotel, 'map')) return { floors: [] };
   const plan = hotel.plan ? JSON.parse(hotel.plan) : { floors: [] };
   const numbers = new Map((await list('rooms', hotel.rowKey)).map((r) => [r.rowKey, r.number]));
   const floors = plan.floors.map((f) => ({

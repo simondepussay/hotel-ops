@@ -92,7 +92,7 @@ button:active { transform: scale(0.98); }
 /* Onglets */
 .tabs { display: flex; gap: 6px; padding: 10px 16px 0; overflow-x: auto; max-width: 1100px; margin: 0 auto; }
 .tab {
-  flex: 1 1 0; min-width: 0; min-height: 52px; padding: 10px 6px; font-size: 0.95rem; border: 0; border-radius: 12px;
+  flex: 1 0 auto; min-width: 58px; min-height: 52px; padding: 10px 4px; font-size: 0.95rem; border: 0; border-radius: 12px;
   background: var(--neutral); font-weight: 700; white-space: nowrap;
 }
 .tabs { scrollbar-width: none; }
@@ -949,3 +949,106 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .merchant-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .merchant-recent li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 480px) { .merchant-stats strong { font-size: 1.4rem; } .merchant-stats span { font-size: 0.75rem; } }
+
+/* Fonctions au choix (設定) et assistant d'installation */
+.extra:empty { display: none; }
+.features h3 { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.feature-group { display: grid; gap: 2px; }
+.feature { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.feature:last-child { border-bottom: 0; }
+.feature-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--neutral); color: var(--muted); }
+.feature[aria-checked='true'] .feature-icon { background: #e8f0fc; color: var(--primary); }
+.feature-text { flex: 1; min-width: 0; display: grid; }
+.switch { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #8b94a1; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.feature[aria-checked='true'] .switch { background: var(--success); }
+.feature[aria-checked='true'] .switch::after { transform: translateX(20px); }
+
+.setup .progress { display: grid; grid-auto-flow: column; gap: 6px; }
+.progress span { height: 6px; border-radius: 3px; background: var(--neutral); }
+.progress span.on { background: var(--primary); }
+.setup h2:focus { outline: none; }
+.setup .features { border: 0; padding: 0; }
+.setup-nav { display: flex; gap: 10px; }
+.setup-nav > * { flex: 1; }
+.setup-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
+.room-preview { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.room-preview span { padding: 2px 8px; border-radius: 8px; background: var(--neutral); font-size: .85rem; }
+.setup-infos { list-style: none; margin: 0; padding: 0; color: var(--success); }
+.setup-done { justify-items: center; align-items: center; }
+.done-mark { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--done); color: var(--success); }
+.setup-pin { font-size: 2.4rem; font-weight: 700; letter-spacing: .2em; text-align: center; }
+
+/* ------------------------------------------------------------------ */
+/* Animations (voir motion.js) : courtes, et seulement sur ce qui       */
+/* vient de changer. Seuls transform, opacity et les couleurs bougent.  */
+/* ------------------------------------------------------------------ */
+:root { --ease: cubic-bezier(.2, .8, .3, 1); }
+
+button, .btn-big, .btn-small, .btn-tile, .room-tile, .g-card, .g-kind, .filter, .tab, .segmented button {
+  transition: transform .16s var(--ease), background-color .18s, border-color .18s, color .18s, box-shadow .18s, opacity .18s;
+}
+a.btn-big:active, a.btn-small:active, a.room-tile:active, .g-chat-open:active, .g-kind:active { transform: scale(.97); }
+.switch { transition: background-color .2s; }
+.switch::after { transition: transform .24s var(--ease); }
+.feature-icon { transition: background-color .2s, color .2s; }
+
+/* Changement d'écran ou d'onglet : les blocs montent l'un après l'autre. */
+.enter > *, .enter > .step > * { animation: rise .34s var(--ease) backwards; }
+.enter > .loading { animation: none; }
+.enter > :nth-child(2) { animation-delay: .04s; }
+.enter > :nth-child(3) { animation-delay: .08s; }
+.enter > :nth-child(4) { animation-delay: .12s; }
+.enter > :nth-child(5) { animation-delay: .16s; }
+.enter > :nth-child(n + 6) { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* Assistant : l'étape glisse dans le sens de la marche, et la barre avance. */
+.setup.enter > .progress, .setup.enter > small { animation: none; }
+.setup.enter > .step { animation: slide-next .34s var(--ease) backwards; }
+.setup.enter > .step > * { animation: none; }
+.setup.backward.enter > .step { animation-name: slide-back; }
+.setup.enter:not(.backward) .progress .now { animation: grow-x .4s var(--ease) backwards; transform-origin: left; }
+@keyframes slide-next { from { opacity: 0; transform: translateX(28px); } }
+@keyframes slide-back { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.done-mark { animation: pop .45s var(--ease) backwards; }
+.done-mark svg * { stroke-dasharray: 40; animation: draw .5s .2s ease-out backwards; }
+@keyframes draw { from { stroke-dashoffset: 40; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 60% { transform: scale(1.06); } }
+
+/* Une chambre ou une demande vient de changer d'état. */
+.room-tile.changed, .status-banner.changed, .g-requests .changed { animation: changed .7s var(--ease); }
+@keyframes changed { 0% { transform: scale(.96); box-shadow: 0 0 0 0 rgba(31, 95, 191, .5); } 45% { transform: scale(1.02); } 100% { box-shadow: 0 0 0 14px rgba(31, 95, 191, 0); } }
+
+/* Nouvelle demande (staff) : elle arrive, puis reste surlignée un instant. Traitée : elle s'en va. */
+.request.new { animation: rise .34s var(--ease), fresh 2.4s ease-out; }
+@keyframes fresh { from { background: var(--cleaning); } }
+.request.leaving { transition: opacity .2s, transform .2s; opacity: 0; transform: translateX(32px); }
+
+/* Chat : un nouveau message sort de son côté. */
+.chat-msg.new { animation: bubble .3s var(--ease) backwards; transform-origin: left bottom; }
+.chat-msg.new.mine { transform-origin: right bottom; }
+@keyframes bubble { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+
+/* Client : confirmation d'envoi et formulaire qui s'ouvre. */
+.g-notice.new { animation: pop .4s var(--ease); }
+.reveal { animation: reveal .3s var(--ease); }
+@keyframes reveal { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Statistiques : les barres montent depuis l'axe. */
+.enter .bar-fill { animation: grow-y .5s var(--ease) backwards; transform-origin: bottom; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
+/* Annonce d'urgence : l'icône bat trois fois, puis se calme (jamais de clignotement). */
+.alert-live.new > svg, .g-alert.new > svg { animation: beat .8s ease-in-out 3; }
+@keyframes beat { 50% { transform: scale(1.25); } }
+
+.loading { animation: breathe 1.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.g-shell > div:empty { display: none; }
