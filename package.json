@@ -10,7 +10,8 @@
     "dev:api": "npm --prefix api start",
     "dev:web": "npm --prefix app run dev",
     "build": "npm --prefix app run build",
-    "seed:demo": "node scripts/seed-demo/index.mjs"
+    "seed:demo": "node scripts/seed-demo/index.mjs",
+    "test": "npm --prefix api test"
   },
   "devDependencies": {
     "azurite": "^3.34.0",

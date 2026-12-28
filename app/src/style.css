@@ -916,3 +916,36 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .g-coupon-hotel { margin: 10px 0 0; font-weight: 700; }
 .g-coupon-date, .g-coupon-until, .g-coupon-hint { margin: 0; font-size: 0.92rem; opacity: 0.8; }
 .g-coupon-close { margin-top: 8px; min-height: 48px; padding: 10px 28px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Validation du coupon par le commerçant, et page du commerçant */
+.place-pin { display: grid; gap: 4px; }
+.place-pin input { max-width: 8em; letter-spacing: 0.3em; }
+.info-coupon-shop { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.info-coupon-copied { color: var(--primary); }
+.g-coupon-use { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+.g-coupon-staff { margin: 0; font-weight: 700; font-size: 0.95rem; }
+.g-coupon-form { display: flex; gap: 8px; justify-content: center; }
+.g-coupon-pin { width: 6.5em; min-height: 52px; padding: 8px; border: 2px solid #cbd5e1; border-radius: 12px; font: inherit; font-size: 1.5rem; text-align: center; letter-spacing: 0.4em; }
+.g-coupon-ok { white-space: nowrap; min-height: 52px; padding: 8px 14px; border: 0; border-radius: 12px; background: #b91c1c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.g-coupon-err { margin: 0; display: flex; flex-direction: column; color: #b91c1c; font-weight: 700; font-size: 0.92rem; }
+.g-coupon-stamp { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 22px; border: 4px solid #b91c1c; border-radius: 14px; color: #b91c1c; transform: rotate(-4deg); }
+.g-coupon-stamp strong { font-size: 1.8rem; letter-spacing: 0.1em; }
+.g-coupon-used-tag { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 0.8rem; font-weight: 700; }
+.merchant { display: grid; gap: 12px; }
+.merchant-head h2 { margin: 2px 0 6px; font-size: 1.6rem; }
+.merchant-coupon { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; color: var(--primary); }
+.merchant-coupon small { color: var(--muted); font-weight: 400; }
+.merchant-coupon.expired { color: var(--muted); text-decoration: line-through; }
+.merchant-pin { text-align: center; }
+.merchant-pin-code { margin: 4px 0; font-size: 3rem; font-weight: 800; letter-spacing: 0.3em; }
+.merchant-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.merchant-stats .stat { display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.merchant-stats strong { font-size: 1.8rem; }
+.merchant-stats span { font-size: 0.85rem; color: var(--muted); }
+.merchant-days { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 110px; }
+.merchant-days li { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.merchant-bar { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--primary); }
+.merchant-days small { font-size: 0.7rem; color: var(--muted); }
+.merchant-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.merchant-recent li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 480px) { .merchant-stats strong { font-size: 1.4rem; } .merchant-stats span { font-size: 0.75rem; } }

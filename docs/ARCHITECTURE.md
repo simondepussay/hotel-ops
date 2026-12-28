@@ -84,6 +84,9 @@ Le staff se connecte avec un **identifiant** créé par le director. Pas besoin 
 | `hotelinfo` | hotelId | identifiant `i…` | infos de l'hôtel pour les clients : icône, titre, texte, langue d'origine, traductions (`tr`), ordre, lieux des alentours (`places`, JSON) |
 | `facilities` | hotelId | identifiant `f…` | installations réservables : icône, nom, description, traductions (`tr`), ouverture, fermeture, durée d'un créneau, places par créneau |
 | `arrivals` | hotelId | `AAAA-MM-JJ_roomId` (date d'arrivée) | arrivées prévues importées en CSV : chambre, arrivée, départ, personnes, langue, remarque (pas de nom) |
+| `shops` | `shop` | `s` + 12 hexa | commerces des coupons : hôtel, nom, code PIN, secret du lien de la page commerçant |
+| `couponuses` | hotelId | `shopId\|stayId` | coupons utilisés (validés par le code PIN) : commerce, séjour, date, heure, langue du client |
+| `couponfails` | hotelId | `AAAA-MM-JJ\|shopId\|stayId` | codes PIN faux du jour (`n`), 5 au plus |
 | `couponviews` | hotelId | `AAAA-MM-JJ\|stayId\|infoId\|nom du lieu` | ouvertures de coupons, une par séjour, coupon et jour : date, info, nom du commerce |
 | `surveys` | hotelId | stayId | enquête de fin de séjour : 3 notes de 1 à 5 (`overall`, `clean`, `staff`), commentaire traduit dans `tr`, chambre, langue (pas de nom) |
 | `repairs` | hotelId | horodatage inversé | pannes : texte, chambre ou lieu, photo (Blob), état `open`/`doing`/`done`, `outOfService`, historique des étapes avec notes (`history`) |
@@ -128,6 +131,10 @@ L'horodatage inversé (`9999999999999 - Date.now()`) fait sortir les éléments 
 - **Coupons des commerces voisins** : chaque lieu peut avoir un coupon (80 caractères, traduit comme la phrase ; une phrase complète se traduit mieux) et une date de fin facultative. Le client voit une carte « Coupons » à l'accueil, puis le coupon sous le lieu ; « Montrer le coupon » l'affiche en plein écran pour le commerçant : nom du commerce et coupon en japonais, traduction, nom de l'hôtel (« ご宿泊のお客様 »), date du jour. Pas de paiement ni de code à scanner : le commerçant regarde l'écran.
 - Les coupons arrivés à leur date de fin (heure du Japon) ne sont plus envoyés aux clients ; le staff les voit barrés « 期限切れ ».
 - Chaque ouverture est comptée une fois par séjour, par coupon et par jour (table `couponviews`, `POST r/{code}/coupon-view`). Le staff voit « 30日間でN人が表示 » sous chaque coupon (`GET hotels/{id}/coupon-stats`) : de quoi montrer au commerçant combien de clients l'hôtel lui envoie. Aucune donnée sur le client n'est enregistrée à part l'identifiant du séjour.
+- **Validation par le commerçant (facultative)** : si l'hôtel donne un **code PIN** (4 chiffres) au commerce d'un lieu, l'écran du coupon propose « お店の方へ：暗証番号を入力 ». Le commerçant tape son code sur le téléphone du client : le coupon devient « 使用済み », **une fois par séjour** (table `couponuses`, RowKey `shopId|stayId`). 5 codes faux par jour et par séjour au plus (`couponfails`), puis refus jusqu'au lendemain. Le code PIN n'est jamais envoyé aux clients.
+- Les commerces sont dans la table `shops` (PartitionKey `shop`, RowKey `s` + 12 caractères hexadécimaux, champs `hotelId`, `name`, `pin`, `key`). Le lieu garde seulement `shopId`. Un `shopId` d'un autre hôtel n'est jamais repris.
+- **Page du commerçant** `/m/{shopId}.{secret}` (sans compte, en japonais par défaut) : son coupon, son code PIN, les clients qui l'ont vu et utilisé (30 jours, total, 14 derniers jours), les dernières utilisations avec la langue et l'heure seulement. Le responsable copie le lien depuis 案内, et peut le changer (« リンクを変更 ») : l'ancien lien ne marche plus.
+- **Hotel Ops ne touche jamais l'argent** : le client paie le commerçant comme d'habitude. La plateforme affiche la réduction et enregistre l'utilisation, rien de plus (pas de 収納代行).
 
 ### Questions fréquentes (よくある質問)
 

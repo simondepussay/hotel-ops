@@ -35,13 +35,15 @@ export const mapSearch = (name) => `https://www.google.com/maps/search/?api=1&qu
  */
 export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
   let items = [];
-  let couponCounts = {}; // « infoId|nom du lieu » → clients qui ont ouvert le coupon (30 jours)
+  // Coupons sur 30 jours : counts « infoId|nom du lieu » → ouvertures ; uses shopId → utilisations ;
+  // shops shopId → { pin, key } (code PIN et lien de la page commerçant, seulement pour qui gère).
+  let couponStats = { counts: {}, uses: {}, shops: {} };
   let editing = null; // { id: null | string, icon, title, text, hint }
 
   fill(body, loading());
   try {
     ({ items } = await api(`hotels/${hotelId}/info`));
-    couponCounts = (await api(`hotels/${hotelId}/coupon-stats`).catch(() => ({ counts: {} }))).counts;
+    couponStats = await api(`hotels/${hotelId}/coupon-stats`).catch(() => ({ counts: {}, uses: {}, shops: {} }));
   } catch (e) {
     fill(body, h('p', { class: 'error' }, errText(e)));
     return;
@@ -96,6 +98,13 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
               { class: 'place-line place-coupon' },
               h('label', { class: 'place-name' }, h('span', { class: 'with-icon' }, icon('ticket', 16), t('placeCoupon')), h('input', { value: p.coupon || '', maxlength: 80, placeholder: t('placeCouponPh'), onInput: (e) => (p.coupon = e.target.value) })),
               h('label', { class: 'place-until' }, t('placeCouponUntil'), h('input', { value: p.couponUntil || '', type: 'date', onInput: (e) => (p.couponUntil = e.target.value) })),
+            ),
+            h(
+              'label',
+              { class: 'place-pin' },
+              t('shopPin'),
+              h('input', { value: p.shopPin || '', inputmode: 'numeric', pattern: '[0-9]{4}', maxlength: 4, placeholder: '----', onInput: (e) => (p.shopPin = e.target.value.replace(/\D/g, '')) }),
+              h('small', { class: 'hint' }, t('shopPinHelp')),
             ),
             h(
               'div',
@@ -195,6 +204,8 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
               items = [...items, item];
             }
             editing = null;
+            // Un code PIN donné crée la page du commerçant : on relit les codes et les liens.
+            if (body.places?.some((p) => p.coupon)) couponStats = await api(`hotels/${hotelId}/coupon-stats`).catch(() => couponStats);
             render();
           } catch (ex) {
             showError(err, errText(ex));
@@ -252,7 +263,10 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
   function couponLine(it, p) {
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     const expired = p.couponUntil && p.couponUntil < today;
-    const views = couponCounts[`${it.id}|${p.name}`] || 0;
+    const views = couponStats.counts[`${it.id}|${p.name}`] || 0;
+    const shop = p.shopId ? couponStats.shops[p.shopId] : null;
+    const link = shop ? `${location.origin}/m/${shop.key}` : '';
+    const copied = h('small', { class: 'info-coupon-copied', role: 'status' });
     return h(
       'div',
       { class: 'info-coupon' + (expired ? ' expired' : '') },
@@ -260,6 +274,42 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
       h('span', null, p.coupon),
       p.couponUntil ? h('small', null, expired ? t('couponExpired') : t('couponUntil').replace('{d}', p.couponUntil)) : null,
       h('small', { class: 'info-coupon-views' }, t('couponViews').replace('{n}', views)),
+      p.shopId ? h('small', { class: 'info-coupon-views' }, t('couponUses').replace('{n}', couponStats.uses[p.shopId] || 0)) : null,
+      shop?.pin ? h('small', null, t('shopPinShown').replace('{pin}', shop.pin)) : null,
+      shop
+        ? h(
+            'span',
+            { class: 'info-coupon-shop' },
+            h('a', { class: 'btn-small btn-neutral', href: link, target: '_blank', rel: 'noopener' }, icon('shop', 14), t('shopPage')),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn-small btn-neutral',
+                onClick: async () => {
+                  await navigator.clipboard?.writeText(link).catch(() => {});
+                  copied.textContent = t('shopLinkCopied');
+                },
+              },
+              t('shopLinkCopy'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn-small btn-neutral',
+                onClick: async () => {
+                  if (!confirm(t('shopRotateConfirm'))) return;
+                  const r = await api(`hotels/${hotelId}/shops/${p.shopId}/rotate`, { method: 'POST' });
+                  couponStats.shops[p.shopId] = { ...shop, key: r.key };
+                  render();
+                },
+              },
+              t('shopRotate'),
+            ),
+            copied,
+          )
+        : null,
     );
   }
 
@@ -314,7 +364,7 @@ export async function drawInfo(body, { hotelId, canEdit, isCurrent }) {
                     title: it.title,
                     text: it.text,
                     hint: '',
-                    places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text, coupon, couponUntil }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text, coupon: coupon || '', couponUntil: couponUntil || '' })) : null,
+                    places: it.places?.length || it.icon === 'pin' ? it.places.map(({ name, nameEn, minutes, url, text, coupon, couponUntil, shopId }) => ({ name, nameEn: nameEn || '', minutes: minutes ?? '', url, text, coupon: coupon || '', couponUntil: couponUntil || '', shopId, shopPin: (shopId && couponStats.shops[shopId]?.pin) || '' })) : null,
                     qa: it.qa?.length || it.icon === 'chat' ? (it.qa || []).map(({ q, a }) => ({ q, a })) : null,
                   };
                   render();

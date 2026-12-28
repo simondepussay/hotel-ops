@@ -1246,6 +1246,9 @@ function guestRoom(code, data) {
         // Nom : celui d'origine en japonais et en chinois (lisible en kanji), sinon le nom anglais s'il y en a un.
         const shownName = ['ja', 'zh', 'zh-Hant'].includes(gl) || !p.nameEn ? p.name : p.nameEn;
         const url = p.url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}`;
+        const usedTag = () => h('span', { class: 'g-coupon-used-tag' }, gt('couponUsed'));
+        const line = p.coupon ? h('p', { class: 'g-coupon-line', lang: tr?.coupon ? gl : p.lang || null }, icon('ticket', 14), tr?.coupon || p.coupon, p.usedAt ? usedTag() : null) : null;
+        const markUsed = () => line && !line.querySelector('.g-coupon-used-tag') && line.append(usedTag());
         return h(
           'li',
           { class: 'g-place' },
@@ -1262,10 +1265,10 @@ function guestRoom(code, data) {
             { class: 'g-place-actions' },
             h('a', { class: 'g-place-map', href: url, target: '_blank', rel: 'noopener' }, icon('map', 16), gt('openMap')),
             p.coupon
-              ? h('button', { type: 'button', class: 'g-place-coupon', onClick: () => showCoupon(p, tr, gl, infoId, i) }, icon('ticket', 16), gt('showCoupon'))
+              ? h('button', { type: 'button', class: 'g-place-coupon', onClick: () => showCoupon(p, tr, gl, infoId, i, markUsed) }, icon('ticket', 16), gt('showCoupon'))
               : null,
           ),
-          p.coupon ? h('p', { class: 'g-coupon-line', lang: tr?.coupon ? gl : p.lang || null }, icon('ticket', 14), tr?.coupon || p.coupon) : null,
+          line,
         );
       }),
     );
@@ -1273,13 +1276,73 @@ function guestRoom(code, data) {
 
   // Coupon en plein écran, à montrer au commerçant : nom du commerce et coupon en japonais (pour lui),
   // la traduction pour le client, le nom de l'hôtel et la date du jour. L'ouverture est comptée pour l'hôtel.
-  function showCoupon(p, tr, gl, infoId, i) {
+  function showCoupon(p, tr, gl, infoId, i, onUsed) {
     const close = () => {
       el.remove();
       document.removeEventListener('keydown', onKey);
     };
     const onKey = (e) => e.key === 'Escape' && close();
     const today = new Intl.DateTimeFormat(gl, { timeZone: 'Asia/Tokyo', dateStyle: 'long' }).format(new Date());
+    // Validation par le commerçant : il tape son code PIN sur ce téléphone, le coupon devient « utilisé ».
+    const useBox = h('div', { class: 'g-coupon-use' });
+    const stamp = (at) =>
+      fill(
+        useBox,
+        h(
+          'div',
+          { class: 'g-coupon-stamp', role: 'status' },
+          h('strong', { lang: 'ja' }, '使用済み'),
+          gl !== 'ja' ? h('span', null, gt('couponUsed')) : null,
+          h('small', null, new Intl.DateTimeFormat(gl, { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(at))),
+        ),
+      );
+    if (p.validate && p.usedAt) stamp(p.usedAt);
+    else if (p.validate) {
+      const pin = h('input', { type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4, autocomplete: 'off', class: 'g-coupon-pin', 'aria-label': '暗証番号' });
+      const err = h('p', { class: 'g-coupon-err', role: 'alert', hidden: true });
+      const ok = h('button', { type: 'submit', class: 'g-coupon-ok' }, h('span', { lang: 'ja' }, '使用済みにする'));
+      const say = (ja, other) => {
+        err.hidden = false;
+        fill(err, h('span', { lang: 'ja' }, ja), gl !== 'ja' ? h('span', null, other) : null);
+      };
+      fill(
+        useBox,
+        h('p', { class: 'g-coupon-staff', lang: 'ja' }, 'お店の方へ：暗証番号（4桁）を入力すると、このクーポンは使用済みになります。'),
+        gl !== 'ja' ? h('p', { class: 'g-coupon-hint' }, gt('couponHandPhone')) : null,
+        h(
+          'form',
+          {
+            class: 'g-coupon-form',
+            onSubmit: async (e) => {
+              e.preventDefault();
+              if (!/^\d{4}$/.test(pin.value)) return say('4桁の数字を入力してください', gt('couponPinFormat'));
+              ok.disabled = true;
+              try {
+                const r = await api(`r/${code}/coupon-use`, { method: 'POST', guest: token, body: { info: infoId, i, pin: pin.value } });
+                p.usedAt = r.usedAt;
+                stamp(r.usedAt);
+                onUsed?.();
+              } catch (ex) {
+                pin.value = '';
+                if (ex.code === 'already_used') {
+                  p.usedAt = ex.data.usedAt;
+                  stamp(ex.data.usedAt);
+                  onUsed?.();
+                } else if (ex.code === 'bad_pin') say(`暗証番号が違います（あと${ex.data.left}回）`, gt('couponBadPin'));
+                else if (ex.code === 'too_many_attempts') say('本日はこれ以上入力できません', gt('couponLocked'));
+                else if (ex.code === 'coupon_expired') say('このクーポンは期限切れです', gt('couponExpiredGuest'));
+                else say('エラーが発生しました', gt('couponError'));
+              } finally {
+                ok.disabled = false;
+              }
+            },
+          },
+          pin,
+          ok,
+        ),
+        err,
+      );
+    }
     const el = h(
       'div',
       { class: 'g-coupon-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': gt('coupon') },
@@ -1293,7 +1356,7 @@ function guestRoom(code, data) {
         h('p', { class: 'g-coupon-hotel', lang: 'ja' }, `${data.hotel.name} ご宿泊のお客様`),
         h('p', { class: 'g-coupon-date' }, today),
         p.couponUntil ? h('p', { class: 'g-coupon-until' }, gt('couponValidUntil').replace('{d}', new Intl.DateTimeFormat(gl, { timeZone: 'UTC', dateStyle: 'long' }).format(new Date(`${p.couponUntil}T00:00:00Z`)))) : null,
-        h('p', { class: 'g-coupon-hint' }, gt('couponHint')),
+        p.validate ? useBox : h('p', { class: 'g-coupon-hint' }, gt('couponHint')),
         h('button', { type: 'button', class: 'g-coupon-close', onClick: close }, gt('back')),
       ),
     );

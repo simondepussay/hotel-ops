@@ -6,7 +6,7 @@ Web app de gestion d'hôtel pensée pour le Japon (hôtels, ryokan). Un **seul Q
 - le **staff**, connecté, scanne le même QR et arrive sur la gestion de la chambre : à faire / fait, dernier ménage, commentaires, consommations, historique, arrivée et départ du client ;
 - le **director** crée l'hôtel, les chambres et les comptes staff, avec un **rôle** pour chacun : フロント (réception), 清掃 (ménage, qui ne voit ni le code séjour ni le chat) ou マネージャー (responsable, qui peut aussi modifier les infos, les installations et la carte). Il peut changer le rôle et le mot de passe. Il imprime les QR, active le **mode chronométré** (scan au début et à la fin du ménage, puis difficulté) et suit les **statistiques** : chambres faites par jour, temps moyen par employé et par chambre, et un **tableau de bord des demandes** (nombre, heures, types, langues, temps de réponse, export CSV).
 
-Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels. Le modèle **周辺観光** liste les lieux des alentours (minutes à pied, une phrase, bouton de carte), avec le nom japonais à montrer au taxi. L'hôtel peut y ajouter des **coupons des commerces voisins** : le client les montre en boutique, et l'hôtel voit combien de clients les ont ouverts. Le modèle **よくある質問** regroupe les questions fréquentes : quand un client écrit dans le chat une question qui y ressemble, la réponse lui est proposée tout de suite, et le staff la voit comme réponse possible, à insérer d'un clic. Le director peut aussi activer les **réponses de l'IA** (Azure OpenAI), désactivées par défaut : brouillons pour le staff, ou réponse automatique la nuit et quand personne ne répond, à partir des seules infos de l'hôtel. Quand il faut une action du staff, l'IA le dit au client et prévient la réception, qui peut reprendre la main d'un clic.
+Le director écrit aussi les **infos de l'hôtel** (petit-déjeuner, Wi-Fi, bain, départ…) à partir de modèles. Elles sont traduites une fois à l'enregistrement, et le client les lit dans sa langue après avoir tapé son code séjour. Les noms de réseau, mots de passe et numéros restent tels quels. Le modèle **周辺観光** liste les lieux des alentours (minutes à pied, une phrase, bouton de carte), avec le nom japonais à montrer au taxi. L'hôtel peut y ajouter des **coupons des commerces voisins** : le client les montre en boutique, et le commerçant peut les valider avec son code PIN (une fois par séjour). Chaque commerce a sa page, sans compte, avec ses chiffres. Hotel Ops ne touche jamais l'argent. Le modèle **よくある質問** regroupe les questions fréquentes : quand un client écrit dans le chat une question qui y ressemble, la réponse lui est proposée tout de suite, et le staff la voit comme réponse possible, à insérer d'un clic. Le director peut aussi activer les **réponses de l'IA** (Azure OpenAI), désactivées par défaut : brouillons pour le staff, ou réponse automatique la nuit et quand personne ne répond, à partir des seules infos de l'hôtel. Quand il faut une action du staff, l'IA le dit au client et prévient la réception, qui peut reprendre la main d'un clic.
 
 La réception peut **importer en CSV les arrivées** exportées de son PMS (UTF-8 ou Shift_JIS, sans nom de client) : chaque chambre affiche « 本日到着 » ou « 本日出発 », le nombre de personnes et la langue.
 
@@ -79,6 +79,14 @@ Pour tester le client et le staff en même temps sur un ordinateur, ouvrir le st
 
 Pour tester sur un téléphone, il doit être sur le même Wi-Fi. Ouvrir l'adresse « Network » affichée par Vite. Les QR imprimés pointent vers l'adresse utilisée au moment de l'impression.
 
+## Tests
+
+```bash
+npm test        # la vraie API sur une base Azurite jetable (ports 11000 à 11002), rien ne sort de la machine
+```
+
+Ils couvrent ce qui ne doit jamais casser dans un hôtel : code séjour, demandes, chat, droits de chaque métier, cloisonnement entre hôtels, effacement des données au départ. GitHub les lance à chaque PR et avant chaque mise en ligne : **si un test échoue, rien n'est déployé**.
+
 ## Déploiement (Azure)
 
 | Ressource | Nom | Région |
@@ -96,6 +104,7 @@ L'API lit ces réglages, définis dans la Static Web App et jamais versionnés :
 - `AUTH_SECRET` : secret aléatoire qui signe les jetons ;
 - `WEBPUBSUB_CONNECTION` : chaîne de connexion de Web PubSub (optionnel : sans elle, pas de temps réel) ;
 - `TRANSLATOR_KEY` et `TRANSLATOR_REGION` : clé et région de Translator (optionnels : sans eux, pas de traduction) ;
+- `ALERT_WEBHOOK_URL` : adresse d'un webhook Discord ou Slack, prévenu quand le serveur a une erreur 500 (optionnel ; le message ne contient que le nom de la route et le type d'erreur) ;
 - `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : clés des notifications push au staff (optionnelles : sans elles, pas de notification app fermée). `npm run setup` en crée pour le local ; pour la production, en générer une paire à part (`npx web-push generate-vapid-keys` dans `api/`). Changer de clés oblige chaque employé à réactiver la cloche.
 
 Chaque push sur `main` déclenche [.github/workflows/deploy.yml](.github/workflows/deploy.yml). Le workflow a besoin du secret GitHub `AZURE_STATIC_WEB_APPS_API_TOKEN`, qui est le jeton de déploiement de la SWA.

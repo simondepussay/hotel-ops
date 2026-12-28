@@ -66,6 +66,16 @@ export async function list(t, pk, { limit } = {}) {
   return out;
 }
 
+// Lignes d'un tiroir dont un champ vaut une valeur donnée (ex. commerces d'un hôtel).
+export async function listWhere(t, pk, field, value) {
+  const client = await table(t);
+  const out = [];
+  if (!/^\w+$/.test(field)) throw new Error('bad field');
+  const filter = `${odata`PartitionKey eq ${pk}`} and ${field} ${odata`eq ${value}`}`;
+  for await (const e of client.listEntities({ queryOptions: { filter } })) out.push(clean(e));
+  return out;
+}
+
 // Clé qui trie du plus récent au plus ancien.
 export function recentKey() {
   return String(9999999999999 - Date.now()).padStart(13, '0') + '_' + Math.random().toString(36).slice(2, 8);
