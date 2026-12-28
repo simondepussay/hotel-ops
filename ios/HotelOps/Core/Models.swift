@@ -25,6 +25,23 @@ struct Hotel: Codable, Identifiable, Equatable {
     let name: String
     let timingMode: Bool
     let plan: Plan?
+    /// Contrôle après le ménage (点検) : une chambre faite attend le contrôle de la réception.
+    let inspection: Bool?
+    /// Annonce d'urgence en cours (api/src/functions/alerts.js), ou nil.
+    let alert: HotelAlert?
+}
+
+/// Annonce d'urgence : un type (titre et consigne écrits d'avance dans toutes les langues) et un message facultatif traduit.
+struct HotelAlert: Codable, Equatable {
+    let id: String
+    let kind: String // earthquake, fire, evacuate, outage, other
+    let text: String
+    let lang: String?
+    let tr: [String: String]
+    let at: String
+    let by: String
+
+    static let kinds = ["earthquake", "fire", "evacuate", "outage", "other"]
 }
 
 struct Plan: Codable, Equatable {
@@ -68,6 +85,34 @@ struct Room: Codable, Identifiable, Equatable, Hashable {
     let stayStartedAt: String?
     let guestLang: String?
     let chatUnread: Int
+    /// '' (pas de contrôle), 'pending' (faite, à contrôler) ou 'ok' (contrôlée).
+    let inspection: String?
+    /// Raison d'un contrôle « à refaire », montrée jusqu'au ménage suivant.
+    let redoNote: String?
+    /// Panne en cours qui rend la chambre inutilisable (修理).
+    let outOfService: Bool?
+    /// Arrivée, départ ou client qui reste aujourd'hui (import CSV des arrivées). Seulement dans la liste des chambres.
+    let plan: RoomPlan?
+
+    var toInspect: Bool { status == .done && inspection == "pending" }
+    var inspected: Bool { status == .done && inspection == "ok" }
+    var isOutOfService: Bool { outOfService ?? false }
+}
+
+struct RoomPlan: Codable, Equatable, Hashable {
+    let arrive: Arrival?
+    let depart: Arrival?
+    let stay: Arrival?
+}
+
+/// Une ligne de l'import CSV : jamais de nom de client, seulement les dates, le nombre de personnes et la langue.
+struct Arrival: Codable, Equatable, Hashable {
+    let roomNumber: String
+    let arrival: String
+    let departure: String
+    let guests: Int?
+    let lang: String?
+    let note: String?
 }
 
 struct StaffMember: Codable, Identifiable, Equatable {

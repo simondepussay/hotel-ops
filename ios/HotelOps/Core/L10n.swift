@@ -165,6 +165,59 @@ private let strings: [String: [String]] = [
     "ev_status_todo": ["未清掃に戻した", "Set back to “to clean”", "Remise à faire"],
     "ev_checkin": ["チェックイン", "Check-in", "Arrivée client"],
     "ev_checkout": ["チェックアウト", "Check-out", "Départ"],
+    "ev_inspect_ok": ["点検OK", "Inspection approved", "Contrôle validé"],
+    "ev_inspect_redo": ["点検：やり直し", "Inspection: redo", "Contrôle : à refaire"],
+
+    // Contrôle après le ménage (点検)
+    "inspect": ["点検待ち", "To inspect", "À contrôler"],
+    "inspected": ["点検済", "Inspected", "Contrôlée"],
+    "inspectTitle": ["点検", "Inspection", "Contrôle"],
+    "inspectWaiting": ["清掃済です。点検を待っています。", "Cleaned. Waiting for inspection.", "Ménage fait. En attente du contrôle."],
+    "inspectOk": ["点検OK", "Approve", "Valider"],
+    "inspectRedo": ["やり直し", "Redo", "À refaire"],
+    "inspectRedoPlaceholder": ["やり直しの理由（必須）：例）浴室に髪の毛、タオル不足", "Reason (required): e.g. hair in the bathroom, missing towels", "Raison (obligatoire) : ex. cheveux dans la salle de bain, serviettes manquantes"],
+    "redoNote": ["やり直し", "Redo", "À refaire"],
+
+    // Pannes : chambre hors service
+    "oos": ["使用不可", "Out of service", "Hors service"],
+    "outOfServiceLong": ["このお部屋は使用不可です（修理中）", "This room is out of service (repair)", "Cette chambre est hors service (panne)"],
+    "oosArrival": ["到着予定あり：部屋替えを", "Arrival planned: change room", "Arrivée prévue : changer de chambre"],
+
+    // Arrivées et départs du jour (import CSV)
+    "today": ["本日", "Today", "Aujourd'hui"],
+    "planArrivals": ["到着", "Arrivals", "Arrivées"],
+    "planDepartures": ["出発", "Departures", "Départs"],
+    "planArriveToday": ["本日到着", "Arriving today", "Arrivée aujourd'hui"],
+    "planDepartToday": ["本日出発", "Departing today", "Départ aujourd'hui"],
+    "planStaying": ["連泊中", "Staying guest", "Client qui reste"],
+    "planArriveShort": ["着", "Arr", "Arr."],
+    "planDepartShort": ["発", "Dep", "Dép."],
+    "planGuests": ["{n}名", "{n} pax", "{n} pers."],
+    "planTitle": ["本日の予定", "Today's plan", "Prévu aujourd'hui"],
+    "planDates": ["日程", "Dates", "Dates"],
+    "planNote": ["備考", "Note", "Remarque"],
+
+    // Annonce d'urgence
+    "alertSend": ["緊急アナウンス", "Emergency announcement", "Annonce d’urgence"],
+    "alertSendLead": ["お客様全員の画面に、それぞれの言語ですぐ表示されます。定型文は11言語で用意済みです。", "Shown at once on every guest’s screen, in their language. The standard texts are already written in all 11 languages.", "S’affiche tout de suite sur l’écran de tous les clients, dans leur langue. Les textes types sont déjà écrits dans les 11 langues."],
+    "alertKind": ["種類", "Type", "Type"],
+    "alertTemplate": ["お客様に表示される定型文", "Standard text shown to guests", "Texte type montré aux clients"],
+    "alertExtra": ["追加メッセージ（任意）：集合場所、復旧の見込みなど", "Additional message (optional): assembly point, expected duration…", "Message ajouté (facultatif) : point de rassemblement, durée prévue…"],
+    "alertExtraNeeded": ["「その他」はメッセージが必要です", "“Other” needs a message", "« Autre » demande un message"],
+    "alertDo": ["全員に送信", "Send to all", "Envoyer à tous"],
+    "alertConfirm": ["お客様全員にこのアナウンスを送信しますか？", "Send this announcement to all guests?", "Envoyer cette annonce à tous les clients ?"],
+    "alertActive": ["緊急アナウンス中", "Emergency announcement active", "Annonce d’urgence en cours"],
+    "alertEnd": ["終了する", "End", "Terminer"],
+    "alertEndConfirm": ["アナウンスを終了しますか？お客様の画面から消えます。", "End the announcement? It disappears from guests’ screens.", "Terminer l’annonce ? Elle disparaît de l’écran des clients."],
+    "alertK_earthquake": ["地震", "Earthquake", "Séisme"],
+    "alertK_fire": ["火災", "Fire", "Incendie"],
+    "alertK_evacuate": ["避難", "Evacuation", "Évacuation"],
+    "alertK_outage": ["停電・断水", "Outage", "Coupure"],
+    "alertK_other": ["その他", "Other", "Autre"],
+    "alertB_earthquake": ["地震が発生しました。頭を守り、揺れが収まるまで落ち着いて待ってください。エレベーターは使わないでください。スタッフの案内に従ってください。", "An earthquake has occurred. Protect your head and stay calm until the shaking stops. Do not use the elevators. Follow the staff’s instructions.", "Un séisme a eu lieu. Protégez votre tête et restez calme jusqu’à la fin des secousses. N’utilisez pas les ascenseurs. Suivez les consignes du personnel."],
+    "alertB_fire": ["火災が発生しました。エレベーターを使わず、非常口と階段から避難してください。煙を吸わないよう、姿勢を低くしてください。", "A fire has broken out. Do not use the elevators. Evacuate by the emergency exits and stairs. Stay low to avoid the smoke.", "Un incendie s’est déclaré. N’utilisez pas les ascenseurs. Évacuez par les sorties de secours et les escaliers. Restez bas pour éviter la fumée."],
+    "alertB_evacuate": ["エレベーターは使わず、階段で建物の外の集合場所へ向かってください。スタッフの案内に従ってください。", "Do not use the elevators: take the stairs to the assembly point outside the building. Follow the staff’s instructions.", "N’utilisez pas les ascenseurs : prenez les escaliers jusqu’au point de rassemblement à l’extérieur. Suivez les consignes du personnel."],
+    "alertB_outage": ["停電または断水が発生しています。お部屋でお待ちください。復旧したらお知らせします。", "There is a power or water outage. Please wait in your room. We will let you know when it is restored.", "Il y a une coupure d’électricité ou d’eau. Restez dans votre chambre. Nous vous préviendrons quand elle sera rétablie."],
     "avgTime": ["平均時間", "Average time", "Temps moyen"],
 
     // Chat
@@ -313,5 +366,8 @@ private let strings: [String: [String]] = [
         "Cette chambre a déjà réservé cette installation ce jour-là.",
     ],
     "err_bad_date": ["今日か明日の予約だけできます。", "Only today or tomorrow.", "Seulement aujourd'hui ou demain."],
+    "err_redo_reason_needed": ["やり直しの理由を書いてください", "Please give a reason", "Indiquez la raison"],
+    "err_not_pending": ["このお部屋は点検待ちではありません。", "This room is not waiting for inspection.", "Cette chambre n'attend pas de contrôle."],
+    "err_alert_text_needed": ["メッセージを入力してください", "Please write a message", "Écrivez un message"],
     "err_bad_slot": ["この時間は選べません。", "This time can't be chosen.", "Cet horaire n'est pas possible."],
 ]

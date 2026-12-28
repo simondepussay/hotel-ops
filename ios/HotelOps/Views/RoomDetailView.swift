@@ -16,6 +16,7 @@ struct RoomDetailView: View {
     @State private var confirmCheckout = false
     @State private var category = "cleaning"
     @State private var comment = ""
+    @State private var redoText = ""
 
     private var front: Bool { Rights.can(me, "front") }
     private var canClean: Bool { Rights.can(me, "clean") }
@@ -97,6 +98,20 @@ struct RoomDetailView: View {
                 }
             }
 
+            if room.isOutOfService {
+                Section {
+                    Label(t("outOfServiceLong"), systemImage: "wrench.and.screwdriver.fill")
+                        .font(.headline).foregroundStyle(RoomStatus.todo.color)
+                    if listed?.plan?.arrive != nil {
+                        Text(t("oosArrival")).bold().foregroundStyle(RoomStatus.todo.color)
+                    }
+                }
+            }
+
+            if room.toInspect { inspection(room) }
+
+            if let plan = listed?.plan { todayPlan(plan) }
+
             stay(room)
 
             if front && room.occupied {
@@ -138,6 +153,18 @@ struct RoomDetailView: View {
             Label(room.status.label, systemImage: room.status.symbol).font(.title3.bold())
             Text("\(t("lastCleaned")) : \(Fmt.ago(room.lastCleanedAt))\(room.lastCleanedBy.map { " · " + t("byName", $0) } ?? "")")
                 .font(.footnote)
+            if room.toInspect || room.inspected {
+                Label(room.toInspect ? t("inspect") : t("inspected"), systemImage: room.toInspect ? "eye" : "checkmark.seal.fill")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 10).padding(.vertical, 3)
+                    .background(.white.opacity(0.22), in: Capsule())
+            }
+            if let note = room.redoNote, !note.isEmpty {
+                Label("\(t("redoNote")) : \(note)", systemImage: "arrow.uturn.backward.circle.fill")
+                    .font(.subheadline.bold())
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+            }
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
@@ -214,6 +241,67 @@ struct RoomDetailView: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(color)
+    }
+
+    // MARK: - Contrôle après le ménage
+
+    @ViewBuilder
+    private func inspection(_ room: Room) -> some View {
+        Section(t("inspectTitle")) {
+            if front {
+                TextField(t("inspectRedoPlaceholder"), text: $redoText, axis: .vertical).lineLimit(2...4)
+                HStack(spacing: 10) {
+                    Button { Task { await inspect(room, ok: true) } } label: {
+                        Label(t("inspectOk"), systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(RoomStatus.done.color)
+                    Button { Task { await inspect(room, ok: false) } } label: {
+                        Label(t("inspectRedo"), systemImage: "arrow.uturn.backward").font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(RoomStatus.todo.color)
+                }
+                .listRowSeparator(.hidden)
+            } else {
+                Label(t("inspectWaiting"), systemImage: "eye").foregroundStyle(.purple)
+            }
+        }
+    }
+
+    private func inspect(_ room: Room, ok: Bool) async {
+        let text = redoText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // La raison d'une やり直し est obligatoire : on le dit tout de suite, sans appel à l'API.
+        if !ok && text.isEmpty {
+            store.error = t("err_redo_reason_needed")
+            return
+        }
+        busy = true
+        if await store.inspect(room, ok: ok, text: text) { redoText = "" }
+        busy = false
+        await load()
+    }
+
+    // MARK: - Arrivées et départs du jour
+
+    @ViewBuilder
+    private func todayPlan(_ plan: RoomPlan) -> some View {
+        let rows: [(String, String, Arrival)] = [
+            plan.arrive.map { (t("planArriveToday"), "airplane.arrival", $0) },
+            plan.depart.map { (t("planDepartToday"), "airplane.departure", $0) },
+            plan.stay.map { (t("planStaying"), "bed.double.fill", $0) },
+        ].compactMap { $0 }
+        Section(t("planTitle")) {
+            ForEach(rows, id: \.0) { title, symbol, a in
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(title, systemImage: symbol).font(.headline)
+                    Text("\(t("planDates")) : \(a.arrival) → \(a.departure)").font(.subheadline)
+                    let extra = [a.guests.map { t("planGuests", $0) }, a.lang.map { t("guestSpeaks", languageName($0)) }].compactMap { $0 }
+                    if !extra.isEmpty { Text(extra.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary) }
+                    if let note = a.note, !note.isEmpty { Text("\(t("planNote")) : \(note)").font(.subheadline) }
+                }
+            }
+        }
     }
 
     // MARK: - Séjour
@@ -329,6 +417,8 @@ struct RoomDetailView: View {
         case "status_todo": return "arrow.uturn.backward"
         case "checkin": return "bell.fill"
         case "checkout": return "door.left.hand.open"
+        case "inspect_ok": return "checkmark.seal.fill"
+        case "inspect_redo": return "arrow.uturn.backward.circle.fill"
         default: return "clock"
         }
     }

@@ -13,8 +13,18 @@ enum Server: String, CaseIterable, Identifiable {
     var baseURL: URL {
         switch self {
         case .production: URL(string: "https://orange-coast-0d9dde800.5.azurestaticapps.net/api/")!
-        case .local: URL(string: "http://localhost:7071/api/")!
+        case .local: Self.localOverride ?? URL(string: "http://localhost:7071/api/")!
         }
+    }
+
+    /// En Debug seulement : autre API locale que le port 7071, pour tester une branche à côté du serveur habituel.
+    /// `xcrun simctl spawn booted defaults write com.simondepussay.HotelOps localAPI http://localhost:7072/api/`
+    private static var localOverride: URL? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "localAPI").flatMap(URL.init(string:))
+        #else
+        nil
+        #endif
     }
 
     /// Adresse du site web (pour les réglages qui restent sur le web : QR, carte, infos…).
@@ -61,6 +71,10 @@ final class API {
 
     func patch<T: Decodable>(_ path: String, _ body: [String: Any], as: T.Type = T.self) async throws -> T {
         try await send(path, method: "PATCH", body: body)
+    }
+
+    func put<T: Decodable>(_ path: String, _ body: [String: Any], as: T.Type = T.self) async throws -> T {
+        try await send(path, method: "PUT", body: body)
     }
 
     func delete(_ path: String) async throws {

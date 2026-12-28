@@ -103,6 +103,13 @@ final class HotelStore {
             await loadDetail()
         case "booking":
             await loadPlanning()
+        case "alert":
+            let before = hotel?.alert?.id
+            await loadDetail()
+            // Nouvelle annonce d'urgence : tout le staff est prévenu (sauf celui qui vient de l'envoyer).
+            if let a = hotel?.alert, a.id != before, a.by != Session.shared.user?.name { alert(t("alertActive")) }
+        case "repair":
+            break // la chambre concernée arrive par un signal « room »
         default: // connected, poll : on recharge tout
             await loadAll()
             messageTick += 1
@@ -144,6 +151,41 @@ final class HotelStore {
         guard var d = detail, let i = d.rooms.firstIndex(where: { $0.id == id }) else { return }
         change(&d.rooms[i])
         detail = d
+    }
+
+    /// Contrôle après le ménage : validé, ou à refaire avec une raison (obligatoire).
+    func inspect(_ room: Room, ok: Bool, text: String) async -> Bool {
+        do {
+            let _: API.Empty = try await API.shared.post("r/\(pathPart(room.code))/inspect", ["result": ok ? "ok" : "redo", "text": text])
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await loadDetail()
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    /// Annonce d'urgence à tous les clients (et au staff). Droit « front ».
+    func sendAlert(kind: String, text: String) async -> Bool {
+        do {
+            let _: API.Empty = try await API.shared.put("\(base)/alert", ["kind": kind, "text": text])
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await loadDetail()
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+    }
+
+    func endAlert() async {
+        do {
+            try await API.shared.delete("\(base)/alert")
+        } catch {
+            self.error = error.localizedDescription
+        }
+        await loadDetail()
     }
 
     func setRequest(_ r: GuestRequest, done: Bool) async {
