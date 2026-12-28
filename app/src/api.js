@@ -3,13 +3,24 @@ import { store } from './dom.js';
 const TOKEN = 'hotelops.token';
 const USER = 'hotelops.user';
 
+// Session de la démo : gardée dans l'onglet, elle passe avant celle du navigateur (localStorage).
+const tabStore = (key, value) => {
+  try {
+    if (value === undefined) return sessionStorage.getItem(key);
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {
+    return null;
+  }
+};
+
 export const session = {
   get token() {
-    return store(TOKEN);
+    return tabStore(TOKEN) || store(TOKEN);
   },
   get user() {
     try {
-      return JSON.parse(store(USER) || 'null');
+      return JSON.parse((tabStore(TOKEN) ? tabStore(USER) : store(USER)) || 'null');
     } catch {
       return null;
     }
@@ -18,9 +29,15 @@ export const session = {
     store(TOKEN, token);
     store(USER, JSON.stringify(user));
   },
+  saveTab({ token, user }) {
+    tabStore(TOKEN, token);
+    tabStore(USER, JSON.stringify(user));
+  },
+  // Dans une démo, seule la session de l'onglet se termine.
   clear() {
-    store(TOKEN, null);
-    store(USER, null);
+    const from = tabStore(TOKEN) ? tabStore : store;
+    from(TOKEN, null);
+    from(USER, null);
   },
 };
 

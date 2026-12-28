@@ -2,6 +2,7 @@
 import { scryptSync, randomBytes, timingSafeEqual, createHmac } from 'node:crypto';
 import { HttpError } from './http.js';
 import { get } from './db.js';
+import { demoGuard } from './demo.js';
 
 const SECRET = process.env.AUTH_SECRET;
 if (!SECRET) throw new Error('AUTH_SECRET manquant');
@@ -49,7 +50,8 @@ export async function currentUser(request) {
   if (!p || (p.role !== 'staff' && p.role !== 'director')) return null;
   const u = await get('users', 'user', p.sub);
   if (!u || u.disabled || u.role !== p.role || (u.pv || 0) !== (p.pv || 0)) return null;
-  return { sub: u.rowKey, role: u.role, job: jobOf(u), hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 };
+  await demoGuard('users', u, request.method);
+  return { sub: u.rowKey, demo: !!u.demo, role: u.role, job: jobOf(u), hotelId: u.hotelId || null, name: u.name, pv: u.pv || 0 };
 }
 
 /**

@@ -6,6 +6,7 @@ import { featuresOf, has } from './features.js';
 import { get } from './db.js';
 import { canAccessHotel, readToken, can } from './auth.js';
 import { HttpError } from './http.js';
+import { demoGuard } from './demo.js';
 
 export async function loadHotel(hotelId, user) {
   const hotel = await get('hotels', 'hotel', hotelId);
@@ -107,5 +108,6 @@ export async function guestStay(request, code) {
   if (!p || p.role !== 'guest' || !room.stayId || p.stayId !== room.stayId || p.roomId !== room.rowKey) {
     throw new HttpError(401, 'stay_expired');
   }
+  await demoGuard('hotels', hotel, request.method);
   return { room, hotel, stayId: p.stayId };
 }

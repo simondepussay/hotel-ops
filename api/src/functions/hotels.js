@@ -24,6 +24,7 @@ route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
 
 route('hotels-create', ['POST'], 'hotels', async ({ request, body }) => {
   const user = await requireUser(request, 'director');
+  if (user.demo) throw new HttpError(403, 'forbidden'); // une démo n'a que son hôtel
   const hotel = {
     partitionKey: 'hotel',
     rowKey: newId('h'),

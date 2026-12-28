@@ -35,7 +35,7 @@ export function readAi(h) {
   }
   const hhmm = (v, d) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : d);
   return {
-    mode: has(h, 'ai') && AI_MODES.includes(x.mode) ? x.mode : 'off',
+    mode: !h.demoUntil && has(h, 'ai') && AI_MODES.includes(x.mode) ? x.mode : 'off',
     afterMin: AI_DELAYS.includes(x.afterMin) ? x.afterMin : 5,
     nightFrom: hhmm(x.nightFrom, '22:00'),
     nightTo: hhmm(x.nightTo, '07:00'),

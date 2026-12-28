@@ -12,6 +12,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 
 for (const k of Object.keys(process.env)) if (/^(TRANSLATOR|AI|WEBPUBSUB|WEB_PUBSUB|VAPID|ALERT)_/.test(k)) delete process.env[k];
 process.env.AUTH_SECRET = 'secret-des-tests';
+process.env.DEMO_KEY = 'cle-de-demo-pour-les-tests';
 process.env.TABLES_CONNECTION =
   `DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=${KEY};` +
   `BlobEndpoint=http://127.0.0.1:${PORT.blob}/devstoreaccount1;TableEndpoint=http://127.0.0.1:${PORT.table}/devstoreaccount1;`;

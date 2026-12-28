@@ -1052,3 +1052,32 @@ a.btn-big:active, a.btn-small:active, a.room-tile:active, .g-chat-open:active, .
 }
 
 .g-shell > div:empty { display: none; }
+
+/* Démo en ligne : réception et téléphone du client côte à côte */
+.demo-intro h2 { font-size: 1.5rem; }
+.demo-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+.demo-steps li { counter-increment: s; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.demo-steps li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1f3a5f; color: #fff; font-size: .9rem; }
+.demo { padding: 16px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
+.demo .demo-steps { grid-auto-flow: column; justify-content: start; gap: 24px; }
+.demo h2 { font-size: 1rem; }
+.demo-tabs { display: none; }
+.demo-view { display: grid; grid-template-columns: 1fr 390px; gap: 20px; }
+.demo-view section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.demo-view iframe { width: 100%; flex: none; height: max(520px, calc(100vh - 215px)); border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.demo-guest iframe { border: 8px solid #1b1f24; border-radius: 34px; }
+.demo-front h2 { min-height: 67px; }
+.demo-guest { position: relative; }
+.demo-pin { display: flex; align-items: center; gap: 10px; }
+.demo-pin strong { font-size: 1.5rem; letter-spacing: .15em; }
+.demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.demo-foot button { display: inline-flex; align-items: center; gap: 6px; }
+.demo-qr { display: flex; align-items: center; gap: 14px; }
+@media (max-width: 900px) {
+  .demo .demo-steps { grid-auto-flow: row; gap: 6px; font-size: .9rem; }
+  .demo-tabs.segmented { display: grid; grid-template-columns: 1fr 1fr; }
+  .demo-view { display: block; }
+  .demo-view[data-show='guest'] .demo-front, .demo-view[data-show='front'] .demo-guest { display: none; }
+  .demo-view h2, .demo-qr { display: none; }
+  .demo-view iframe { flex: none; height: calc(100vh - 260px); min-height: 460px; border-width: 1px; border-color: var(--line); border-radius: 14px; }
+}
