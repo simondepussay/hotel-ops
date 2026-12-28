@@ -28,7 +28,7 @@ export async function homePage() {
         e.preventDefault();
         try {
           const { hotel } = await api('hotels', { method: 'POST', body: formData(form) });
-          navigate(`/h/${hotel.id}`);
+          navigate(`/h/${hotel.id}/setup`);
         } catch (ex) {
           showError(err, errText(ex));
         }

@@ -1,6 +1,7 @@
 import { readAi, aiAvailable } from './ai.js';
 import { extraStaffLangs } from './translate.js';
 import { readCrowd, guestCrowd } from './crowd.js';
+import { featuresOf, has } from './features.js';
 // Fonctions partagées entre les routes : chargement et forme publique des objets.
 import { get } from './db.js';
 import { canAccessHotel, readToken, can } from './auth.js';
@@ -22,7 +23,8 @@ export function publicHotel(h) {
     survey: !!h.survey,
     glossary: h.glossary ? JSON.parse(h.glossary) : [],
     staffLangs: extraStaffLangs(h),
-    crowd: readCrowd(h),
+    features: featuresOf(h),
+    crowd: has(h, 'crowd') ? readCrowd(h) : [],
     plan: h.plan ? JSON.parse(h.plan) : null,
     phone: h.phone || '',
     extension: h.extension || '',
@@ -47,7 +49,7 @@ export function publicAlert(h) {
 export function guestHotel(h) {
   const alert = publicAlert(h);
   if (alert) delete alert.by; // le nom de l'employé ne regarde pas le client
-  return { name: h.name, phone: h.phone || '', extension: h.extension || '', alert, crowd: guestCrowd(h) };
+  return { name: h.name, phone: h.phone || '', extension: h.extension || '', alert, crowd: has(h, 'crowd') ? guestCrowd(h) : [], game: has(h, 'game') };
 }
 
 // Numéro de la réception : chiffres, espaces, tirets, parenthèses, « + » au début.

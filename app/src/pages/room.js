@@ -8,6 +8,7 @@ import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can } from '../rights.js';
+import { uses } from '../features.js';
 import { pairsGame } from '../game.js';
 import { live } from '../live.js';
 import { staffAlert, alertsEnabled } from '../alerts.js';
@@ -527,7 +528,7 @@ function staffRoom(code, data) {
         statusActions(),
         stayBlock(),
         front ? chatBlock() : null,
-        room.outOfService ? null : repairBlock(),
+        room.outOfService || !uses(hotel, 'repairs') ? null : repairBlock(),
         commentBlock(),
         historyBlock(),
       ),
@@ -954,21 +955,23 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
-      h(
-        'button',
-        {
-          class: 'g-card g-chat-open g-info-open',
-          onClick: () => {
-            screen = 'game';
-            notice = '';
-            selected = null;
-            refresh(container);
-          },
-        },
-        h('span', { class: 'g-kind-icon' }, icon('sparkle', 26)),
-        h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('game')), h('small', null, gt('gameLead'))),
-        icon('next', 20),
-      ),
+      data.hotel.game
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'game';
+                notice = '';
+                selected = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('sparkle', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('game')), h('small', null, gt('gameLead'))),
+            icon('next', 20),
+          )
+        : null,
       facilities.length
         ? h(
             'button',

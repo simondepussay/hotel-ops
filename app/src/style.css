@@ -949,3 +949,32 @@ section.card + section.card, section.card + .rq-grid { margin-top: 12px; }
 .merchant-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .merchant-recent li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 480px) { .merchant-stats strong { font-size: 1.4rem; } .merchant-stats span { font-size: 0.75rem; } }
+
+/* Fonctions au choix (設定) et assistant d'installation */
+.extra:empty { display: none; }
+.features h3 { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 600; }
+.feature-group { display: grid; gap: 2px; }
+.feature { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; }
+.feature:last-child { border-bottom: 0; }
+.feature-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--neutral); color: var(--muted); }
+.feature[aria-checked='true'] .feature-icon { background: #e8f0fc; color: var(--primary); }
+.feature-text { flex: 1; min-width: 0; display: grid; }
+.switch { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: #8b94a1; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.feature[aria-checked='true'] .switch { background: var(--success); }
+.feature[aria-checked='true'] .switch::after { transform: translateX(20px); }
+
+.setup .progress { display: grid; grid-auto-flow: column; gap: 6px; }
+.progress span { height: 6px; border-radius: 3px; background: var(--neutral); }
+.progress span.on { background: var(--primary); }
+.setup h2:focus { outline: none; }
+.setup .features { border: 0; padding: 0; }
+.setup-nav { display: flex; gap: 10px; }
+.setup-nav > * { flex: 1; }
+.setup-numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
+.room-preview { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.room-preview span { padding: 2px 8px; border-radius: 8px; background: var(--neutral); font-size: .85rem; }
+.setup-infos { list-style: none; margin: 0; padding: 0; color: var(--success); }
+.setup-done { justify-items: center; align-items: center; }
+.done-mark { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--done); color: var(--success); }
+.setup-pin { font-size: 2.4rem; font-weight: 700; letter-spacing: .2em; text-align: center; }

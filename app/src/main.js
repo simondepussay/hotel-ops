@@ -4,6 +4,7 @@ import { hotelPage } from './pages/hotel.js';
 import { qrPage } from './pages/qr.js';
 import { roomPage } from './pages/room.js';
 import { merchantPage } from './pages/merchant.js';
+import { setupPage } from './pages/setup.js';
 import { session } from './api.js';
 
 const routes = [
@@ -11,6 +12,7 @@ const routes = [
   [/^\/login$/, () => loginPage()],
   [/^\/h\/([^/]+)$/, (id) => (session.token ? hotelPage(id) : navigate('/login', true))],
   [/^\/h\/([^/]+)\/qr$/, (id) => (session.token ? qrPage(id) : navigate('/login', true))],
+  [/^\/h\/([^/]+)\/setup$/, (id) => (session.token ? setupPage(id) : navigate('/login', true))],
   [/^\/r\/([A-Za-z0-9]+)$/, (code) => roomPage(code.toUpperCase())],
   [/^\/m\/([A-Za-z0-9._-]+)$/, (key) => merchantPage(key)],
 ];

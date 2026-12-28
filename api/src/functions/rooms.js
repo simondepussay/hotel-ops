@@ -1,3 +1,4 @@
+import { has } from '../lib/features.js';
 import { deletePrefix, stayPhotoPrefix } from '../lib/photos.js';
 import { randomInt } from 'node:crypto';
 import { route, need, str, HttpError } from '../lib/http.js';
@@ -113,7 +114,7 @@ route('room-by-code', ['GET'], 'r/{code}', async ({ request, params }) => {
   const user = await currentUser(request);
   if (canAccessHotel(user, hotel)) {
     const events = (await list('events', room.rowKey, { limit: 50 })).map(publicEvent);
-    const plan = (await todayPlans(hotel.rowKey))[room.rowKey] || null;
+    const plan = (has(hotel, 'arrivals') && (await todayPlans(hotel.rowKey))[room.rowKey]) || null;
     return { view: 'staff', role: user.role, job: user.job, hotel: publicHotel(hotel), room: { ...publicRoom(room, user), plan }, events };
   }
   return { view: 'guest', hotel: guestHotel(hotel), room: { number: room.number, occupied: !!room.stayId } };
