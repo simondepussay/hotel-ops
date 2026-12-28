@@ -19,6 +19,8 @@ final class HotelStore {
     /// Augmente à chaque signal « message » : l'écran de chat ouvert recharge son fil.
     private(set) var messageTick = 0
     private(set) var lastMessageRoomId: String?
+    /// Augmente quand le catalogue change (signal « catalog ») : l'écran des produits ouvert le recharge.
+    private(set) var catalogTick = 0
 
     private var live: LiveConnection?
     private var bannerTask: Task<Void, Never>?
@@ -132,6 +134,10 @@ final class HotelStore {
             await loadRepairs() // la chambre concernée (hors service) arrive par un signal « room »
         case "lost":
             await loadLost()
+        case "crowd":
+            await loadDetail()
+        case "catalog":
+            catalogTick += 1
         default: // connected, poll : on recharge tout
             await loadAll()
             messageTick += 1
@@ -263,6 +269,54 @@ final class HotelStore {
             self.error = error.localizedDescription
             return false
         }
+    }
+
+    // MARK: Affluence et catalogue
+
+    /// Affluence d'un lieu (tout le staff). L'écran change tout de suite, l'API renvoie la liste à jour.
+    func setCrowd(_ kind: String, _ status: String) async {
+        do {
+            let _: API.Empty = try await API.shared.put("\(base)/crowd/\(pathPart(kind))", ["status": status])
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch {
+            self.error = error.localizedDescription
+        }
+        await loadDetail()
+    }
+
+    /// Annuler une commande (erreur, produit épuisé) : elle sort de la note du séjour. Droit « front ».
+    func cancelOrder(_ r: GuestRequest) async {
+        do {
+            let _: API.Empty = try await API.shared.patch("\(base)/requests/\(pathPart(r.id))", ["status": "cancelled"])
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch {
+            self.error = error.localizedDescription
+        }
+        await loadRequests()
+    }
+
+    func loadProducts() async -> [Product]? {
+        (try? await API.shared.get("\(base)/products", as: ProductsResponse.self))?.products
+    }
+
+    /// Créer (`product` nil) ou modifier un produit. Nom et description sont traduits par l'API.
+    func saveProduct(_ product: Product?, name: String, text: String, price: Int, icon: String) async -> Bool {
+        let body: [String: Any] = ["name": name, "text": text, "price": price, "icon": icon]
+        return await perform(reload: {}) {
+            if let product {
+                let _: API.Empty = try await API.shared.patch("\(self.base)/products/\(pathPart(product.id))", body)
+            } else {
+                let _: API.Empty = try await API.shared.post("\(self.base)/products", body)
+            }
+        }
+    }
+
+    func setProductActive(_ product: Product, _ active: Bool) async {
+        _ = await perform(reload: {}) { let _: API.Empty = try await API.shared.patch("\(self.base)/products/\(pathPart(product.id))", ["active": active]) }
+    }
+
+    func deleteProduct(_ product: Product) async {
+        _ = await perform(reload: {}) { try await API.shared.delete("\(self.base)/products/\(pathPart(product.id))") }
     }
 
     func setRequest(_ r: GuestRequest, done: Bool) async {

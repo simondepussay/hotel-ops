@@ -38,6 +38,11 @@ enum Fmt {
     }
 
     /// 1551 → « 25:51 » ; au-delà d'une heure « 1:02:03 ».
+    /// Montant en yens, comme le site : ¥1,200.
+    static func yen(_ n: Int) -> String {
+        "¥" + n.formatted(.number.locale(Locale(identifier: "ja_JP")))
+    }
+
     static func duration(_ sec: Int?) -> String {
         guard let sec else { return "—" }
         let h = sec / 3600, m = (sec % 3600) / 60, s = sec % 60
@@ -95,6 +100,7 @@ enum Symbols {
         case "cleaning": "bubbles.and.sparkles"
         case "amenities": "cart"
         case "problem": "exclamationmark.triangle"
+        case "order": "takeoutbag.and.cup.and.straw"
         default: "text.bubble"
         }
     }
@@ -115,6 +121,8 @@ enum Symbols {
         case "wifi": "wifi"
         case "map": "map"
         case "shop": "bag"
+        case "bottle": "waterbottle"
+        case "star": "star"
         default: "info.circle"
         }
     }

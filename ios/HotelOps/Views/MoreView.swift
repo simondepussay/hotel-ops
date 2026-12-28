@@ -18,6 +18,9 @@ struct MoreView: View {
             }
             Section {
                 NavigationLink { InfoView(store: store) } label: { Label(t("tabInfo"), systemImage: "info.circle") }
+                if store.can("manage") {
+                    NavigationLink { ProductsView(store: store) } label: { Label(t("catalog"), systemImage: "takeoutbag.and.cup.and.straw") }
+                }
                 if Session.shared.isDirector {
                     NavigationLink { TeamView(store: store) } label: { Label(t("tabTeam"), systemImage: "person.3") }
                 }

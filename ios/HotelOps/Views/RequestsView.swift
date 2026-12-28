@@ -6,11 +6,13 @@ struct RequestsView: View {
     @State private var showDone = false
     @State private var original: Set<String> = []
     @State private var repairFrom: GuestRequest?
+    @State private var cancelling: GuestRequest?
 
     private var lang: String { Prefs.shared.lang.rawValue }
 
     var body: some View {
-        let list = store.requests.filter { ($0.status == "done") == showDone }
+        // Les commandes annulées vont avec les demandes traitées.
+        let list = store.requests.filter { ($0.status != "open") == showDone }
         List {
             Picker("", selection: $showDone) {
                 Text("\(t("openRequests")) \(store.openRequestCount)").tag(false)
@@ -31,7 +33,7 @@ struct RequestsView: View {
                                 Label(t("requestDone"), systemImage: "checkmark")
                             }
                             .tint(RoomStatus.done.color)
-                        } else {
+                        } else if r.status == "done" {
                             Button { Task { await store.setRequest(r, done: false) } } label: {
                                 Label(t("reopen"), systemImage: "arrow.uturn.backward")
                             }
@@ -43,6 +45,9 @@ struct RequestsView: View {
         .refreshable { await store.loadRequests() }
         .navigationDestination(for: RoomRef.self) { RoomDetailView(store: store, code: $0.code) }
         .sheet(item: $repairFrom) { RepairForm(store: store, request: $0) }
+        .confirmationDialog(t("orderCancelConfirm"), isPresented: .init(get: { cancelling != nil }, set: { if !$0 { cancelling = nil } }), titleVisibility: .visible, presenting: cancelling) { r in
+            Button(t("orderCancel"), role: .destructive) { Task { await store.cancelOrder(r) } }
+        }
     }
 
     private func row(_ r: GuestRequest) -> some View {
@@ -65,6 +70,9 @@ struct RequestsView: View {
             Label(t("kind_" + r.kind), systemImage: Symbols.requestKind(r.kind))
                 .font(.subheadline.bold())
                 .foregroundStyle(r.kind == "problem" ? RoomStatus.todo.color : .primary)
+            if let items = r.items, !items.isEmpty {
+                OrderLinesView(items: items, total: r.total, cancelled: r.status == "cancelled")
+            }
             if !r.text.isEmpty {
                 Text(showOriginal ? r.text : translated ?? r.text)
                 if translated != nil {
@@ -82,6 +90,13 @@ struct RequestsView: View {
                 }
                 .buttonStyle(.bordered)
             }
+            if r.kind == "order" && r.status == "open" && store.can("front") {
+                Button(role: .destructive) { cancelling = r } label: {
+                    Label(t("orderCancel"), systemImage: "xmark").font(.subheadline)
+                }
+                .buttonStyle(.borderless)
+                .tint(.red)
+            }
             if r.status == "open" {
                 Button {
                     Task { await store.setRequest(r, done: true) }
@@ -96,10 +111,44 @@ struct RequestsView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(RoomStatus.done.color)
+            } else if r.status == "cancelled" {
+                Label([t("orderCancelled"), r.doneBy].compactMap { $0 }.joined(separator: " · "), systemImage: "xmark.circle").font(.caption).foregroundStyle(.secondary)
             } else if let by = r.doneBy {
                 Label(by, systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(RoomStatus.done.color)
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// Lignes d'une commande du catalogue (nom tel que l'hôtel l'a écrit, quantité, prix figé) et total.
+struct OrderLinesView: View {
+    let items: [OrderLine]
+    let total: Int?
+    var cancelled = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(items, id: \.self) { i in
+                HStack {
+                    Text("\(i.name) ×\(i.qty)")
+                    Spacer()
+                    Text(Fmt.yen(i.price * i.qty)).monospacedDigit()
+                }
+            }
+            if let total {
+                Divider()
+                HStack {
+                    Text(t("orderTotal")).bold()
+                    Spacer()
+                    Text(Fmt.yen(total)).bold().monospacedDigit()
+                }
+            }
+        }
+        .font(.subheadline)
+        .strikethrough(cancelled)
+        .foregroundStyle(cancelled ? .secondary : .primary)
+        .padding(10)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
     }
 }

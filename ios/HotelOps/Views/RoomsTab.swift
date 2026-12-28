@@ -52,6 +52,9 @@ struct RoomsTab: View {
                         }
                     }
                 }
+                if let places = hotel?.crowd, !places.isEmpty, store.can("clean") {
+                    Section { CrowdPanel(store: store, places: places) }
+                }
                 Section {
                     if let plan = todayPlan { plan }
                     filters
