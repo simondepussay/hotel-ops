@@ -172,6 +172,7 @@ describe('ménage et réservations', () => {
 
   test('deux clients ne peuvent pas prendre le même créneau, même au même instant', async () => {
     const h = await hotel();
+    await ok('PATCH', `hotels/${h.id}`, { as: h.director, body: { features: ['bookings'] } });
     const { facility } = await ok('POST', `hotels/${h.id}/facilities`, {
       as: h.manager,
       body: { name: '貸切風呂', from: '10:00', to: '20:00', slotMin: 30, capacity: 1 },
@@ -185,5 +186,83 @@ describe('ménage et réservations', () => {
       call('POST', `r/${h.other.code}/bookings`, { guest: second.guest, body }),
     ]);
     assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  });
+});
+
+describe('fonctions au choix', () => {
+  test('un nouvel hôtel commence en simple ; éteindre cache sans rien effacer', async () => {
+    const h = await hotel();
+    const url = `r/${h.room.code}`;
+    const set = (features) => ok('PATCH', `hotels/${h.id}`, { as: h.director, body: { features } });
+    assert.deepEqual((await ok('GET', `hotels/${h.id}`, { as: h.front })).hotel.features, []);
+    const { product } = await ok('POST', `hotels/${h.id}/products`, { as: h.manager, body: { name: 'ビール', price: 600 } });
+    assert.deepEqual((await ok('GET', `${url}/products`, { guest: h.guest })).products, []);
+    await refused(409, 'POST', `${url}/orders`, { guest: h.guest, body: { items: [{ id: product.id, qty: 1 }] } });
+    assert.deepEqual((await set(['shop', 'game', 'inconnu'])).hotel.features, ['shop', 'game']);
+    assert.equal((await ok('GET', `${url}/products`, { guest: h.guest })).products.length, 1);
+    assert.equal((await ok('GET', url)).hotel.game, true);
+    await set([]);
+    assert.deepEqual((await ok('GET', `${url}/products`, { guest: h.guest })).products, []);
+    await set(['shop']);
+    assert.equal((await ok('GET', `${url}/products`, { guest: h.guest })).products.length, 1);
+  });
+
+  test('un hôtel créé avant ce réglage garde toutes ses fonctions', async () => {
+    const h = await hotel();
+    const { get, put } = await import('../src/lib/db.js');
+    const { FEATURES } = await import('../src/lib/features.js');
+    const { features, ...old } = await get('hotels', 'hotel', h.id);
+    await put('hotels', old);
+    assert.deepEqual((await ok('GET', `hotels/${h.id}`, { as: h.front })).hotel.features, FEATURES);
+  });
+
+  test('sans la fonction IA, aucune réponse automatique même si elle était réglée', async () => {
+    const { readAi } = await import('../src/lib/ai.js');
+    const ai = JSON.stringify({ mode: 'auto' });
+    assert.equal(readAi({ ai }).mode, 'auto');
+    assert.equal(readAi({ ai, features: '[]' }).mode, 'off');
+  });
+});
+
+describe('démo en ligne', () => {
+  const KEY = 'demo/cle-de-demo-pour-les-tests';
+  test('une mauvaise clé ne crée rien', () => refused(404, 'POST', 'demo/autre'));
+
+  test('chaque visite a son hôtel, limité et effaçable', async () => {
+    const { get, list, merge } = await import('../src/lib/db.js');
+    const { deleteDemo } = await import('../src/functions/demo.js');
+    const { DEMO_WRITES } = await import('../src/lib/demo.js');
+    const one = await ok('POST', KEY);
+    const two = await ok('POST', KEY);
+    await refused(403, 'GET', `hotels/${one.hotelId}`, { as: two.token });
+    await refused(403, 'GET', `hotels/${a.id}`, { as: one.token });
+    await refused(403, 'POST', 'hotels', { as: one.token, body: { name: 'x' } });
+
+    const url = `r/${one.guest.code}`;
+    const { token } = await ok('POST', `${url}/join`, { body: { pin: one.guest.pin, lang: 'en' } });
+    await ok('POST', `${url}/messages`, { guest: token, body: { text: 'Hi', photo: PHOTO, lang: 'en' } });
+    assert.equal((await ok('GET', `${url}/messages`, { as: one.token })).messages.length, 1);
+
+    await merge('hotels', { partitionKey: 'hotel', rowKey: one.hotelId, writes: DEMO_WRITES });
+    await refused(429, 'POST', `${url}/messages`, { guest: token, body: { text: 'encore', lang: 'en' } });
+    await ok('GET', `${url}/messages`, { guest: token });
+
+    // Expirée : plus d'accès. Effacée : plus rien dans la base.
+    const user = await get('users', 'user', one.user.username);
+    await merge('users', { partitionKey: 'user', rowKey: user.rowKey, demoUntil: 1 });
+    await refused(401, 'GET', `hotels/${one.hotelId}`, { as: one.token });
+    const room = (await list('rooms', one.hotelId)).find((r) => r.stayId);
+    assert.equal(await deleteDemo(one.hotelId), true);
+    for (const t of ['rooms', 'requests', 'hotelinfo']) assert.deepEqual(await list(t, one.hotelId), []);
+    assert.deepEqual(await list('messages', room.stayId), []);
+    assert.equal(await get('users', 'user', user.rowKey), null);
+    await refused(404, 'GET', url);
+    await ok('GET', `hotels/${two.hotelId}`, { as: two.token });
+  });
+
+  test('un vrai hôtel ne peut pas être effacé comme une démo', async () => {
+    const { deleteDemo } = await import('../src/functions/demo.js');
+    assert.equal(await deleteDemo(a.id), false);
+    await ok('GET', `hotels/${a.id}`, { as: a.director });
   });
 });

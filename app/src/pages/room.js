@@ -8,6 +8,8 @@ import { icon } from '../icons.js';
 import { chatThread, scrollToEnd } from '../chat.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can } from '../rights.js';
+import { uses } from '../features.js';
+import { enter, changes, once } from '../motion.js';
 import { pairsGame } from '../game.js';
 import { live } from '../live.js';
 import { staffAlert, alertsEnabled } from '../alerts.js';
@@ -44,6 +46,8 @@ function staffRoom(code, data) {
   let messages = null;
   let guestLangCode = room.guestLang;
   const threadBox = h('div', { class: 'chat-scroll' });
+  const isNewMessage = changes();
+  const statusChanged = changes();
   const langLabel = h('small', { class: 'with-icon' });
   // Réponse de la FAQ proposée quand le dernier message du client ressemble à une question fréquente.
   const faqBox = h('div', { class: 'faq-suggest', hidden: true });
@@ -155,11 +159,13 @@ function staffRoom(code, data) {
   }
 
   function renderThread() {
+    if (messages) isNewMessage('');
     fill(
       threadBox,
       messages
         ? chatThread(messages, {
             me: 'staff',
+            isNew: isNewMessage,
             viewLang: staffLang,
             labels: {
               original: t('showOriginal'),
@@ -514,7 +520,7 @@ function staffRoom(code, data) {
         { class: 'page narrow stack' },
         h(
           'div',
-          { class: `status-banner status-${room.status}` },
+          { class: `status-banner status-${room.status}` + (statusChanged('room', room.status + room.inspection) ? ' changed' : '') },
           h('span', { class: 'status-room' }, room.number),
           h('span', { class: 'status-label' }, t(room.status)),
           room.inspection ? h('span', { class: 'status-inspect-badge' }, room.inspection === 'ok' ? t('inspected') : t('inspectPending')) : null,
@@ -527,7 +533,7 @@ function staffRoom(code, data) {
         statusActions(),
         stayBlock(),
         front ? chatBlock() : null,
-        room.outOfService ? null : repairBlock(),
+        room.outOfService || !uses(hotel, 'repairs') ? null : repairBlock(),
         commentBlock(),
         historyBlock(),
       ),
@@ -598,6 +604,10 @@ function guestRoom(code, data) {
   const crowdSlot = h('div');
   let alertPoll = null;
   const seenKey = 'hotelops.chatseen.' + code;
+  const requestChanged = changes(); // demande nouvelle, ou traitée depuis le dernier dessin
+  const newNotice = once();
+  const newAlert = once();
+  let shownKind = null; // formulaire de demande déjà ouvert (n'arrive en douceur qu'une fois)
   document.body.classList.add('guest-mode');
 
   function renderAlert() {
@@ -608,7 +618,7 @@ function guestRoom(code, data) {
       alertSlot,
       h(
         'div',
-        { class: 'g-alert', role: 'alert', lang: gl },
+        { class: 'g-alert' + (newAlert(alert.id) ? ' new' : ''), role: 'alert', lang: gl },
         icon('warning', 28),
         h(
           'div',
@@ -878,13 +888,15 @@ function guestRoom(code, data) {
     // Le jour du départ (import des arrivées), l'enquête passe en haut tant qu'elle n'a pas de réponse.
     const surveyFirst = survey.enabled && survey.departToday && !survey.answer;
     fillGuestCrowd(crowdSlot, crowd);
+    requestChanged(''); // même sans demande, ce dessin compte comme le premier
     const unread = unreadCount();
     const text = h('textarea', { rows: 3, placeholder: gt('messagePlaceholder'), maxlength: 500 });
     const reqPhoto = photoPicker({ label: gt('addPhoto'), changeLabel: gt('changePhoto'), cls: 'g-photo-pick' });
+    if (!notice) newNotice(null);
     fill(
       container,
       hero(gt('welcome'), gt('whatNeed')),
-      notice ? h('p', { class: 'g-notice', role: 'status' }, icon('check', 18), notice) : null,
+      notice ? h('p', { class: 'g-notice' + (newNotice(notice) ? ' new' : ''), role: 'status' }, icon('check', 18), notice) : null,
       surveyFirst ? surveyCard(container, true) : null,
       h(
         'button',
@@ -954,21 +966,23 @@ function guestRoom(code, data) {
             icon('next', 20),
           )
         : null,
-      h(
-        'button',
-        {
-          class: 'g-card g-chat-open g-info-open',
-          onClick: () => {
-            screen = 'game';
-            notice = '';
-            selected = null;
-            refresh(container);
-          },
-        },
-        h('span', { class: 'g-kind-icon' }, icon('sparkle', 26)),
-        h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('game')), h('small', null, gt('gameLead'))),
-        icon('next', 20),
-      ),
+      data.hotel.game
+        ? h(
+            'button',
+            {
+              class: 'g-card g-chat-open g-info-open',
+              onClick: () => {
+                screen = 'game';
+                notice = '';
+                selected = null;
+                refresh(container);
+              },
+            },
+            h('span', { class: 'g-kind-icon' }, icon('sparkle', 26)),
+            h('span', { class: 'g-chat-open-main' }, h('strong', null, gt('game')), h('small', null, gt('gameLead'))),
+            icon('next', 20),
+          )
+        : null,
       facilities.length
         ? h(
             'button',
@@ -1034,7 +1048,7 @@ function guestRoom(code, data) {
         ? h(
             'form',
             {
-              class: 'g-card g-stack',
+              class: 'g-card g-stack' + (selected !== shownKind ? ' reveal' : ''),
               onSubmit: async (e) => {
                 e.preventDefault();
                 e.target.querySelector('button[type=submit]').disabled = true;
@@ -1083,7 +1097,7 @@ function guestRoom(code, data) {
             requests.map((r) =>
               h(
                 'li',
-                { class: 'g-card ' + r.status },
+                { class: 'g-card ' + r.status + (requestChanged(r.id, r.status) ? ' changed' : '') },
                 h('span', { class: 'g-kind-icon small' }, icon(KIND_ICONS[r.kind] || 'chat', 20)),
                 h(
                   'div',
@@ -1106,17 +1120,21 @@ function guestRoom(code, data) {
         : null,
       callCard(),
     );
+    shownKind = selected;
   }
 
   // Écran du chat : le formulaire reste en place, seul le fil est redessiné.
   const threadBox = h('div', { class: 'chat-scroll g-chat-scroll' });
+  const isNewMessage = changes();
   const time = (iso) => new Date(iso).toLocaleTimeString(guestLang() || 'en', { hour: '2-digit', minute: '2-digit' });
 
   function renderThread() {
+    isNewMessage('');
     fill(
       threadBox,
       chatThread(messages, {
         me: 'guest',
+        isNew: isNewMessage,
         viewLang: guestLang() || 'en',
         labels: {
           original: gt('showOriginal'),
@@ -1838,6 +1856,7 @@ function guestRoom(code, data) {
   // Recharge l'écran affiché, sauf si le client est en train d'écrire une demande ou d'ouvrir le menu.
   async function refresh(container, { quiet = false } = {}) {
     if (!token) return;
+    if (!quiet) enter(container);
     // Pendant le jeu, un message ou une demande traitée ne doit pas effacer la partie en cours.
     if (screen === 'game') return quiet ? undefined : gameView(container);
     if (screen === 'map') return quiet ? undefined : mapView(container);
@@ -1880,7 +1899,11 @@ function guestRoom(code, data) {
     document.documentElement.lang = guestLang() || 'en';
     const waves = h('div', { class: 'waves', 'aria-hidden': 'true' });
     renderAlert();
-    if (choosing) return mount(waves, header(), alertSlot, langChooser(), footer());
+    if (choosing) {
+      const chooser = langChooser();
+      mount(waves, header(), alertSlot, chooser, footer());
+      return enter(chooser);
+    }
     if (!token) {
       return mount(
         waves,

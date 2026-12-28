@@ -13,6 +13,7 @@
     "AI_ENDPOINT": "",
     "AI_KEY": "",
     "AI_DEPLOYMENT": "gpt-4.1-mini",
-    "ALERT_WEBHOOK_URL": ""
+    "ALERT_WEBHOOK_URL": "",
+    "DEMO_KEY": "demo-locale-0000"
   }
 }

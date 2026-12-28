@@ -79,6 +79,10 @@ Pour tester le client et le staff en même temps sur un ordinateur, ouvrir le st
 
 Pour tester sur un téléphone, il doit être sur le même Wi-Fi. Ouvrir l'adresse « Network » affichée par Vite. Les QR imprimés pointent vers l'adresse utilisée au moment de l'impression.
 
+## Démo en ligne
+
+`/demo/{clé}` montre l'écran de la réception et le téléphone du client côte à côte. Chaque visite crée son propre petit hôtel fictif, sans mot de passe : inutilisable après 24 h, puis effacé quand quelqu'un d'autre ouvre la démo. Limites : 40 démos par jour, environ 80 actions par démo, pas d'IA. En local : <http://localhost:5180/demo/demo-locale-0000>.
+
 ## Tests
 
 ```bash
@@ -104,6 +108,7 @@ L'API lit ces réglages, définis dans la Static Web App et jamais versionnés :
 - `AUTH_SECRET` : secret aléatoire qui signe les jetons ;
 - `WEBPUBSUB_CONNECTION` : chaîne de connexion de Web PubSub (optionnel : sans elle, pas de temps réel) ;
 - `TRANSLATOR_KEY` et `TRANSLATOR_REGION` : clé et région de Translator (optionnels : sans eux, pas de traduction) ;
+- `DEMO_KEY` : clé de la démo en ligne, au moins 16 caractères (optionnel : sans elle, pas de démo). Le lien à donner est `/demo/{DEMO_KEY}` ; changer la clé coupe les anciens liens ;
 - `ALERT_WEBHOOK_URL` : adresse d'un webhook Discord ou Slack, prévenu quand le serveur a une erreur 500 (optionnel ; le message ne contient que le nom de la route et le type d'erreur) ;
 - `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` : clés des notifications push au staff (optionnelles : sans elles, pas de notification app fermée). `npm run setup` en crée pour le local ; pour la production, en générer une paire à part (`npx web-push generate-vapid-keys` dans `api/`). Changer de clés oblige chaque employé à réactiver la cloche.
 

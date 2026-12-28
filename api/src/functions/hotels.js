@@ -9,6 +9,7 @@ import { loadHotel, publicHotel, publicRoom, cleanPhone, cleanExtension } from '
 import { USERNAME } from './auth.js';
 import { cleanPlan, translateLabels } from './map.js';
 import { todayPlans } from './arrivals.js';
+import { cleanFeatures, has } from '../lib/features.js';
 
 // Liste des hôtels visibles : ceux du director, ou l'hôtel du staff.
 route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
@@ -23,12 +24,14 @@ route('hotels-list', ['GET'], 'hotels', async ({ request }) => {
 
 route('hotels-create', ['POST'], 'hotels', async ({ request, body }) => {
   const user = await requireUser(request, 'director');
+  if (user.demo) throw new HttpError(403, 'forbidden'); // une démo n'a que son hôtel
   const hotel = {
     partitionKey: 'hotel',
     rowKey: newId('h'),
     name: str(need(body.name), 80),
     ownerId: user.sub,
     timingMode: false,
+    features: '[]', // « シンプル » : le director allume le reste quand il en a besoin
     createdAt: new Date().toISOString(),
   };
   await put('hotels', hotel);
@@ -39,7 +42,7 @@ route('hotels-create', ['POST'], 'hotels', async ({ request, body }) => {
 route('hotels-get', ['GET'], 'hotels/{hotelId}', async ({ request, params }) => {
   const user = await requireUser(request);
   const hotel = await loadHotel(params.hotelId, user);
-  const plans = await todayPlans(hotel.rowKey); // arrivées / départs du jour (import CSV)
+  const plans = has(hotel, 'arrivals') ? await todayPlans(hotel.rowKey) : {}; // arrivées / départs du jour (import CSV)
   const rooms = (await list('rooms', hotel.rowKey)).map((r) => ({ ...publicRoom(r, user), plan: plans[r.rowKey] || null }));
   rooms.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
   let staff;
@@ -61,6 +64,7 @@ route('hotels-update', ['PATCH'], 'hotels/{hotelId}', async ({ request, context,
   if (body.timingMode !== undefined) patch.timingMode = !!body.timingMode;
   if (body.inspection !== undefined) patch.inspection = !!body.inspection;
   if (body.survey !== undefined) patch.survey = !!body.survey;
+  if (body.features !== undefined) patch.features = cleanFeatures(body.features);
   // Réponses de l'IA dans le chat (voir lib/ai.js) : mode, délai le jour, plage de nuit.
   if (body.ai !== undefined) patch.ai = cleanAi(body.ai, readAi(hotel));
   if (Array.isArray(body.staffLangs)) patch.staffLangs = JSON.stringify(EXTRA_STAFF_LANGS.filter((l) => body.staffLangs.includes(l)));

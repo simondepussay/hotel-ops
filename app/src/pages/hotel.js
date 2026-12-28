@@ -25,6 +25,10 @@ import { catalogSettings } from './catalog.js';
 import { orderLines, yen } from './shop.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
+import { uses } from '../features.js';
+import { enter, changes, leave, once } from '../motion.js';
+import { featurePicker } from './features.js';
+import { st } from '../i18n/setup.js';
 
 
 export async function hotelPage(hotelId) {
@@ -45,6 +49,10 @@ export async function hotelPage(hotelId) {
   const alertSlot = h('div', { class: 'alert-slot' }); // annonce en cours, ou bouton pour en envoyer une
 
   const body = h('section', { class: 'page' });
+  const tabsNav = h('nav', { class: 'tabs' });
+  const roomChanged = changes();
+  const isNewRequest = changes();
+  const newAlert = once();
 
   async function load() {
     try {
@@ -60,38 +68,47 @@ export async function hotelPage(hotelId) {
   function setTab(next) {
     tab = next;
     history.replaceState(null, '', `/h/${hotelId}?tab=${next}`);
+    enter(body);
     draw();
   }
 
-  function draw() {
-    // Chaque onglet n'apparaît que pour ceux qui ont le droit correspondant (voir rights.js).
+  // Chaque onglet n'apparaît que si l'hôtel utilise la fonction (réglage du director)
+  // et que la personne a le droit correspondant (voir rights.js).
+  function renderTabs() {
     const me = data.me;
+    const on = (f) => uses(data.hotel, f);
     const tabs = [
       ['rooms', t('tabRooms'), 'grid', true],
       ['requests', t('tabRequests'), 'inbox', can(me, 'requests')],
       ['info', t('tabInfo'), 'info', true],
-      ['bookings', t('tabBookings'), 'clock', can(me, 'front')],
-      ['lost', t('tabLost'), 'box', can(me, 'clean')],
-      ['repairs', t('tabRepairs'), 'wrench', can(me, 'clean')],
-      ['map', t('tabMap'), 'map', can(me, 'manage')],
-      ['stats', t('tabStats'), 'chart', can(me, 'manage')],
+      ['bookings', t('tabBookings'), 'clock', on('bookings') && can(me, 'front')],
+      ['lost', t('tabLost'), 'box', on('lost') && can(me, 'clean')],
+      // Une chambre encore hors service doit pouvoir être remise en service.
+      ['repairs', t('tabRepairs'), 'wrench', (on('repairs') || data.rooms.some((r) => r.outOfService)) && can(me, 'clean')],
+      ['map', t('tabMap'), 'map', on('map') && can(me, 'manage')],
+      ['stats', t('tabStats'), 'chart', on('stats') && can(me, 'manage')],
       ['team', t('tabTeam'), 'users', isDirector],
       ['settings', t('tabSettings'), 'settings', isDirector],
     ].filter((x) => x[3]);
     // Un lien vers un onglet interdit (ou un métier qui vient de changer) ramène aux chambres.
     if (!tabs.some(([k]) => k === tab)) tab = 'rooms';
-    mount(
-      topBar(data.hotel.name, { back: isDirector ? '/' : null }),
-      h(
-        'nav',
-        { class: 'tabs' },
-        tabs.map(([k, label, ic]) =>
-          h('button', { class: 'tab' + (tab === k ? ' active' : ''), onClick: () => setTab(k) }, icon(ic, 20), h('span', null, label)),
-        ),
+    fill(
+      tabsNav,
+      tabs.map(([k, label, ic]) =>
+        h('button', { class: 'tab' + (tab === k ? ' active' : ''), onClick: () => setTab(k) }, icon(ic, 20), h('span', null, label)),
       ),
-      alertSlot,
-      body,
     );
+    // Sur téléphone la barre défile : l'onglet choisi reste visible.
+    requestAnimationFrame(() => {
+      const el = tabsNav.querySelector('.active');
+      if (el) tabsNav.scrollLeft = el.offsetLeft - (tabsNav.clientWidth - el.offsetWidth) / 2;
+    });
+  }
+
+  function draw() {
+    const me = data.me;
+    renderTabs();
+    mount(topBar(data.hotel.name, { back: isDirector ? '/' : null }), tabsNav, alertSlot, body);
     renderAlert();
     clearInterval(timer);
     reloadBookings = null;
@@ -143,7 +160,7 @@ export async function hotelPage(hotelId) {
       const msg = h('p', { class: 'error', hidden: true });
       return h(
         'div',
-        { class: 'alert-live', role: 'alert' },
+        { class: 'alert-live' + (newAlert(a.id) ? ' new' : ''), role: 'alert' },
         icon('warning', 24),
         h(
           'div',
@@ -329,7 +346,7 @@ export async function hotelPage(hotelId) {
     };
     const guests = arriving.reduce((n, r) => n + (r.plan.arrive.guests || 0), 0);
     const planBar =
-      withPlan || counts.oos || can(data.me, 'front')
+      withPlan || counts.oos || (can(data.me, 'front') && uses(data.hotel, 'arrivals'))
         ? h(
             'div',
             { class: 'plan-bar' },
@@ -358,7 +375,7 @@ export async function hotelPage(hotelId) {
                   `${t('outOfService')} ${counts.oos}`,
                 )
               : null,
-            can(data.me, 'front') && !importing
+            can(data.me, 'front') && uses(data.hotel, 'arrivals') && !importing
               ? h('button', { class: 'btn-small btn-neutral plan-import', onClick: () => ((importing = true), drawRooms()) }, icon('plus', 16), t('importButton'))
               : null,
           )
@@ -424,7 +441,7 @@ export async function hotelPage(hotelId) {
             const grid = h('div', { class: 'room-grid', hidden: many && !open }, list.map((r) =>
               h(
                 'a',
-                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (r.outOfService ? ' oos' : '') },
+                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (r.outOfService ? ' oos' : '') + (roomChanged(r.id, `${r.status}${r.inspection}${r.occupied}${r.outOfService}`) ? ' changed' : '') },
                 h('span', { class: 'room-number' }, r.number),
                 r.outOfService ? h('span', { class: 'room-oos' }, icon('wrench', 16), t('outOfService')) : null,
                 // Arrivée prévue dans une chambre hors service : il faut changer le client de chambre.
@@ -463,6 +480,13 @@ export async function hotelPage(hotelId) {
               grid,
             );
           })
+        : isDirector && !data.rooms.length
+        ? h(
+            'div',
+            { class: 'card stack center' },
+            h('p', null, st('resumeHelp')),
+            h('a', { class: 'btn-big btn-primary', href: `/h/${hotelId}/setup`, 'data-link': true }, st('resume'), icon('next', 20)),
+          )
         : h('p', { class: 'empty' }, t('noRooms')),
     );
     timer = setInterval(() => !conn?.connected && refreshRooms(), 20000);
@@ -480,7 +504,8 @@ export async function hotelPage(hotelId) {
 
   // --- Demandes des clients ---
   async function drawRequests() {
-    fill(body, loading());
+    // Un rafraîchissement garde la liste à l'écran jusqu'à l'arrivée de la nouvelle.
+    if (!body.querySelector('.requests-title')) fill(body, loading());
     let requests = [];
     try {
       ({ requests } = await api(`hotels/${hotelId}/requests`));
@@ -488,12 +513,14 @@ export async function hotelPage(hotelId) {
       fill(body, h('p', { class: 'error' }, errText(e)));
       return;
     }
+    if (tab !== 'requests') return;
+    isNewRequest('');
     const open = requests.filter((r) => r.status === 'open');
     const done = requests.filter((r) => r.status !== 'open').slice(0, 20);
     const item = (r) =>
       h(
         'li',
-        { class: 'request ' + r.status },
+        { class: 'request ' + r.status + (isNewRequest(r.id) ? ' new' : '') },
         h(
           'div',
           { class: 'request-main' },
@@ -541,8 +568,11 @@ export async function hotelPage(hotelId) {
               'button',
               {
                 class: 'btn-big btn-success',
-                onClick: async () => {
+                onClick: async (e) => {
+                  const row = e.currentTarget.closest('li');
+                  e.currentTarget.disabled = true;
                   await api(`hotels/${hotelId}/requests/${r.id}`, { method: 'PATCH', body: { status: 'done' } });
+                  await leave(row);
                   drawRequests();
                 },
               },
@@ -564,7 +594,7 @@ export async function hotelPage(hotelId) {
             ),
           )
         : null,
-      h('h2', null, `${t('openRequests')} (${open.length})`),
+      h('h2', { class: 'requests-title' }, `${t('openRequests')} (${open.length})`),
       open.length ? h('ul', { class: 'requests' }, open.map(item)) : h('p', { class: 'empty' }, t('noRequests')),
       done.length ? h('h2', null, t('doneRequests')) : null,
       done.length ? h('ul', { class: 'requests' }, done.map(item)) : null,
@@ -887,71 +917,6 @@ export async function hotelPage(hotelId) {
       h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('plus'), t('create')),
     );
 
-    const timing = h(
-      'div',
-      { class: 'card stack' },
-      h('h2', null, t('timingMode')),
-      h('p', null, t('timingHelp')),
-      h(
-        'button',
-        {
-          class: 'btn-big ' + (data.hotel.timingMode ? 'btn-success' : 'btn-neutral'),
-          onClick: async () => {
-            const { hotel } = await api(`hotels/${hotelId}`, {
-              method: 'PATCH',
-              body: { timingMode: !data.hotel.timingMode },
-            });
-            data.hotel = hotel;
-            drawSettings();
-          },
-        },
-        icon('clock'),
-        data.hotel.timingMode ? t('on') : t('off'),
-      ),
-    );
-
-    // Contrôle après le ménage : une chambre faite attend la validation de la réception ou du responsable.
-    const inspection = h(
-      'div',
-      { class: 'card stack' },
-      h('h2', null, t('inspectionMode')),
-      h('p', null, t('inspectionHelp')),
-      h(
-        'button',
-        {
-          class: 'btn-big ' + (data.hotel.inspection ? 'btn-success' : 'btn-neutral'),
-          onClick: async () => {
-            const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { inspection: !data.hotel.inspection } });
-            data.hotel = hotel;
-            drawSettings();
-          },
-        },
-        icon('check'),
-        data.hotel.inspection ? t('on') : t('off'),
-      ),
-    );
-
-    // Enquête de fin de séjour : proposée au client pendant le séjour, résultats dans 統計.
-    const survey = h(
-      'div',
-      { class: 'card stack' },
-      h('h2', null, t('surveyMode')),
-      h('p', null, t('surveyHelp')),
-      h(
-        'button',
-        {
-          class: 'btn-big ' + (data.hotel.survey ? 'btn-success' : 'btn-neutral'),
-          onClick: async () => {
-            const { hotel } = await api(`hotels/${hotelId}`, { method: 'PATCH', body: { survey: !data.hotel.survey } });
-            data.hotel = hotel;
-            drawSettings();
-          },
-        },
-        icon('star'),
-        data.hotel.survey ? t('on') : t('off'),
-      ),
-    );
-
     // Langues du staff en plus (vietnamien, indonésien) : les messages des clients sont aussi traduits
     // dans ces langues. Désactivé par défaut, car chaque langue augmente le coût de traduction.
     const EXTRA_LANGS = [['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia']];
@@ -1064,17 +1029,26 @@ export async function hotelPage(hotelId) {
       h('button', { class: 'btn-big btn-primary', type: 'submit' }, icon('phone'), t('save')),
     );
 
+    const extraCards = () => [
+      uses(data.hotel, 'crowd') ? crowdSettings(data, hotelId, drawSettings) : null,
+      uses(data.hotel, 'ai') ? aiCard : null,
+      uses(data.hotel, 'shop') ? catalogSettings(hotelId) : null,
+    ];
+    const extra = h('div', { class: 'stack extra' });
+    fill(extra, extraCards());
+
     fill(body,
       h('a', { href: `/h/${hotelId}/qr`, 'data-link': true, class: 'btn-big btn-tile' }, icon('printer'), t('printQr')),
+      // Les réglages d'une fonction éteinte disparaissent avec elle.
+      featurePicker(data.hotel, (hotel) => {
+        data.hotel = hotel;
+        renderTabs();
+        fill(extra, extraCards());
+      }),
       phoneForm,
-      timing,
-      inspection,
-      survey,
-      crowdSettings(data, hotelId, drawSettings),
+      extra,
       glossarySettings(data, hotelId),
       staffLangs,
-      aiCard,
-      catalogSettings(hotelId),
       roomForm,
       data.rooms.length ? h('h2', null, t('roomsList')) : null,
       h(
