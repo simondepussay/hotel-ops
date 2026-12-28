@@ -23,9 +23,10 @@ export function pickTr(tr, from, l) {
  * @param viewLang  langue de la personne qui lit
  * @param labels    { original, translation, empty, staff, guest }
  * @param time      fonction qui formate l'heure
+ * @param isNew     (id) => vrai pour un message arrivé depuis le dernier dessin (animé)
  * @param photo     (m) => Promise<adresse blob:> pour un message avec photo
  */
-export function chatThread(messages, { me, viewLang, labels, time, photo }) {
+export function chatThread(messages, { me, viewLang, labels, time, photo, isNew }) {
   if (!messages.length) return h('p', { class: 'chat-empty' }, labels.empty);
   return h(
     'ol',
@@ -58,7 +59,7 @@ export function chatThread(messages, { me, viewLang, labels, time, photo }) {
       const who = m.ai ? labels.ai || 'AI' : m.from === 'staff' ? m.byName || labels.staff : labels.guest;
       return h(
         'li',
-        { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') + (m.ai ? ' ai' : '') },
+        { class: 'chat-msg ' + (mine ? 'mine' : 'theirs') + (m.ai ? ' ai' : '') + (isNew?.(m.id) ? ' new' : '') },
         h(
           'div',
           { class: 'chat-bubble' + (m.hasPhoto ? ' with-photo' : '') },

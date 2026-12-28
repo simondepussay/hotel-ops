@@ -26,6 +26,7 @@ import { orderLines, yen } from './shop.js';
 import { mapGrid, placeContent, placeName } from '../map.js';
 import { can, JOBS, JOB_ICONS } from '../rights.js';
 import { uses } from '../features.js';
+import { enter, changes, leave, once } from '../motion.js';
 import { featurePicker } from './features.js';
 import { st } from '../i18n/setup.js';
 
@@ -49,6 +50,9 @@ export async function hotelPage(hotelId) {
 
   const body = h('section', { class: 'page' });
   const tabsNav = h('nav', { class: 'tabs' });
+  const roomChanged = changes();
+  const isNewRequest = changes();
+  const newAlert = once();
 
   async function load() {
     try {
@@ -64,6 +68,7 @@ export async function hotelPage(hotelId) {
   function setTab(next) {
     tab = next;
     history.replaceState(null, '', `/h/${hotelId}?tab=${next}`);
+    enter(body);
     draw();
   }
 
@@ -93,6 +98,11 @@ export async function hotelPage(hotelId) {
         h('button', { class: 'tab' + (tab === k ? ' active' : ''), onClick: () => setTab(k) }, icon(ic, 20), h('span', null, label)),
       ),
     );
+    // Sur téléphone la barre défile : l'onglet choisi reste visible.
+    requestAnimationFrame(() => {
+      const el = tabsNav.querySelector('.active');
+      if (el) tabsNav.scrollLeft = el.offsetLeft - (tabsNav.clientWidth - el.offsetWidth) / 2;
+    });
   }
 
   function draw() {
@@ -150,7 +160,7 @@ export async function hotelPage(hotelId) {
       const msg = h('p', { class: 'error', hidden: true });
       return h(
         'div',
-        { class: 'alert-live', role: 'alert' },
+        { class: 'alert-live' + (newAlert(a.id) ? ' new' : ''), role: 'alert' },
         icon('warning', 24),
         h(
           'div',
@@ -431,7 +441,7 @@ export async function hotelPage(hotelId) {
             const grid = h('div', { class: 'room-grid', hidden: many && !open }, list.map((r) =>
               h(
                 'a',
-                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (r.outOfService ? ' oos' : '') },
+                { href: `/r/${r.code}`, 'data-link': true, class: `room-tile status-${r.status}` + (r.inspection === 'pending' ? ' inspect-pending' : '') + (r.outOfService ? ' oos' : '') + (roomChanged(r.id, `${r.status}${r.inspection}${r.occupied}${r.outOfService}`) ? ' changed' : '') },
                 h('span', { class: 'room-number' }, r.number),
                 r.outOfService ? h('span', { class: 'room-oos' }, icon('wrench', 16), t('outOfService')) : null,
                 // Arrivée prévue dans une chambre hors service : il faut changer le client de chambre.
@@ -494,7 +504,8 @@ export async function hotelPage(hotelId) {
 
   // --- Demandes des clients ---
   async function drawRequests() {
-    fill(body, loading());
+    // Un rafraîchissement garde la liste à l'écran jusqu'à l'arrivée de la nouvelle.
+    if (!body.querySelector('.requests-title')) fill(body, loading());
     let requests = [];
     try {
       ({ requests } = await api(`hotels/${hotelId}/requests`));
@@ -502,12 +513,14 @@ export async function hotelPage(hotelId) {
       fill(body, h('p', { class: 'error' }, errText(e)));
       return;
     }
+    if (tab !== 'requests') return;
+    isNewRequest('');
     const open = requests.filter((r) => r.status === 'open');
     const done = requests.filter((r) => r.status !== 'open').slice(0, 20);
     const item = (r) =>
       h(
         'li',
-        { class: 'request ' + r.status },
+        { class: 'request ' + r.status + (isNewRequest(r.id) ? ' new' : '') },
         h(
           'div',
           { class: 'request-main' },
@@ -555,8 +568,11 @@ export async function hotelPage(hotelId) {
               'button',
               {
                 class: 'btn-big btn-success',
-                onClick: async () => {
+                onClick: async (e) => {
+                  const row = e.currentTarget.closest('li');
+                  e.currentTarget.disabled = true;
                   await api(`hotels/${hotelId}/requests/${r.id}`, { method: 'PATCH', body: { status: 'done' } });
+                  await leave(row);
                   drawRequests();
                 },
               },
@@ -578,7 +594,7 @@ export async function hotelPage(hotelId) {
             ),
           )
         : null,
-      h('h2', null, `${t('openRequests')} (${open.length})`),
+      h('h2', { class: 'requests-title' }, `${t('openRequests')} (${open.length})`),
       open.length ? h('ul', { class: 'requests' }, open.map(item)) : h('p', { class: 'empty' }, t('noRequests')),
       done.length ? h('h2', null, t('doneRequests')) : null,
       done.length ? h('ul', { class: 'requests' }, done.map(item)) : null,

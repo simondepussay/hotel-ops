@@ -8,6 +8,7 @@ import { api, session } from '../api.js';
 import { navigate } from '../main.js';
 import { topBar, loading, errorBox, showError, parseRoomNumbers } from './common.js';
 import { featurePicker } from './features.js';
+import { enter } from '../motion.js';
 
 const STEPS = ['hotel', 'rooms', 'mode', 'info', 'done'];
 
@@ -26,8 +27,10 @@ export async function setupPage(hotelId) {
   const box = h('section', { class: 'page narrow stack setup' });
 
   function go(n) {
+    box.classList.toggle('backward', n < step);
     step = n;
     history.replaceState(null, '', `/h/${hotelId}/setup?step=${STEPS[n]}`);
+    enter(box);
     draw();
     window.scrollTo(0, 0);
     box.querySelector('h2')?.focus();
@@ -202,7 +205,7 @@ export async function setupPage(hotelId) {
     const label = st('step').replace('{n}', step + 1).replace('{total}', STEPS.length);
     fill(
       box,
-      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': STEPS.length, 'aria-valuenow': step + 1, 'aria-label': label }, STEPS.map((_, i) => h('span', { class: i <= step ? 'on' : '' }))),
+      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': STEPS.length, 'aria-valuenow': step + 1, 'aria-label': label }, STEPS.map((_, i) => h('span', { class: i < step ? 'on' : i === step ? 'on now' : '' }))),
       h('small', null, label),
       views[STEPS[step]](),
     );
