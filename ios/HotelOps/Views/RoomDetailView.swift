@@ -17,6 +17,9 @@ struct RoomDetailView: View {
     @State private var category = "cleaning"
     @State private var comment = ""
     @State private var redoText = ""
+    @State private var reporting = false
+    @State private var logging = false
+    @State private var bill: Bill?
 
     private var front: Bool { Rights.can(me, "front") }
     private var canClean: Bool { Rights.can(me, "clean") }
@@ -43,6 +46,7 @@ struct RoomDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .onChange(of: listed) { _, _ in Task { await load() } }
+        .onChange(of: store.requests) { _, _ in Task { await loadBill() } } // nouvelle commande, commande annulée
         .refreshable { await load() }
     }
 
@@ -58,6 +62,7 @@ struct RoomDetailView: View {
             me = Me(role: page.role ?? "staff", job: page.job)
             events = page.events ?? []
             error = nil
+            await loadBill()
         } catch is CancellationError {
         } catch {
             self.error = error.localizedDescription
@@ -83,6 +88,12 @@ struct RoomDetailView: View {
             if let difficulty { body["difficulty"] = difficulty.rawValue }
             let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/status", body)
         }
+    }
+
+    /// Note du séjour (commandes du catalogue non annulées), pour la réception.
+    private func loadBill() async {
+        guard front, room?.occupied == true else { bill = nil; return }
+        bill = try? await API.shared.get("r/\(pathPart(code))/bill")
     }
 
     // MARK: - Contenu
@@ -135,11 +146,39 @@ struct RoomDetailView: View {
                 }
             }
 
-            if canClean { commentSection }
+            if let bill, !bill.orders.isEmpty {
+                Section {
+                    ForEach(bill.orders) { o in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Fmt.dateTime(o.at)).font(.caption).foregroundStyle(.secondary)
+                            OrderLinesView(items: o.items ?? [], total: nil)
+                        }
+                    }
+                    HStack {
+                        Text(t("billTotal")).font(.headline)
+                        Spacer()
+                        Text(Fmt.yen(bill.total)).font(.title3.bold().monospacedDigit())
+                    }
+                } header: {
+                    Label(t("bill"), systemImage: "bag")
+                } footer: {
+                    Text(t("billHelp"))
+                }
+            }
+
+            if canClean {
+                Section {
+                    Button { reporting = true } label: { Label(t("repairReport"), systemImage: "wrench.and.screwdriver") }
+                    Button { logging = true } label: { Label(t("lostAdd"), systemImage: "bag") }
+                }
+                commentSection
+            }
 
             history
         }
         .disabled(busy)
+        .sheet(isPresented: $reporting) { RepairForm(store: store, roomId: room.id) }
+        .sheet(isPresented: $logging) { LostForm(store: store, roomId: room.id) }
         .confirmationDialog(t("confirmCheckout"), isPresented: $confirmCheckout, titleVisibility: .visible) {
             Button(t("checkout"), role: .destructive) {
                 Task { await run { let _: API.Empty = try await API.shared.post("r/\(pathPart(code))/checkout") } }

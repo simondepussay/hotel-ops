@@ -1,15 +1,28 @@
-// Statistiques du ménage (director et マネージャー) : chambres faites par jour, temps moyen par employé et par chambre.
+// Statistiques (director et マネージャー), comme l'onglet 統計 du site : ménage (chambres faites, temps moyen),
+// demandes (temps de réponse, heures, types, ventes « sur la note ») et enquête de fin de séjour.
 import SwiftUI
 import Charts
 
 struct StatsView: View {
     let store: HotelStore
     @State private var days = 30
+    @AppStorage("statsKind") private var kind = "cleaning"
     @State private var stats: Stats?
+    @State private var requestStats: RequestStats?
+    @State private var surveyStats: SurveyStats?
+    @State private var deletingAnswer: SurveyStats.Answer?
     @State private var error: String?
 
     var body: some View {
         List {
+            Picker("", selection: $kind) {
+                Text(t("statsCleaning")).tag("cleaning")
+                Text(t("statsRequests")).tag("requests")
+                Text(t("statsSurvey")).tag("survey")
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
             Picker("", selection: $days) {
                 ForEach([7, 30, 90], id: \.self) { Text(t("daysN", $0)).tag($0) }
             }
@@ -17,7 +30,13 @@ struct StatsView: View {
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
 
-            if let s = stats {
+            if kind == "requests" {
+                if let s = requestStats { RequestStatsSections(stats: s) } else { loadingOrError }
+            } else if kind == "survey" {
+                if let s = surveyStats {
+                    SurveyStatsSections(stats: s) { deletingAnswer = $0 }
+                } else { loadingOrError }
+            } else if let s = stats {
                 Section {
                     HStack {
                         tile(t("roomsDone"), "\(s.total)", "checkmark.circle.fill")
@@ -72,20 +91,35 @@ struct StatsView: View {
                         }
                     }
                 }
-            } else if let error {
-                Text(error).foregroundStyle(.red)
             } else {
-                ProgressView().frame(maxWidth: .infinity)
+                loadingOrError
             }
         }
         .navigationTitle(t("tabStats"))
-        .task(id: days) { await load() }
+        .confirmationDialog(t("svDeleteConfirm"), isPresented: .init(get: { deletingAnswer != nil }, set: { if !$0 { deletingAnswer = nil } }), titleVisibility: .visible, presenting: deletingAnswer) { a in
+            Button(t("delete"), role: .destructive) {
+                Task {
+                    do {
+                        try await API.shared.delete("hotels/\(pathPart(store.hotelId))/surveys/\(pathPart(a.id))")
+                    } catch {
+                        self.error = error.localizedDescription
+                    }
+                    await load()
+                }
+            }
+        }
+        .task(id: "\(kind)-\(days)") { await load() }
         .refreshable { await load() }
     }
 
     private func load() async {
         do {
-            stats = try await API.shared.get("hotels/\(pathPart(store.hotelId))/stats?days=\(days)")
+            let base = "hotels/\(pathPart(store.hotelId))"
+            switch kind {
+            case "requests": requestStats = try await API.shared.get("\(base)/requests-stats?days=\(days)")
+            case "survey": surveyStats = try await API.shared.get("\(base)/surveys?days=\(days)")
+            default: stats = try await API.shared.get("\(base)/stats?days=\(days)")
+            }
             error = nil
         } catch is CancellationError {
         } catch {
@@ -93,12 +127,33 @@ struct StatsView: View {
         }
     }
 
+    @ViewBuilder
+    private var loadingOrError: some View {
+        if let error {
+            Text(error).foregroundStyle(.red)
+        } else {
+            ProgressView().frame(maxWidth: .infinity)
+        }
+    }
+
     private func tile(_ title: String, _ value: String, _ symbol: String) -> some View {
+        StatTile(title: title, value: value, symbol: symbol)
+    }
+}
+
+struct StatTile: View {
+    let title: String
+    let value: String
+    let symbol: String
+    var detail: String?
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: symbol).font(.caption).foregroundStyle(.secondary)
-            Text(value).font(.title.bold().monospacedDigit())
+            Text(value).font(.title.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding()
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
     }

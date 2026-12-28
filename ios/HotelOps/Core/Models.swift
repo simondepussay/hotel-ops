@@ -29,6 +29,21 @@ struct Hotel: Codable, Identifiable, Equatable {
     let inspection: Bool?
     /// Annonce d'urgence en cours (api/src/functions/alerts.js), ou nil.
     let alert: HotelAlert?
+    /// Affluence des lieux choisis par le director (大浴場, サウナ…), déclarée par le staff d'un bouton.
+    let crowd: [CrowdPlace]?
+    /// Enquête de fin de séjour activée.
+    let survey: Bool?
+}
+
+/// Un lieu partagé et son affluence (api/src/lib/crowd.js). `status` vide : pas encore indiqué.
+struct CrowdPlace: Codable, Equatable, Identifiable {
+    var id: String { kind }
+    let kind: String // bath, bath_m, bath_f, outdoor, sauna, laundry, breakfast
+    let status: String // free, some, busy, closed, ou ""
+    let at: String
+    let by: String
+
+    static let statuses = ["free", "some", "busy", "closed"]
 }
 
 /// Annonce d'urgence : un type (titre et consigne écrits d'avance dans toutes les langues) et un message facultatif traduit.
@@ -163,9 +178,42 @@ struct GuestRequest: Codable, Identifiable, Equatable {
     let text: String
     let lang: String?
     let tr: [String: String]
-    let status: String // open / done
+    let status: String // open / done (cancelled : commande annulée)
     let at: String
     let doneBy: String?
+    /// Commande du catalogue (kind « order ») : lignes figées à la commande et total en yens.
+    let items: [OrderLine]?
+    let total: Int?
+}
+
+struct OrderLine: Codable, Equatable, Hashable {
+    let name: String
+    let price: Int
+    let qty: Int
+}
+
+/// Note du séjour en cours : commandes non annulées (api/src/functions/catalog.js, r/{code}/bill).
+struct Bill: Decodable, Equatable {
+    let orders: [GuestRequest]
+    let total: Int
+}
+
+/// Produit du catalogue « ajouté à la note ».
+struct Product: Codable, Identifiable, Equatable {
+    let id: String
+    let name: String
+    let text: String
+    let price: Int
+    let icon: String
+    let active: Bool
+    let lang: String?
+    let tr: [String: TitleText]
+
+    static let icons = ["cup", "utensils", "bottle", "shop", "sparkle", "bath", "star"]
+}
+
+struct ProductsResponse: Decodable {
+    let products: [Product]
 }
 
 struct RequestsResponse: Decodable {
@@ -313,4 +361,138 @@ struct LiveSignal: Decodable {
     let from: String?
     let new: Bool?
     let kind: String?
+}
+
+/// Panne (修理) : api/src/functions/repairs.js.
+struct Repair: Codable, Identifiable, Equatable {
+    let id: String
+    let text: String
+    let roomId: String?
+    let roomNumber: String?
+    let place: String
+    let hasPhoto: Bool
+    let status: String // open / doing / done
+    let outOfService: Bool
+    let reportedAt: String
+    let reportedBy: String
+    let history: [RepairStep]
+    let fromRequest: Bool
+
+    static let statuses = ["open", "doing", "done"]
+}
+
+struct RepairStep: Codable, Equatable {
+    let status: String
+    let at: String
+    let by: String
+    let note: String?
+}
+
+struct RepairsResponse: Decodable {
+    let items: [Repair]
+}
+
+/// Objet trouvé (忘れ物) : api/src/functions/lostfound.js.
+struct LostItem: Codable, Identifiable, Equatable {
+    let id: String
+    let text: String
+    let roomId: String?
+    let roomNumber: String?
+    let place: String
+    let hasPhoto: Bool
+    let foundAt: String
+    let foundBy: String
+    let status: String // stored / returned / police / disposed
+    let note: String
+    let closedAt: String?
+    let closedBy: String
+
+    static let closedStatuses = ["returned", "police", "disposed"]
+}
+
+struct LostResponse: Decodable {
+    let items: [LostItem]
+}
+
+/// Tableau de bord des demandes (api/src/functions/requeststats.js), pour le director et la マネージャー.
+struct RequestStats: Decodable {
+    struct ByKind: Decodable, Identifiable {
+        var id: String { kind }
+        let kind: String
+        let count: Int
+        let avgSec: Int?
+    }
+    struct ByHour: Decodable, Identifiable {
+        var id: Int { hour }
+        let hour: Int
+        let count: Int
+    }
+    struct ByLang: Decodable, Identifiable {
+        var id: String { lang }
+        let lang: String
+        let count: Int
+    }
+    struct ByRoom: Decodable, Identifiable {
+        var id: String { number }
+        let number: String
+        let count: Int
+    }
+    struct ByDay: Decodable, Identifiable {
+        var id: String { date }
+        let date: String
+        let count: Int
+    }
+    struct Orders: Decodable {
+        struct Top: Decodable, Identifiable {
+            var id: String { name }
+            let name: String
+            let qty: Int
+        }
+        let count: Int
+        let total: Int
+        let top: [Top]
+    }
+    let total: Int
+    let openNow: Int
+    let timedCount: Int
+    let avgSec: Int?
+    let medianSec: Int?
+    let within15: Int?
+    let byKind: [ByKind]
+    let byHour: [ByHour]
+    let byLang: [ByLang]
+    let byRoom: [ByRoom]
+    let byDay: [ByDay]
+    let orders: Orders?
+}
+
+/// Résultats de l'enquête de fin de séjour (api/src/functions/survey.js).
+struct SurveyStats: Decodable {
+    struct Averages: Decodable {
+        let overall: Double?
+        let clean: Double?
+        let staff: Double?
+    }
+    struct StarCount: Decodable, Identifiable {
+        var id: Int { n }
+        let n: Int
+        let count: Int
+    }
+    struct Answer: Decodable, Identifiable, Equatable {
+        let id: String
+        let roomNumber: String?
+        let overall: Int?
+        let clean: Int?
+        let staff: Int?
+        let comment: String
+        let lang: String?
+        let tr: [String: String]
+        let at: String
+    }
+    let enabled: Bool
+    let total: Int
+    let averages: Averages
+    let stars: [StarCount]
+    let byLang: [RequestStats.ByLang]
+    let answers: [Answer]
 }
