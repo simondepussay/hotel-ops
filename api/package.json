@@ -5,7 +5,8 @@
   "type": "module",
   "main": "src/functions/*.js",
   "scripts": {
-    "start": "func start --port 7071"
+    "start": "func start --port 7071",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {
     "@azure/data-tables": "^13.3.0",
