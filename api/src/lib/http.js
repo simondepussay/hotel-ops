@@ -1,4 +1,5 @@
 import { app } from '@azure/functions';
+import { alarm } from './alarm.js';
 
 export class HttpError extends Error {
   constructor(status, code, extra) {
@@ -9,9 +10,12 @@ export class HttpError extends Error {
   }
 }
 
+// Toutes les routes enregistrées : les tests les appellent sans lancer Azure Functions (api/test/).
+export const routes = [];
+
 // Enregistre une route HTTP avec gestion d'erreurs commune.
 export function route(name, methods, path, handler) {
-  app.http(name, {
+  const options = {
     methods,
     route: path,
     authLevel: 'anonymous',
@@ -30,10 +34,13 @@ export function route(name, methods, path, handler) {
       } catch (e) {
         if (e instanceof HttpError) return { status: e.status, jsonBody: { error: e.code, ...(e.extra || {}) } };
         context.error(e);
+        await alarm(name, e);
         return { status: 500, jsonBody: { error: 'server_error' } };
       }
     },
-  });
+  };
+  routes.push({ name, ...options });
+  app.http(name, options);
 }
 
 export function need(value, code = 'bad_request') {

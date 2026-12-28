@@ -1,23 +1,41 @@
-# Déploie le site (app/) et l'API (api/) sur Azure Static Web Apps à chaque push sur main.
+# Teste l'API et compile le site à chaque PR et à chaque push sur main.
+# Sur main, déploie ensuite le site (app/) et l'API (api/) sur Azure Static Web Apps,
+# seulement si les tests ont réussi : une version cassée n'arrive pas dans les hôtels.
 # Pas d'environnement de préversion pour les PR : il n'aurait pas les réglages de l'API
 # (TABLES_CONNECTION, AUTH_SECRET), qui ne sont définis que pour la production.
-name: Deploy to Azure
+name: Test and deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci && npm --prefix api ci && npm --prefix app ci
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
